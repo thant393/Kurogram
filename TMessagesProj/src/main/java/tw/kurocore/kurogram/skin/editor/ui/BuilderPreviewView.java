@@ -771,7 +771,7 @@ public class BuilderPreviewView extends View {
             p.setColor(x.surface);
             canvas.drawOval(rect, p);
             icon(canvas, "camera", cx + cs / 2f, cy + cs / 2f, dp(9), x.accent);
-            add("fab", rect);
+            add("fab.camera", rect);
         }
         rect.set(fx, fy, fx + fs, fy + fs);
         p.setColor(x.accent);
@@ -791,7 +791,21 @@ public class BuilderPreviewView extends View {
         }
     }
 
+    /** Chats preview state: 0 = at the top, 1 = scrolled (stories fold into the top bar), 2 = every kind of unread badge. */
+    private int chatsState;
+
+    public int chatsState() {
+        return chatsState;
+    }
+
+    public void setChatsState(int state) {
+        chatsState = state;
+        invalidate();
+    }
+
     private void drawChats(Canvas canvas, Ctx x) {
+        final boolean scrolled = chatsState == 1;
+        final boolean unreadMix = chatsState == 2;
         int sbg = session.color("screens.chats.background", 0);
         if (sbg != 0) {
             rect.set(0, 0, x.w, x.h);
@@ -811,10 +825,24 @@ public class BuilderPreviewView extends View {
             headerButtons(canvas, x, top, listOr("layout.chatList.header.left"), listOr("layout.chatList.header.right"));
             add("chatList.header", rect);
         }
+        if (scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
+            // like the real screen: the story avatars shrink into the top bar next to the title
+            float mr = dp(11), mx = dp(120);
+            for (int i = 0; i < 4; i++) {
+                float cx = mx + i * dp(17);
+                p.setColor(x.surface);
+                canvas.drawCircle(cx, top / 2f, mr + dp(1.5f), p);
+                avatar(canvas, cx, top / 2f, mr, AV[i]);
+                outlineCircle(canvas, cx, top / 2f, mr + dp(1.5f), i < 2 ? x.accent : x.divider);
+            }
+            rect.set(mx - mr, top / 2f - mr, mx + 3 * dp(17) + mr, top / 2f + mr);
+            add("chatList.storyRail", rect);
+        }
         // same order as the real Chats screen: stories, search, folder bar
-        if (session.bool("layout.chatList.storyRail.enabled", true)) {
+        if (!scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
             int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 52));
-            rect.set(0, top, x.w, top + sr + dp(14));
+            final int labelH = dp(16);
+            rect.set(0, top, x.w, top + sr + dp(14) + labelH);
             p.setColor(x.surface);
             canvas.drawRect(rect, p);
             add("chatList.storyRail", rect);
@@ -825,16 +853,23 @@ public class BuilderPreviewView extends View {
                 p.setColor(x.accent);
                 p.setTextSize(dp(22));
                 canvas.drawText("+", sx - dp(6), top + dp(15) + sr / 2f, p);
+                p.setColor(x.text2);
+                p.setTextSize(dp(11));
+                canvas.drawText("My story", sx - p.measureText("My story") / 2f, top + sr + dp(22), p);
                 sx += sr + dp(10);
             }
             for (int i = 0; i < 4 && sx + sr / 2f < x.w; i++) {
                 avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, AV[i]);
-                outlineCircle(canvas, sx, top + dp(7) + sr / 2f, sr / 2f + dp(2), x.accent);
+                outlineCircle(canvas, sx, top + dp(7) + sr / 2f, sr / 2f + dp(2), i < 3 ? x.accent : x.divider);
+                p.setColor(i < 3 ? x.text : x.text2);
+                p.setTextSize(dp(11));
+                String sn = new String[]{"Aye", "Design", "Ko Min", "Mya"}[i];
+                canvas.drawText(sn, sx - p.measureText(sn) / 2f, top + sr + dp(22), p);
                 sx += sr + dp(10);
             }
-            top += sr + dp(14);
+            top += sr + dp(14) + labelH;
         }
-        {
+        if (!scrolled) {
             int sh = dp(40);
             RectF sb = new RectF(dp(12), top + dp(4), x.w - dp(12), top + sh - dp(4));
             p.setColor((x.divider & 0x00FFFFFF) | 0x40000000);
@@ -961,6 +996,8 @@ public class BuilderPreviewView extends View {
                     float od = dp(session.intValue("layout.chatList.row.avatar.onlineDot.sizeDp", 10));
                     p.setColor("accent".equals(session.text("layout.chatList.row.avatar.onlineDot.color", "success")) ? x.accent : session.color("tokens.colors.success", 0xFF34C759));
                     canvas.drawCircle(side + dp(12) + 2 * ar - od / 2f, cy + ar - od / 2f, od / 2f, p);
+                    rect.set(side + dp(12) + 2 * ar - od, cy + ar - od, side + dp(12) + 2 * ar, cy + ar);
+                    add("chatRow.onlineDot", rect);
                     p.setColor(x.text);
                 }
                 canvas.drawText(names[i], tx, showPreview ? cy - dp(4) : cy + dp(5), p);
@@ -976,8 +1013,11 @@ public class BuilderPreviewView extends View {
                     canvas.drawLine(nameEnd + dp(5.2f), nameY + dp(2.2f), nameEnd + dp(9), nameY - dp(2.4f), p);
                     p.setStyle(Paint.Style.FILL);
                     p.setStrokeWidth(0);
+
                 } else if ((i == 4 || i == 5) && session.bool("layout.chatList.row.badges.mute", true)) {
                     icon(canvas, "mute", nameEnd + dp(5), nameY, dp(5), x.text2);
+                    rect.set(nameEnd - dp(1), nameY - dp(7), nameEnd + dp(11), nameY + dp(7));
+                    add("chatRow.mute", rect);
                 }
                 p.setColor(x.text);
                 rect.set(tx, cy - dp(body + 4), x.w * 0.62f, cy);
@@ -1009,6 +1049,8 @@ public class BuilderPreviewView extends View {
                         canvas.drawLine(cx0, cy0, cx0 + dp(3), cy0 + dp(3), p);
                         canvas.drawLine(cx0 + dp(3), cy0 + dp(3), cx0 + dp(8), cy0 - dp(3), p);
                         p.setStrokeWidth(0);
+                        rect.set(cx0 - dp(3), cy0 - dp(6), cx0 + dp(11), cy0 + dp(6));
+                        add("chatRow.checks", rect);
                         p.setColor(x.text2);
                     }
                     float ty2 = "bottom-right".equals(timePos) ? cy + dp(16) : cy - dp(6);
@@ -1018,25 +1060,34 @@ public class BuilderPreviewView extends View {
                 }
                 if (i == 0 && "icon-left-of-time".equals(session.text("layout.chatList.row.pinned", "none"))) {
                     icon(canvas, "pin", x.w - side - dp(58), cy - dp(10), dp(5), x.text2);
+                    rect.set(x.w - side - dp(65), cy - dp(17), x.w - side - dp(51), cy - dp(3));
+                    add("chatRow.pin", rect);
                 }
                 if (i == 2 || i == 3) {
                     icon(canvas, "pin", x.w - side - dp(22), cy + dp(14), dp(6), x.text2);
+                    rect.set(x.w - side - dp(31), cy + dp(5), x.w - side - dp(13), cy + dp(23));
+                    add("chatRow.pin", rect);
                 }
                 if (i == 3 && "bottom-right".equals(session.text("layout.chatList.row.meta.seenAvatar", "none"))) {
                     avatar(canvas, x.w - side - dp(20), cy + dp(14), dp(7), AV[1]);
                 }
-                if (i < 2 && "right".equals(session.text("layout.chatList.row.meta.unreadDot", "none"))) {
+                // badge kinds like the real list: unmuted count = accent, muted count = grey, mention = accent "@"
+                final int badgeKind = unreadMix ? new int[]{0, 0, 1, 2, 1, 0, 2, 0, 1, 0, 0, 0, 0, 0}[i] : (i < 2 ? 0 : -1);
+                final boolean mutedChat = (i == 4 || i == 5);
+                if (badgeKind >= 0 && "right".equals(session.text("layout.chatList.row.meta.unreadDot", "none"))) {
                     p.setColor(x.accent);
                     canvas.drawCircle(x.w - side - dp(20), cy + dp(14), dp(5), p);
-                } else if (i < 2) {
-                    p.setColor(i == 0 ? x.accent : x.error);
-                    rect.set(x.w - side - dp(36), cy + dp(4), x.w - side - dp(12), cy + dp(24));
+                } else if (badgeKind >= 0) {
+                    String label = badgeKind == 2 ? "@" : String.valueOf(i + 2);
+                    p.setColor(badgeKind == 1 ? x.text2 : x.accent);
+                    float bw = Math.max(dp(24), p.measureText(label) + dp(14));
+                    rect.set(x.w - side - dp(12) - bw, cy + dp(4), x.w - side - dp(12), cy + dp(24));
                     String bs = session.text("layout.chatList.row.badge.shape", "pill");
                     float br = "square".equals(bs) ? dp(3) : "rounded".equals(bs) ? dp(7) : dp(10);
                     canvas.drawRoundRect(rect, br, br, p);
                     p.setColor(x.onAccent);
                     p.setTextSize(dp(12));
-                    canvas.drawText(String.valueOf(i + 2), x.w - side - dp(27), cy + dp(19), p);
+                    canvas.drawText(label, rect.centerX() - p.measureText(label) / 2f, cy + dp(19), p);
                     add("chatRow.badge", rect);
                 }
                 if (dividers && !card) {

@@ -485,6 +485,46 @@
    "reviewed": [
     "en"
    ]
+  },
+  "chatRow.pin": {
+   "label": {
+    "en": "Pin icon"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "chatRow.mute": {
+   "label": {
+    "en": "Mute icon"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "chatRow.checks": {
+   "label": {
+    "en": "Sent / read ticks"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "chatRow.onlineDot": {
+   "label": {
+    "en": "Online dot"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "fab.camera": {
+   "label": {
+    "en": "Story camera button"
+   },
+   "reviewed": [
+    "en"
+   ]
   }
  },
  "groups": {
@@ -4754,7 +4794,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow.avatar"
+    "chatRow.onlineDot"
    ],
    "label": {
     "en": "Row avatar online dot size (dp)"
@@ -4777,7 +4817,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow.avatar"
+    "chatRow.onlineDot"
    ],
    "label": {
     "en": "Row avatar online dot color"
@@ -4800,7 +4840,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow.avatar"
+    "chatRow.onlineDot"
    ],
    "label": {
     "en": "Row avatar last active"
@@ -5055,7 +5095,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow"
+    "chatRow.pin"
    ],
    "label": {
     "en": "Row pinned"
@@ -6110,7 +6150,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow.time"
+    "chatRow.checks"
    ],
    "label": {
     "en": "Sent / read ticks"
@@ -6176,7 +6216,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow.title"
+    "chatRow.mute"
    ],
    "label": {
     "en": "Muted icon"
@@ -6242,7 +6282,7 @@
     "chats"
    ],
    "targets": [
-    "fab"
+    "fab.camera"
    ],
    "label": {
     "en": "Story camera button"

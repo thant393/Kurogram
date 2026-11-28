@@ -229,6 +229,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
         lookItem = more.addSubItem(21, tr("look"));
         more.addSubItem(23, tr("sidemenu"));
+        more.addSubItem(24, tr("chatsState"));
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -277,6 +278,20 @@ public class ThemeBuilderActivity extends BaseFragment {
                     case 23:
                         // the side menu belongs to Chats: look at it from there and come back
                         session.setScene("drawer".equals(session.scene()) ? "chats" : "drawer");
+                        inspecting = false;
+                        globalPanel = false;
+                        applySheet(false);
+                        refreshAll();
+                        break;
+                    case 24:
+                        // Chats states: at the top / scrolled (stories fold into the top bar) / every kind of unread badge
+                        if (!"chats".equals(session.scene())) {
+                            session.setScene("chats");
+                        }
+                        if (preview != null) {
+                            preview.setChatsState((preview.chatsState() + 1) % 3);
+                            android.widget.Toast.makeText(context, tr("chatsState." + preview.chatsState()), android.widget.Toast.LENGTH_SHORT).show();
+                        }
                         inspecting = false;
                         globalPanel = false;
                         applySheet(false);

@@ -49,6 +49,9 @@ COMPONENTS = {
     "session": ("Device row", "စက်အတန်း"),
     "chatRow": ("Chat row", "ချက်တ်အတန်း"), "chatRow.avatar": ("Chat avatar", "ချက်တ်ပရိုဖိုင်ပုံ"),
     "chatRow.title": ("Chat title", "ချက်တ်အမည်"), "chatRow.preview": ("Message preview", "မက်ဆေ့ချ်အကျဉ်း"),
+    "chatRow.pin": ("Pin icon", "ပင်အိုင်ကွန်"), "chatRow.mute": ("Mute icon", "အသံပိတ်အိုင်ကွန်"),
+    "chatRow.checks": ("Sent / read ticks", "ပို့ပြီး/ဖတ်ပြီး အမှန်ခြစ်"), "chatRow.onlineDot": ("Online dot", "အွန်လိုင်းအစက်"),
+    "fab.camera": ("Story camera button", "Story ကင်မရာခလုတ်"),
     "chatRow.time": ("Time and status", "အချိန်နှင့် အခြေအနေ"), "chatRow.badge": ("Unread badge", "မဖတ်ရသေးသော အရေအတွက်"),
     "chatList.header": ("Chat list header", "ချက်တ်စာရင်း ခေါင်းပိုင်း"), "chatList.storyRail": ("Story row", "Story တန်း"),
     "chatList.folders": ("Folders bar", "Folder ဘား"), "chatList.search": ("Chat search", "ချက်တ်ရှာဖွေခြင်း"),
@@ -251,7 +254,9 @@ def classify(doc, kind):
         basic = doc in ("layout.chatList.row.heightDp", "layout.chatList.mode", "layout.bottomTabs.items", "layout.bottomTabs.labels", "layout.bottomTabs.style")
         if sec == "chatList":
             targets = ["chatRow"]
-            for pre, t in (("row.avatar", ["chatRow.avatar"]), ("row.title", ["chatRow.title"]), ("row.preview", ["chatRow.preview"]),
+            for pre, t in (("row.pinned", ["chatRow.pin"]), ("row.badges.mute", ["chatRow.mute"]), ("row.meta.checks", ["chatRow.checks"]),
+                           ("row.avatar.onlineDot", ["chatRow.onlineDot"]), ("row.avatar.lastActive", ["chatRow.onlineDot"]),
+                           ("fab.camera", ["fab.camera"]), ("fab", ["fab"]), ("row.avatar", ["chatRow.avatar"]), ("row.title", ["chatRow.title"]), ("row.preview", ["chatRow.preview"]),
                            ("row.meta.time", ["chatRow.time"]), ("row.meta", ["chatRow.time", "chatRow.badge"]), ("grid", ["chatList.grid"]),
                            ("header", ["chatList.header"]), ("storyRail", ["chatList.storyRail"]), ("folders", ["chatList.folders"]),
                            ("searchBar", ["chatList.search"]), ("mode", ["chatRow", "chatList.grid"])):
