@@ -10,6 +10,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.R;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -340,7 +341,7 @@ public class BuilderPreviewView extends View {
             return out;
         }
         out.add(new Pin(tabBar(w, h), dp(31)));
-        float fs = dp(session.intValue("components.fab.sizeDp", 52));
+        float fs = dp(session.intValue("components.fab.sizeDp", 56));
         float fx = w - dp(16) - fs, fy = h - dp(72) - dp(16) - fs;
         String s = session.scene();
         if ("chats".equals(s) || "contacts".equals(s)) {
@@ -574,7 +575,47 @@ public class BuilderPreviewView extends View {
     private final Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     /** Draws a line icon like the app's own (size s is the half width): chats, contacts, calls, settings, profile, search, more. */
+    /** Draws one of the app's own icons (the same resource the real screen uses), tinted, centred, `box` px wide. */
+    private boolean res(Canvas c, int resId, float cx, float cy, float box, int color) {
+        try {
+            android.graphics.drawable.Drawable d = getContext().getResources().getDrawable(resId).mutate();
+            float iw = Math.max(1, d.getIntrinsicWidth()), ih = Math.max(1, d.getIntrinsicHeight());
+            float k = box / Math.max(iw, ih);
+            float w = iw * k, h = ih * k;
+            d.setBounds((int) (cx - w / 2f), (int) (cy - h / 2f), (int) (cx + w / 2f), (int) (cy + h / 2f));
+            d.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
+            d.draw(c);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private void icon(Canvas c, String id, float cx, float cy, float s, int color) {
+        switch (id) {
+            case "pin":
+                if (res(c, R.drawable.list_pin, cx, cy, s * 2.2f, color)) {
+                    return;
+                }
+                break;
+            case "mute":
+                if (res(c, R.drawable.list_mute, cx, cy, s * 2.2f, color)) {
+                    return;
+                }
+                break;
+            case "compose":
+                if (res(c, R.drawable.filled_fab_compose_32, cx, cy, s * 2f, color)) {
+                    return;
+                }
+                break;
+            case "story":
+                if (res(c, R.drawable.outline_fab_story_24, cx, cy, s * 2f, color)) {
+                    return;
+                }
+                break;
+            default:
+                break;
+        }
         ip.setStyle(Paint.Style.STROKE);
         ip.setStrokeWidth(Math.max(dp(1.6f), s / 6.5f));
         ip.setStrokeCap(Paint.Cap.ROUND);
@@ -724,7 +765,7 @@ public class BuilderPreviewView extends View {
             pill = (sel & 0x00FFFFFF) | 0x26000000;
         }
         boolean labels = session.bool("layout.bottomTabs.labels", true);
-        float ic = dp(session.intValue("components.bottomNavigation.iconSizeDp", 24)) / 2.6f;
+        float ic = dp(session.intValue("components.bottomNavigation.iconSizeDp", 26)) / 2.1f;
         RectF shadow = new RectF(bar);
         shadow.inset(-dp(1), -dp(1));
         shadow.offset(0, dp(1.5f));
@@ -785,7 +826,7 @@ public class BuilderPreviewView extends View {
         if (skipPins) {
             return;
         }
-        float fs = dp(session.intValue("components.fab.sizeDp", 52));
+        float fs = dp(session.intValue("components.fab.sizeDp", 56));
         boolean fabLeft = "left".equals(session.text("layout.chatList.fab.position", "right"));
         if (camera && !session.bool("layout.chatList.fab.camera", true)) {
             camera = false;
@@ -798,13 +839,13 @@ public class BuilderPreviewView extends View {
             canvas.drawOval(new RectF(cx - dp(1), cy, cx + cs + dp(1), cy + cs + dp(2)), p);
             p.setColor(x.surface);
             canvas.drawOval(rect, p);
-            icon(canvas, "camera", cx + cs / 2f, cy + cs / 2f, dp(9), x.accent);
+            icon(canvas, "story", cx + cs / 2f, cy + cs / 2f, dp(12), x.accent);
             add("fab.camera", rect);
         }
         rect.set(fx, fy, fx + fs, fy + fs);
         p.setColor(x.accent);
         round(canvas, rect, dp(session.intValue("components.fab.radiusDp", 26)));
-        icon(canvas, camera ? "edit" : "adduser", fx + fs / 2, fy + fs / 2, dp(10), x.onAccent);
+        icon(canvas, camera ? "compose" : "adduser", fx + fs / 2, fy + fs / 2, dp(14), x.onAccent);
         rect.set(fx, fy, fx + fs, fy + fs);
         add("fab", rect);
     }
@@ -925,6 +966,9 @@ public class BuilderPreviewView extends View {
         }
         if (!scrolled) {
             int sh = dp(46);
+            rect.set(0, top, x.w, top + sh);
+            p.setColor(x.surface);
+            canvas.drawRect(rect, p);
             RectF sb = new RectF(dp(12), top + dp(4), x.w - dp(12), top + sh - dp(4));
             p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
             canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
@@ -1103,7 +1147,7 @@ public class BuilderPreviewView extends View {
                     p.setStrokeWidth(0);
 
                 } else if ((i == 4 || i == 5) && session.bool("layout.chatList.row.badges.mute", true)) {
-                    icon(canvas, "mute", nameEnd + dp(5), nameY, dp(5), x.text2);
+                    icon(canvas, "mute", nameEnd + dp(9), nameY, dp(6), x.text2);
                     rect.set(nameEnd - dp(1), nameY - dp(7), nameEnd + dp(11), nameY + dp(7));
                     add("chatRow.mute", rect);
                 }
@@ -1154,7 +1198,7 @@ public class BuilderPreviewView extends View {
                     rect.set(x.w - side - dp(12) - tw, ty2 - dp(cap + 2), x.w - side - dp(12), ty2 + dp(2));
                     add("chatRow.time", rect);
                 }
-                final boolean pinnedPill = "icon-left-of-time".equals(session.text("layout.chatList.row.pinned", "none"));
+                final boolean pinnedPill = "icon-left-of-time".equals(session.text("layout.chatList.row.pinned", "icon-left-of-time"));
                 if ((i == 2 || i == 3) && pinnedPill) {
                     // pin icon and time share one soft pill, like the real pinned rows
                     p.setTextSize(dp(cap));
