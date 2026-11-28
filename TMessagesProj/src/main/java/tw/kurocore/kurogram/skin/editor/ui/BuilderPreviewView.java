@@ -749,7 +749,14 @@ public class BuilderPreviewView extends View {
                 canvas.drawRoundRect(b, dp(24), dp(24), p);
             }
             float icy = bar.top + (labels ? dp(21) : bar.height() / 2f);
-            icon(canvas, tabs.get(i), cx, icy, ic * 1.1f, on ? sel : unsel);
+            if ("profile".equals(tabs.get(i))) {
+                avatar(canvas, cx, icy, ic * 1.1f, 0xFFB8BEC6);
+                if (on) {
+                    outlineCircle(canvas, cx, icy, ic * 1.1f + dp(2), sel);
+                }
+            } else {
+                icon(canvas, tabs.get(i), cx, icy, ic * 1.1f, on ? sel : unsel);
+            }
             if ("chats".equals(tabs.get(i))) {
                 float bx = cx + ic * 0.9f, by = icy - ic * 0.8f;
                 p.setStyle(Paint.Style.FILL);
@@ -843,9 +850,16 @@ public class BuilderPreviewView extends View {
             p.setColor(fg);
             p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
             p.setFakeBoldText(true);
-            canvas.drawText("Kurogram", dp(16), top / 2f + dp(7), p);
+            final boolean miniStories = scrolled && session.bool("layout.chatList.storyRail.enabled", true);
+            float titleX = miniStories ? dp(12) + 2 * dp(17) + 2 * dp(13) + dp(10) : dp(16);
+            canvas.drawText("Kurogram", titleX, top / 2f + dp(7), p);
             p.setFakeBoldText(false);
             icon(canvas, "more", x.w - dp(26), top / 2f, dp(9), fg);
+            if (scrolled) {
+                icon(canvas, "search", x.w - dp(60), top / 2f, dp(9), fg);
+                rect.set(x.w - dp(76), top / 2f - dp(16), x.w - dp(44), top / 2f + dp(16));
+                add("chatList.search", rect);
+            }
         }
         if (session.draft.get("layout.chatList.header.left") instanceof List || session.draft.get("layout.chatList.header.right") instanceof List) {
             rect.set(0, 0, x.w, top);
@@ -860,16 +874,16 @@ public class BuilderPreviewView extends View {
             add("chatList.header", rect);
         }
         if (scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
-            // like the real screen: the story avatars shrink into the top bar next to the title
-            float mr = dp(11), mx = dp(120);
-            for (int i = 0; i < 4; i++) {
-                float cx = mx + i * dp(17);
+            // like the real screen: the story avatars shrink into the top bar, left of the title
+            float mr = dp(13), step = dp(17), mx = dp(12) + mr;
+            for (int i = 2; i >= 0; i--) {
+                float cx = mx + i * step;
                 p.setColor(x.surface);
-                canvas.drawCircle(cx, top / 2f, mr + dp(1.5f), p);
+                canvas.drawCircle(cx, top / 2f, mr + dp(2), p);
                 avatar(canvas, cx, top / 2f, mr, AV[i]);
                 outlineCircle(canvas, cx, top / 2f, mr + dp(1.5f), i < 2 ? x.accent : x.divider);
             }
-            rect.set(mx - mr, top / 2f - mr, mx + 3 * dp(17) + mr, top / 2f + mr);
+            rect.set(mx - mr, top / 2f - mr, mx + 2 * step + mr, top / 2f + mr);
             add("chatList.storyRail", rect);
         }
         // same order as the real Chats screen: stories, search, folder bar
@@ -931,6 +945,12 @@ public class BuilderPreviewView extends View {
             String[] f = {"All", "Personal", "Channels", "Groups"};
             String[] cnt = {"39", "2", "9", "92"};
             float fx = dp(12);
+            float need = 0;
+            p.setTextSize(dp(13));
+            for (int i = 0; i < f.length; i++) {
+                need += p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46) + dp(4);
+            }
+            final float k = Math.min(1f, (x.w - dp(32)) / need);
             if ("chips".equals(folders)) {
                 RectF box = new RectF(dp(8), top + dp(2), x.w - dp(8), top + fh - dp(2));
                 p.setColor(x.surface);
@@ -940,31 +960,32 @@ public class BuilderPreviewView extends View {
                 canvas.clipRect(box);
             }
             for (int i = 0; i < f.length; i++) {
-                p.setTextSize(dp(13));
-                float fw = p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46);
+                p.setTextSize(dp(13) * k);
+                float fw = (p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46)) * 1f;
+                fw = p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46) * k;
                 if ("chips".equals(folders)) {
                     if (i == 0) {
                         p.setColor((x.accent & 0x00FFFFFF) | 0x22000000);
                         RectF c = new RectF(fx, top + dp(4), fx + fw, top + fh - dp(4));
                         canvas.drawRoundRect(c, c.height() / 2f, c.height() / 2f, p);
                     }
-                    icon(canvas, i == 0 ? "chats" : "folder", fx + dp(14), top + fh / 2f, dp(7), i == 0 ? x.accent : x.text2);
+                    icon(canvas, i == 0 ? "chats" : "folder", fx + dp(14) * k, top + fh / 2f, dp(7) * k, i == 0 ? x.accent : x.text2);
                 } else if (i == 0) {
                     p.setColor(x.accent);
                     canvas.drawRect(fx, top + fh - dp(3), fx + fw, top + fh, p);
                 }
                 p.setColor(i == 0 ? x.accent : x.text2);
-                p.setTextSize(dp(13));
-                canvas.drawText(f[i], fx + dp(26), top + fh / 2f + dp(5), p);
-                float cw = p.measureText(cnt[i]) + dp(10);
-                float cx0 = fx + dp(26) + p.measureText(f[i]) + dp(5);
+                p.setTextSize(dp(13) * k);
+                canvas.drawText(f[i], fx + dp(26) * k, top + fh / 2f + dp(5), p);
+                float cw = p.measureText(cnt[i]) + dp(10) * k;
+                float cx0 = fx + dp(26) * k + p.measureText(f[i]) + dp(5) * k;
                 p.setColor((x.text2 & 0x00FFFFFF) | 0x30000000);
                 RectF cb = new RectF(cx0, top + fh / 2f - dp(8), cx0 + cw, top + fh / 2f + dp(8));
                 canvas.drawRoundRect(cb, dp(8), dp(8), p);
                 p.setColor(i == 0 ? x.accent : x.text2);
-                p.setTextSize(dp(10));
-                canvas.drawText(cnt[i], cx0 + dp(5), top + fh / 2f + dp(3.5f), p);
-                fx += fw + dp(4);
+                p.setTextSize(dp(10) * k);
+                canvas.drawText(cnt[i], cx0 + dp(5) * k, top + fh / 2f + dp(3.5f), p);
+                fx += fw + dp(4) * k;
             }
             if ("chips".equals(folders)) {
                 canvas.restore();
@@ -1133,12 +1154,19 @@ public class BuilderPreviewView extends View {
                     rect.set(x.w - side - dp(12) - tw, ty2 - dp(cap + 2), x.w - side - dp(12), ty2 + dp(2));
                     add("chatRow.time", rect);
                 }
-                if (i == 0 && "icon-left-of-time".equals(session.text("layout.chatList.row.pinned", "none"))) {
-                    icon(canvas, "pin", x.w - side - dp(58), cy - dp(10), dp(5), x.text2);
-                    rect.set(x.w - side - dp(65), cy - dp(17), x.w - side - dp(51), cy - dp(3));
-                    add("chatRow.pin", rect);
+                final boolean pinnedPill = "icon-left-of-time".equals(session.text("layout.chatList.row.pinned", "none"));
+                if ((i == 2 || i == 3) && pinnedPill) {
+                    // pin icon and time share one soft pill, like the real pinned rows
+                    p.setTextSize(dp(cap));
+                    float tw2 = p.measureText(times[i]);
+                    float ty3 = "bottom-right".equals(timePos) ? cy + dp(16) : cy - dp(6);
+                    RectF pill = new RectF(x.w - side - dp(12) - tw2 - dp(26), ty3 - dp(cap + 5), x.w - side - dp(6), ty3 + dp(5));
+                    p.setColor((x.text2 & 0x00FFFFFF) | 0x22000000);
+                    canvas.drawRoundRect(pill, pill.height() / 2f, pill.height() / 2f, p);
+                    icon(canvas, "pin", pill.left + dp(11), pill.centerY(), dp(5), x.text2);
+                    add("chatRow.pin", pill);
                 }
-                if (i == 2 || i == 3) {
+                if ((i == 2 || i == 3) && !pinnedPill) {
                     icon(canvas, "pin", x.w - side - dp(22), cy + dp(14), dp(6), x.text2);
                     rect.set(x.w - side - dp(31), cy + dp(5), x.w - side - dp(13), cy + dp(23));
                     add("chatRow.pin", rect);
