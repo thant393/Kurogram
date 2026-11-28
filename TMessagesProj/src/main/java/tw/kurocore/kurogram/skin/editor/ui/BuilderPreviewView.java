@@ -1013,7 +1013,12 @@ public class BuilderPreviewView extends View {
                         RectF c = new RectF(fx, top + dp(4), fx + fw, top + fh - dp(4));
                         canvas.drawRoundRect(c, c.height() / 2f, c.height() / 2f, p);
                     }
-                    icon(canvas, i == 0 ? "chats" : "folder", fx + dp(14) * k, top + fh / 2f, dp(7) * k, i == 0 ? x.accent : x.text2);
+                    if (i == 0) {
+                        icon(canvas, "chats", fx + dp(14) * k, top + fh / 2f, dp(7) * k, x.accent);
+                    } else if (!res(canvas, i == 1 ? R.drawable.msg_folders_private : i == 2 ? R.drawable.msg_folders_channels : R.drawable.msg_folders_groups,
+                            fx + dp(14) * k, top + fh / 2f, dp(18) * k, x.text2)) {
+                        icon(canvas, "folder", fx + dp(14) * k, top + fh / 2f, dp(7) * k, x.text2);
+                    }
                 } else if (i == 0) {
                     p.setColor(x.accent);
                     canvas.drawRect(fx, top + fh - dp(3), fx + fw, top + fh, p);
