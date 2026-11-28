@@ -685,6 +685,16 @@ public class BuilderPreviewView extends View {
                 path.lineTo(cx + s * 0.65f, cy - s * 0.55f);
                 c.drawPath(path, ip);
                 break;
+            case "folder":
+                path.moveTo(cx - s, cy - s * 0.55f);
+                path.lineTo(cx - s * 0.3f, cy - s * 0.55f);
+                path.lineTo(cx, cy - s * 0.2f);
+                path.lineTo(cx + s, cy - s * 0.2f);
+                path.lineTo(cx + s, cy + s * 0.7f);
+                path.lineTo(cx - s, cy + s * 0.7f);
+                path.close();
+                c.drawPath(path, ip);
+                break;
             case "more":
                 ip.setStyle(Paint.Style.FILL);
                 for (int i = -1; i <= 1; i++) {
@@ -740,6 +750,17 @@ public class BuilderPreviewView extends View {
             }
             float icy = bar.top + (labels ? dp(21) : bar.height() / 2f);
             icon(canvas, tabs.get(i), cx, icy, ic * 1.1f, on ? sel : unsel);
+            if ("chats".equals(tabs.get(i))) {
+                float bx = cx + ic * 0.9f, by = icy - ic * 0.8f;
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(x.accent);
+                canvas.drawCircle(bx, by, dp(8), p);
+                p.setColor(x.onAccent);
+                p.setTextSize(dp(9));
+                p.setFakeBoldText(true);
+                canvas.drawText("39", bx - p.measureText("39") / 2f, by + dp(3.2f), p);
+                p.setFakeBoldText(false);
+            }
             if (labels) {
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(on ? sel : unsel);
@@ -812,7 +833,20 @@ public class BuilderPreviewView extends View {
             p.setColor(sbg);
             canvas.drawRect(rect, p);
         }
-        int top = bar(canvas, x, "Kurogram");
+        int top = dp(session.intValue("components.appBar.heightDp", 52));
+        {
+            int fg = session.colorChain(x.text, "components.appBar.foreground");
+            rect.set(0, 0, x.w, top);
+            p.setColor(session.colorChain(x.surface, "components.appBar.background"));
+            canvas.drawRect(rect, p);
+            add("appBar", rect);
+            p.setColor(fg);
+            p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
+            p.setFakeBoldText(true);
+            canvas.drawText("Kurogram", dp(16), top / 2f + dp(7), p);
+            p.setFakeBoldText(false);
+            icon(canvas, "more", x.w - dp(26), top / 2f, dp(9), fg);
+        }
         if (session.draft.get("layout.chatList.header.left") instanceof List || session.draft.get("layout.chatList.header.right") instanceof List) {
             rect.set(0, 0, x.w, top);
             p.setColor(session.colorChain(x.surface, "components.appBar.background"));
@@ -840,7 +874,7 @@ public class BuilderPreviewView extends View {
         }
         // same order as the real Chats screen: stories, search, folder bar
         if (!scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
-            int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 52));
+            int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 58));
             final int labelH = dp(16);
             rect.set(0, top, x.w, top + sr + dp(14) + labelH);
             p.setColor(x.surface);
@@ -848,14 +882,20 @@ public class BuilderPreviewView extends View {
             add("chatList.storyRail", rect);
             float sx = dp(12) + sr / 2f;
             if (session.bool("layout.chatList.storyRail.showCreate", true)) {
-                p.setColor((x.accent & 0x00FFFFFF) | 0x33000000);
-                canvas.drawCircle(sx, top + dp(7) + sr / 2f, sr / 2f, p);
+                avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, 0xFFB8BEC6);
+                float bx = sx + sr / 2f - dp(6), by = top + dp(7) + sr - dp(6);
+                p.setColor(x.surface);
+                canvas.drawCircle(bx, by, dp(10.5f), p);
                 p.setColor(x.accent);
-                p.setTextSize(dp(22));
-                canvas.drawText("+", sx - dp(6), top + dp(15) + sr / 2f, p);
-                p.setColor(x.text2);
+                canvas.drawCircle(bx, by, dp(8.5f), p);
+                p.setColor(x.onAccent);
+                p.setStrokeWidth(dp(1.6f));
+                canvas.drawLine(bx - dp(4), by, bx + dp(4), by, p);
+                canvas.drawLine(bx, by - dp(4), bx, by + dp(4), p);
+                p.setStrokeWidth(0);
+                p.setColor(x.text);
                 p.setTextSize(dp(11));
-                canvas.drawText("My story", sx - p.measureText("My story") / 2f, top + sr + dp(22), p);
+                canvas.drawText("My Story", sx - p.measureText("My Story") / 2f, top + sr + dp(22), p);
                 sx += sr + dp(10);
             }
             for (int i = 0; i < 4 && sx + sr / 2f < x.w; i++) {
@@ -870,37 +910,64 @@ public class BuilderPreviewView extends View {
             top += sr + dp(14) + labelH;
         }
         if (!scrolled) {
-            int sh = dp(40);
+            int sh = dp(46);
             RectF sb = new RectF(dp(12), top + dp(4), x.w - dp(12), top + sh - dp(4));
-            p.setColor((x.divider & 0x00FFFFFF) | 0x40000000);
-            canvas.drawRoundRect(sb, dp(18), dp(18), p);
+            p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
+            canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
             add("chatList.search", sb);
             p.setColor(x.text2);
             p.setTextSize(dp(14));
-            canvas.drawText("Search Chats", dp(44), top + sh / 2f + dp(5), p);
-            canvas.drawCircle(dp(28), top + sh / 2f - dp(1), dp(5), p);
+            icon(canvas, "search", dp(30), sb.centerY(), dp(7), x.text2);
+            canvas.drawText("Search Chats", dp(46), sb.centerY() + dp(5), p);
             top += sh;
         }
         String folders = session.text("layout.chatList.folders.style", "chips");
         if (!"none".equals(folders)) {
-            int fh = dp(36);
+            int fh = dp(44);
             rect.set(0, top, x.w, top + fh);
             p.setColor(x.surface);
             canvas.drawRect(rect, p);
             add("chatList.folders", rect);
-            String[] f = {"All", "Work", "Family"};
+            String[] f = {"All", "Personal", "Channels", "Groups"};
+            String[] cnt = {"39", "2", "9", "92"};
             float fx = dp(12);
+            if ("chips".equals(folders)) {
+                RectF box = new RectF(dp(8), top + dp(2), x.w - dp(8), top + fh - dp(2));
+                p.setColor(x.surface);
+                canvas.drawRoundRect(box, box.height() / 2f, box.height() / 2f, p);
+                outlineFill(canvas, box, box.height() / 2f, x.divider, 1);
+                canvas.save();
+                canvas.clipRect(box);
+            }
             for (int i = 0; i < f.length; i++) {
                 p.setTextSize(dp(13));
-                float fw = p.measureText(f[i]) + dp(20);
+                float fw = p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46);
                 if ("chips".equals(folders)) {
-                    p.setColor(i == 0 ? x.accent : (x.divider & 0x00FFFFFF) | 0x33000000);
-                    RectF c = new RectF(fx, top + dp(5), fx + fw, top + fh - dp(5));
-                    canvas.drawRoundRect(c, dp(session.intValue("screens.chats.tabsRadiusDp", 13)), dp(session.intValue("screens.chats.tabsRadiusDp", 13)), p);
+                    if (i == 0) {
+                        p.setColor((x.accent & 0x00FFFFFF) | 0x22000000);
+                        RectF c = new RectF(fx, top + dp(4), fx + fw, top + fh - dp(4));
+                        canvas.drawRoundRect(c, c.height() / 2f, c.height() / 2f, p);
+                    }
+                    icon(canvas, i == 0 ? "chats" : "folder", fx + dp(14), top + fh / 2f, dp(7), i == 0 ? x.accent : x.text2);
+                } else if (i == 0) {
+                    p.setColor(x.accent);
+                    canvas.drawRect(fx, top + fh - dp(3), fx + fw, top + fh, p);
                 }
-                p.setColor(i == 0 ? ("chips".equals(folders) ? x.onAccent : x.accent) : x.text2);
-                canvas.drawText(f[i], fx + dp(10), top + dp(23), p);
-                fx += fw + dp(6);
+                p.setColor(i == 0 ? x.accent : x.text2);
+                p.setTextSize(dp(13));
+                canvas.drawText(f[i], fx + dp(26), top + fh / 2f + dp(5), p);
+                float cw = p.measureText(cnt[i]) + dp(10);
+                float cx0 = fx + dp(26) + p.measureText(f[i]) + dp(5);
+                p.setColor((x.text2 & 0x00FFFFFF) | 0x30000000);
+                RectF cb = new RectF(cx0, top + fh / 2f - dp(8), cx0 + cw, top + fh / 2f + dp(8));
+                canvas.drawRoundRect(cb, dp(8), dp(8), p);
+                p.setColor(i == 0 ? x.accent : x.text2);
+                p.setTextSize(dp(10));
+                canvas.drawText(cnt[i], cx0 + dp(5), top + fh / 2f + dp(3.5f), p);
+                fx += fw + dp(4);
+            }
+            if ("chips".equals(folders)) {
+                canvas.restore();
             }
             top += fh;
         }
@@ -939,12 +1006,12 @@ public class BuilderPreviewView extends View {
                 }
             }
         } else {
-            int rowH = dp(session.intValue("layout.chatList.row.heightDp", session.intValue("components.cell.heightDp", 64)));
+            int rowH = dp(session.intValue("layout.chatList.row.heightDp", session.intValue("components.cell.heightDp", 70)));
             boolean card = "card".equals(session.text("screens.chats.listStyle", "flat")) || "glass".equals(session.text("screens.chats.listStyle", "flat"));
             boolean showPreview = session.bool("layout.chatList.row.preview.show", true);
             boolean dividers = session.bool("layout.chatList.row.dividers", session.bool("screens.chats.showDividers", true));
             boolean rounded = "rounded".equals(session.text("layout.chatList.row.avatar.shape", "circle"));
-            int avDp = session.intValue("layout.chatList.row.avatar.sizeDp", session.intValue("screens.chats.avatarSizeDp", 44));
+            int avDp = session.intValue("layout.chatList.row.avatar.sizeDp", session.intValue("screens.chats.avatarSizeDp", 52));
             float side = card ? dp(10) : 0;
             int rows = Math.max(1, Math.min(names.length, (x.h - top - tabsH) / rowH));
             for (int i = 0; i < rows; i++) {
@@ -988,7 +1055,7 @@ public class BuilderPreviewView extends View {
                 boolean rowBold = unreadRow && uw != null ? !"normal".equals(uw) : titleBold;
                 p.setColor(x.text);
                 p.setFakeBoldText(rowBold);
-                p.setTextSize(dp(session.intValue("layout.chatList.row.title.sizeSp", body)));
+                p.setTextSize(dp(session.intValue("layout.chatList.row.title.sizeSp", Math.max(body, 17))));
                 float tx = side + dp(24) + 2 * ar;
                 boolean online = session.raw("layout.chatList.row.avatar.onlineDot.sizeDp") != null || session.raw("layout.chatList.row.avatar.onlineDot.color") != null
                         || "badge".equals(session.text("layout.chatList.row.avatar.lastActive", "none"));
@@ -1027,8 +1094,16 @@ public class BuilderPreviewView extends View {
                     String pc = unreadRow ? session.text("layout.chatList.row.preview.unreadColor", session.text("layout.chatList.row.preview.color", "textSecondary"))
                             : session.text("layout.chatList.row.preview.color", "textSecondary");
                     p.setColor("textPrimary".equals(pc) ? x.text : x.text2);
-                    p.setTextSize(dp(session.intValue("layout.chatList.row.preview.sizeSp", Math.max(10, body - 2))));
-                    canvas.drawText(msgs[i], tx, cy + dp(16), p);
+                    p.setTextSize(dp(session.intValue("layout.chatList.row.preview.sizeSp", body)));
+                    if (i == 1 || i == 6) {
+                        String who = i == 1 ? "Aye: " : "Ko Min: ";
+                        p.setColor(x.accent);
+                        canvas.drawText(who, tx, cy + dp(16), p);
+                        p.setColor("textPrimary".equals(pc) ? x.text : x.text2);
+                        canvas.drawText(msgs[i], tx + p.measureText(who), cy + dp(16), p);
+                    } else {
+                        canvas.drawText(msgs[i], tx, cy + dp(16), p);
+                    }
                     int lines = session.bool("screens.chats.threeLines", false) ? 3 : session.intValue("layout.chatList.row.preview.lines", 1);
                     if (lines > 1 && rowH >= dp(72)) {
                         canvas.drawText("…", tx, cy + dp(32), p);
