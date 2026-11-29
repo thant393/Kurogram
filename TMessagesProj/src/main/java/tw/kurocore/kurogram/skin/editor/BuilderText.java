@@ -153,9 +153,9 @@ public final class BuilderText {
         t("rename", "Theme name");
         t("sidemenu", "Preview the side menu");
         t("chatsState", "Chats: change the preview state");
-        t("chatsState.0", "At the top of the list");
-        t("chatsState.1", "Scrolled: stories fold into the top bar");
-        t("chatsState.2", "Every kind of unread badge");
+        t("chatsState.0", "View: top of the list");
+        t("chatsState.1", "View: scrolled down");
+        t("chatsState.2", "View: all badge kinds");
         t("menu.basic", "Show basic settings only");
         t("publish", "Publish");
         t("update", "Update");

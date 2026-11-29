@@ -98,7 +98,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     private FrameLayout canvasArea;
     private ScrollView inspScroll;
     private HorizontalScrollView sectionScroll;
-    private TextView dayBtn, editBtn, viewBtn, warnChip, liveBtn, hint, sheetTitle, sheetPlace, screensTab;
+    private TextView dayBtn, editBtn, viewBtn, warnChip, stateChip, liveBtn, hint, sheetTitle, sheetPlace, screensTab;
     private org.telegram.ui.ActionBar.ActionBarMenuItem undoItem, redoItem;
     private LinearLayout idleBar, pill;
     private FrameLayout canvasFrame;
@@ -229,7 +229,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
         lookItem = more.addSubItem(21, tr("look"));
         more.addSubItem(23, tr("sidemenu"));
-        more.addSubItem(24, tr("chatsState"));
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -402,6 +401,21 @@ public class ThemeBuilderActivity extends BaseFragment {
         warnChip.setPadding(AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12), 0);
         warnChip.setOnClickListener(v -> warningsDialog());
         root.addView(warnChip, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 36, Gravity.TOP | Gravity.START, 12, 10, 0, 0));
+        stateChip = new TextView(context);
+        stateChip.setTextSize(13);
+        stateChip.setTypeface(AndroidUtilities.bold());
+        stateChip.setTextColor(0xFF1F2A44);
+        stateChip.setGravity(Gravity.CENTER);
+        stateChip.setBackground(shape(0xFFFFFFFF, 18, 0xFFD5DAE3));
+        stateChip.setElevation(AndroidUtilities.dp(3));
+        stateChip.setPadding(AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12), 0);
+        stateChip.setOnClickListener(v -> {
+            if (preview != null) {
+                preview.setChatsState((preview.chatsState() + 1) % 3);
+                refreshAll();
+            }
+        });
+        root.addView(stateChip, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 36, Gravity.TOP | Gravity.START, 12, 10, 0, 0));
 
         hint = new TextView(context);
         hint.setTextSize(12);
@@ -1015,6 +1029,11 @@ public class ThemeBuilderActivity extends BaseFragment {
         warnChip.setVisibility(issues > 0 && editMode ? View.VISIBLE : View.GONE);
         warnChip.setText("\u26A0 " + issues);
         warnChip.setContentDescription(tr("contrast.low"));
+        stateChip.setVisibility("chats".equals(session.scene()) && editMode ? View.VISIBLE : View.GONE);
+        stateChip.setText(tr("chatsState." + (preview == null ? 0 : preview.chatsState())));
+        FrameLayout.LayoutParams slp = (FrameLayout.LayoutParams) stateChip.getLayoutParams();
+        slp.leftMargin = AndroidUtilities.dp(warnChip.getVisibility() == View.VISIBLE ? 76 : 12);
+        stateChip.setLayoutParams(slp);
         if (readItem != null) {
             readItem.setText(tr("contrast.title") + (issues > 0 ? "  \u26A0 " + issues : "  \u2713"));
             liveItem.setText(tr("live") + (live ? "  \u2713" : ""));

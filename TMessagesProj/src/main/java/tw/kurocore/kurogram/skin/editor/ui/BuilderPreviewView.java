@@ -522,6 +522,11 @@ public class BuilderPreviewView extends View {
                     p.setFakeBoldText(true);
                     float tw = p.measureText(tag) + dp(10), th = dp(16);
                     float tx = Math.max(0, Math.min(rect.left, w - tw)), ty = rect.top - th - dp(1) >= 0 ? rect.top - th - dp(1) : rect.bottom + dp(1);
+                    if (sel.startsWith("fab")) {
+                        // the floating buttons sit on top of everything above them, so the tag goes beside the button
+                        tx = Math.max(0, rect.left - tw - dp(6));
+                        ty = rect.centerY() - th / 2f;
+                    }
                     p.setColor(0xFF2F80ED);
                     canvas.drawRoundRect(tx, ty, tx + tw, ty + th, dp(4), dp(4), p);
                     p.setColor(0xFFFFFFFF);
@@ -575,6 +580,36 @@ public class BuilderPreviewView extends View {
     private final Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     /** Draws a line icon like the app's own (size s is the half width): chats, contacts, calls, settings, profile, search, more. */
+    private final java.util.Map<String, org.telegram.ui.Components.RLottieDrawable> tabAnims = new java.util.HashMap<>();
+
+    /** The bottom tabs' own animation files (the ones the real bar plays), frozen on the outline / filled frame. */
+    private boolean tabAnimation(Canvas c, String id, boolean on, float cx, float cy, float box, int color) {
+        int raw;
+        switch (id) {
+            case "chats": raw = R.raw.tab_chats; break;
+            case "contacts": raw = R.raw.tab_contacts; break;
+            case "settings": raw = R.raw.tab_settings; break;
+            default: return false;
+        }
+        try {
+            int size = Math.max(dp(8), (int) box);
+            String key = id + (on ? "+" : "-") + size;
+            org.telegram.ui.Components.RLottieDrawable d = tabAnims.get(key);
+            if (d == null) {
+                d = new org.telegram.ui.Components.RLottieDrawable(raw, size, size, true, null);
+                d.setCurrentFrame(on ? Math.max(0, d.getFramesCount() - 1) : 0, false);
+                tabAnims.put(key, d);
+                postInvalidateDelayed(150);
+            }
+            d.setBounds((int) (cx - box / 2f), (int) (cy - box / 2f), (int) (cx + box / 2f), (int) (cy + box / 2f));
+            d.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
+            d.draw(c);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** Draws one of the app's own icons (the same resource the real screen uses), tinted, centred, `box` px wide. */
     private boolean res(Canvas c, int resId, float cx, float cy, float box, int color) {
         try {
@@ -795,7 +830,7 @@ public class BuilderPreviewView extends View {
                 if (on) {
                     outlineCircle(canvas, cx, icy, ic * 1.1f + dp(2), sel);
                 }
-            } else {
+            } else if (!tabAnimation(canvas, tabs.get(i), on, cx, icy, ic * 2.4f, on ? sel : unsel)) {
                 icon(canvas, tabs.get(i), cx, icy, ic * 1.1f, on ? sel : unsel);
             }
             if ("chats".equals(tabs.get(i))) {
