@@ -52,6 +52,7 @@ COMPONENTS = {
     "chatRow.pin": ("Pin icon", "ပင်အိုင်ကွန်"), "chatRow.mute": ("Mute icon", "အသံပိတ်အိုင်ကွန်"),
     "chatRow.checks": ("Sent / read ticks", "ပို့ပြီး/ဖတ်ပြီး အမှန်ခြစ်"), "chatRow.onlineDot": ("Online dot", "အွန်လိုင်းအစက်"),
     "fab.camera": ("Story camera button", "Story ကင်မရာခလုတ်"),
+    "chatList.storyAvatar": ("Story avatar and ring", "Story ပုံနှင့် ring"), "chatList.storyCreate": ("My Story button", "My Story ခလုတ်"),
     "chatRow.time": ("Time and status", "အချိန်နှင့် အခြေအနေ"), "chatRow.badge": ("Unread badge", "မဖတ်ရသေးသော အရေအတွက်"),
     "chatList.header": ("Chat list header", "ချက်တ်စာရင်း ခေါင်းပိုင်း"), "chatList.storyRail": ("Story row", "Story တန်း"),
     "chatList.folders": ("Folders bar", "Folder ဘား"), "chatList.search": ("Chat search", "ချက်တ်ရှာဖွေခြင်း"),
@@ -256,7 +257,8 @@ def classify(doc, kind):
             targets = ["chatRow"]
             for pre, t in (("row.pinned", ["chatRow.pin"]), ("row.badges.mute", ["chatRow.mute"]), ("row.meta.checks", ["chatRow.checks"]),
                            ("row.avatar.onlineDot", ["chatRow.onlineDot"]), ("row.avatar.lastActive", ["chatRow.onlineDot"]),
-                           ("fab.camera", ["fab.camera"]), ("fab", ["fab"]), ("row.avatar", ["chatRow.avatar"]), ("row.title", ["chatRow.title"]), ("row.preview", ["chatRow.preview"]),
+                           ("fab.camera", ["fab.camera"]), ("fab", ["fab"]),
+                           ("storyRail.avatarSizeDp", ["chatList.storyAvatar"]), ("storyRail.showCreate", ["chatList.storyCreate"]), ("row.avatar", ["chatRow.avatar"]), ("row.title", ["chatRow.title"]), ("row.preview", ["chatRow.preview"]),
                            ("row.meta.time", ["chatRow.time"]), ("row.meta", ["chatRow.time", "chatRow.badge"]), ("grid", ["chatList.grid"]),
                            ("header", ["chatList.header"]), ("storyRail", ["chatList.storyRail"]), ("folders", ["chatList.folders"]),
                            ("searchBar", ["chatList.search"]), ("mode", ["chatRow", "chatList.grid"])):

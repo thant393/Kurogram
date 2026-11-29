@@ -525,6 +525,22 @@
    "reviewed": [
     "en"
    ]
+  },
+  "chatList.storyAvatar": {
+   "label": {
+    "en": "Story avatar and ring"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "chatList.storyCreate": {
+   "label": {
+    "en": "My Story button"
+   },
+   "reviewed": [
+    "en"
+   ]
   }
  },
  "groups": {
@@ -5233,7 +5249,7 @@
     "chats"
    ],
    "targets": [
-    "chatList.storyRail"
+    "chatList.storyAvatar"
    ],
    "label": {
     "en": "Story rail avatar size (dp)"
@@ -5256,7 +5272,7 @@
     "chats"
    ],
    "targets": [
-    "chatList.storyRail"
+    "chatList.storyCreate"
    ],
    "label": {
     "en": "Story rail show create"

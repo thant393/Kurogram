@@ -791,7 +791,7 @@ public class BuilderPreviewView extends View {
         boolean glass = "glass".equals(session.text("layout.bottomTabs.style", "glass"));
         int fill = session.colorChain(x.surface, "components.navigationBar.background", "components.bottomNavigation.background");
         if (glass) {
-            fill = (fill & 0x00FFFFFF) | 0xCC000000;
+            fill = (fill & 0x00FFFFFF) | 0xF2000000;
         }
         int sel = session.colorChain(x.accent, "components.navigationBar.selected");
         int unsel = session.colorChain(x.icon, "components.navigationBar.unselected");
@@ -834,7 +834,7 @@ public class BuilderPreviewView extends View {
                 icon(canvas, tabs.get(i), cx, icy, ic * 1.1f, on ? sel : unsel);
             }
             if ("chats".equals(tabs.get(i))) {
-                float bx = cx + ic * 0.9f, by = icy - ic * 0.8f;
+                float bx = cx + ic * 1.15f - dp(1), by = icy - ic * 1.15f + dp(2);
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(x.accent);
                 canvas.drawCircle(bx, by, dp(8), p);
@@ -983,6 +983,8 @@ public class BuilderPreviewView extends View {
                 canvas.drawLine(bx - dp(4), by, bx + dp(4), by, p);
                 canvas.drawLine(bx, by - dp(4), bx, by + dp(4), p);
                 p.setStrokeWidth(0);
+                rect.set(sx - sr / 2f, top + dp(7), sx + sr / 2f, top + dp(7) + sr);
+                add("chatList.storyCreate", rect);
                 p.setColor(x.text);
                 p.setTextSize(dp(11));
                 canvas.drawText("My Story", sx - p.measureText("My Story") / 2f, top + sr + dp(22), p);
@@ -991,6 +993,8 @@ public class BuilderPreviewView extends View {
             for (int i = 0; i < 4 && sx + sr / 2f < x.w; i++) {
                 avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, AV[i]);
                 outlineCircle(canvas, sx, top + dp(7) + sr / 2f, sr / 2f + dp(2), i < 3 ? x.accent : x.divider);
+                rect.set(sx - sr / 2f - dp(2), top + dp(5), sx + sr / 2f + dp(2), top + dp(9) + sr);
+                add("chatList.storyAvatar", rect);
                 p.setColor(i < 3 ? x.text : x.text2);
                 p.setTextSize(dp(11));
                 String sn = new String[]{"Aye", "Design", "Ko Min", "Mya"}[i];
