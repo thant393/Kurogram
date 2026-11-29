@@ -54,6 +54,7 @@ public class BuilderPreviewView extends View {
     private boolean moved;
     private Runnable navigated;
     private boolean drawingThumb;
+    private Canvas pinCanvas, sinkCanvas; // second pass of a scrolling list: pinned parts go to pinCanvas, the rest to sinkCanvas
     private boolean skipPins; // while a scrolling list is drawn, the parts that stay put are left out and drawn once, on top
 
     public BuilderPreviewView(Context context, EditorSession session) {
@@ -294,9 +295,23 @@ public class BuilderPreviewView extends View {
                 clip.addRoundRect(pin.r, pin.rad, pin.rad, android.graphics.Path.Direction.CW);
             }
             canvas.clipPath(clip);
-            drawScene(canvas, ch);
+            // Only the pinned parts may reach the screen in this pass: the whole screen is laid out again (so the bar
+            // and buttons land where they belong) but everything else is drawn into a throw-away 1px bitmap,
+            // otherwise the list rows of the un-scrolled screen show through the bar.
+            if (sinkCanvas == null) {
+                sinkCanvas = new Canvas(android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888));
+            }
+            pinCanvas = canvas;
+            try {
+                drawScene(sinkCanvas, ch);
+            } finally {
+                pinCanvas = null;
+            }
             canvas.restore();
             for (Hit h : hits) {
+                if (!(h.id.startsWith("bottomTabs") || h.id.startsWith("fab") || h.id.startsWith("button") || h.id.startsWith("store"))) {
+                    continue;
+                }
                 for (Pin pin : pins) {
                     if (pin.r.contains(h.r.centerX(), h.r.centerY())) {
                         pinHits.add(h);
@@ -787,6 +802,9 @@ public class BuilderPreviewView extends View {
         if (skipPins) {
             return;
         }
+        if (pinCanvas != null) {
+            canvas = pinCanvas;
+        }
         RectF bar = tabBar(x.w, x.h);
         boolean glass = "glass".equals(session.text("layout.bottomTabs.style", "glass"));
         int fill = session.colorChain(x.surface, "components.navigationBar.background", "components.bottomNavigation.background");
@@ -860,6 +878,9 @@ public class BuilderPreviewView extends View {
     private void fab(Canvas canvas, Ctx x, boolean camera) {
         if (skipPins) {
             return;
+        }
+        if (pinCanvas != null) {
+            canvas = pinCanvas;
         }
         float fs = dp(session.intValue("components.fab.sizeDp", 56));
         boolean fabLeft = "left".equals(session.text("layout.chatList.fab.position", "right"));
@@ -2464,15 +2485,16 @@ public class BuilderPreviewView extends View {
         canvas.drawText(ph, x.w / 2f - p.measureText(ph) / 2f, y + dp(22), p);
         // Add a post button, just above the floating bar
         if (!skipPins) {
+        Canvas pcv = pinCanvas != null ? pinCanvas : canvas;
         RectF ab = new RectF(x.w / 2f - dp(80), x.h - dp(72) - dp(16) - dp(44), x.w / 2f + dp(80), x.h - dp(72) - dp(16));
         p.setColor(x.accent);
-        canvas.drawRoundRect(ab, dp(22), dp(22), p);
+        pcv.drawRoundRect(ab, dp(22), dp(22), p);
         add("button", ab);
-        icon(canvas, "camera", ab.left + dp(32), ab.centerY(), dp(8), x.onAccent);
+        icon(pcv, "camera", ab.left + dp(32), ab.centerY(), dp(8), x.onAccent);
         p.setColor(x.onAccent);
         p.setFakeBoldText(true);
         p.setTextSize(dp(14));
-        canvas.drawText("Add a post", ab.left + dp(50), ab.centerY() + dp(5), p);
+        pcv.drawText("Add a post", ab.left + dp(50), ab.centerY() + dp(5), p);
         p.setFakeBoldText(false);
         }
         drawTabs(canvas, x, "profile");
@@ -2613,6 +2635,9 @@ public class BuilderPreviewView extends View {
     private void drawStoreBar(Canvas canvas, Ctx x, int active) {
         if (skipPins) {
             return;
+        }
+        if (pinCanvas != null) {
+            canvas = pinCanvas;
         }
         RectF r = tabBar(x.w, x.h);
         shadow(canvas, r, dp(31), 3);
