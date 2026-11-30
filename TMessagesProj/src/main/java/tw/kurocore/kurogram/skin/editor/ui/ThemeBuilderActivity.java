@@ -528,6 +528,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         String sel = session.selected();
         List<Catalog.Entry> entries = new java.util.ArrayList<>();
         if (quick) {
+            sectionScroll.setVisibility(View.GONE);
             sheetTitle.setText(tr("globalColors"));
             sheetPlace.setText(tr("chipHelp"));
             for (String path : CHIP_PATHS) {
@@ -538,17 +539,59 @@ public class ThemeBuilderActivity extends BaseFragment {
             }
         } else {
             List<Catalog.Entry> all = new java.util.ArrayList<>();
+            StudioModel.Kind kind = StudioModel.kindOf(sel);
             for (Catalog.Entry e : session.settings()) {
                 if (e.path.equals("appearance") || e.path.equals("meta") || e.path.equals("night") || e.path.equals("layout")) {
                     continue;
                 }
-                if (session.rules.find(e.path) != null) {
+                RuleSet.Ref ref = session.rules.find(e.path);
+                if (ref != null && StudioModel.allowed(kind, e, ref.rule)) {
                     all.add(e);
                 }
             }
+            // the groups, like Sketchware's Basic / Recent / Event: only the ones this part has something in
+            List<String> groups = new java.util.ArrayList<>();
             for (StudioModel.Section sec : StudioModel.sectionsOf(session, all)) {
+                groups.add(sec.name());
+            }
+            List<Catalog.Entry> recent = new java.util.ArrayList<>();
+            for (String path : session.recent) {
                 for (Catalog.Entry e : all) {
-                    if (StudioModel.sectionOf(e, session.rules.find(e.path).rule) == sec) {
+                    if (e.path.equals(path)) {
+                        recent.add(e);
+                    }
+                }
+            }
+            if (!recent.isEmpty()) {
+                groups.add("RECENT");
+            }
+            if (group == null || !groups.contains(group)) {
+                group = groups.isEmpty() ? null : groups.get(0);
+            }
+            sectionRow.removeAllViews();
+            for (final String g : groups) {
+                boolean on = g.equals(group);
+                TextView chipView = new TextView(context);
+                chipView.setText(g.equals("RECENT") ? tr("section.recent") : tr(StudioModel.sectionKey(StudioModel.Section.valueOf(g))));
+                chipView.setTextSize(13);
+                chipView.setSingleLine(true);
+                chipView.setGravity(Gravity.CENTER);
+                chipView.setTextColor(on ? BLUE : INK);
+                chipView.setTypeface(on ? AndroidUtilities.bold() : android.graphics.Typeface.DEFAULT);
+                chipView.setBackground(shape(on ? BLUE_SOFT : 0xFFF3F4F6, 16, 0));
+                chipView.setPadding(AndroidUtilities.dp(14), 0, AndroidUtilities.dp(14), 0);
+                chipView.setOnClickListener(v -> {
+                    group = g;
+                    buildTiles(false);
+                });
+                sectionRow.addView(chipView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0, 0, 8, 0));
+            }
+            sectionScroll.setVisibility(groups.size() > 1 ? View.VISIBLE : View.GONE);
+            if ("RECENT".equals(group)) {
+                entries.addAll(recent);
+            } else {
+                for (Catalog.Entry e : all) {
+                    if (group != null && StudioModel.sectionOf(e, session.rules.find(e.path).rule).name().equals(group)) {
                         entries.add(e);
                     }
                 }
@@ -558,21 +601,8 @@ public class ThemeBuilderActivity extends BaseFragment {
             tileRow.addView(text(context, tr("sheet.none"), 14, false), LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 8, 16, 8, 0));
             return;
         }
-        StudioModel.Section lastSection = null;
         for (final Catalog.Entry e : entries) {
             final Rule rule = session.rules.find(e.path).rule;
-            if (!quick) {
-                StudioModel.Section now = StudioModel.sectionOf(e, rule);
-                if (now != lastSection) {
-                    lastSection = now;
-                    TextView cap = text(context, tr(StudioModel.sectionKey(now)), 11, true);
-                    cap.setTextColor(0xFF6B7280);
-                    cap.setGravity(Gravity.CENTER_VERTICAL);
-                    cap.setSingleLine(false);
-                    cap.setMaxLines(3);
-                    tileRow.addView(cap, LayoutHelper.createLinear(64, LayoutHelper.MATCH_PARENT, 4, 0, 6, 0));
-                }
-            }
             int chip = quick ? java.util.Arrays.asList(CHIP_PATHS).indexOf(e.path) : -1;
             tileRow.addView(tile(context, e, rule, chip), LayoutHelper.createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
         }
@@ -647,12 +677,20 @@ public class ThemeBuilderActivity extends BaseFragment {
                             changed(true);
                         }).show();
             } else {
-                LinearLayout tmp = new LinearLayout(context);
+                final LinearLayout tmp = new LinearLayout(context);
                 tmp.setOrientation(LinearLayout.VERTICAL);
-                rowTarget = tmp;
-                addRuleRow(context, e, rule);
-                rowTarget = null;
-                panel(tmp).show();
+                final Runnable fill = () -> {
+                    tmp.removeAllViews();
+                    rowTarget = tmp;
+                    addRuleRow(context, e, rule);
+                    rowTarget = null;
+                };
+                fill.run();
+                pickerRefresh = fill;
+                // no dimming: the phone stays fully visible and follows every tap
+                Dialog pd = panel(tmp, 0f);
+                pd.setOnDismissListener(di -> pickerRefresh = null);
+                pd.show();
             }
         });
         return t;
@@ -660,6 +698,7 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     /** Deselects: the inspector closes and the 3-tab bar comes back. */
     private void closeInspector() {
+        group = null;
         inspecting = false;
         globalPanel = false;
         quickPath = null;
@@ -795,7 +834,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         tileScroll.addView(tileRow);
         sheet.addView(tileScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
         if (!wide) {
-            sectionScroll.setVisibility(View.GONE);
             inspScroll.setVisibility(View.GONE);
         } else {
             tileScroll.setVisibility(View.GONE);
@@ -809,7 +847,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     }
 
     private static final int IDLE_DP = 72;
-    private static final int SHEET_DP = 190;
+    private static final int SHEET_DP = 236;
     /** The five colours a beginner changes, what each one touches in the app, and the parts of the phone to light up. */
     private static final String[] CHIP_PATHS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary", "components.appBar.background"};
     private static final String[][] CHIP_PARTS = {
@@ -819,6 +857,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             {"chatRow.title"},
             {"appBar"}};
     private String quickPath;
+    private String group; // the inspector group chip that is open: a StudioModel.Section name or "RECENT"
 
     private int sheetHeightFor(int state) {
         return AndroidUtilities.dp(SHEET_DP); // fixed, like Sketchware: the phone never moves when a part is selected
@@ -1459,6 +1498,10 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     /** A panel that rises from the bottom and covers at most most of the screen. */
     private Dialog panel(View content) {
+        return panel(content, 0.35f);
+    }
+
+    private Dialog panel(View content, float dim) {
         Context context = getParentActivity();
         Dialog dlg = new Dialog(context);
         dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
@@ -1472,7 +1515,10 @@ public class ThemeBuilderActivity extends BaseFragment {
             w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
             w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setGravity(Gravity.BOTTOM);
-            w.setDimAmount(0.35f);
+            w.setDimAmount(dim);
+            if (dim <= 0f) {
+                w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            }
         }
         return dlg;
     }
@@ -2163,7 +2209,12 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
+    private Runnable pickerRefresh; // redraws the open picker so the chosen option is marked at once
+
     private void changed(boolean rebuildPanel) {
+        if (pickerRefresh != null) {
+            pickerRefresh.run();
+        }
         refreshToolbar();
         refreshPanel();
         preview.invalidate();

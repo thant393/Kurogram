@@ -54,6 +54,7 @@ COMPONENTS = {
     "fab.camera": ("Story camera button", "Story ကင်မရာခလုတ်"),
     "chatList.storyAvatar": ("Story avatar and ring", "Story ပုံနှင့် ring"), "chatList.storyCreate": ("My Story button", "My Story ခလုတ်"),
     "chatRow.time": ("Time and status", "အချိန်နှင့် အခြေအနေ"), "chatRow.badge": ("Unread badge", "မဖတ်ရသေးသော အရေအတွက်"),
+    "chatList.archiveRow": ("Archived chats row", "Archive ရှိ ချက်တ်များ row"),
     "chatList.header": ("Chat list header", "ချက်တ်စာရင်း ခေါင်းပိုင်း"), "chatList.storyRail": ("Story row", "Story တန်း"),
     "chatList.folders": ("Folders bar", "Folder ဘား"), "chatList.search": ("Chat search", "ချက်တ်ရှာဖွေခြင်း"),
     "chatList.grid": ("Chat grid", "ချက်တ်ဇယားကွက်"),
@@ -260,7 +261,7 @@ def classify(doc, kind):
                            ("fab.camera", ["fab.camera"]), ("fab", ["fab"]),
                            ("storyRail.avatarSizeDp", ["chatList.storyAvatar"]), ("storyRail.showCreate", ["chatList.storyCreate"]), ("row.avatar", ["chatRow.avatar"]), ("row.title", ["chatRow.title"]), ("row.preview", ["chatRow.preview"]),
                            ("row.meta.time", ["chatRow.time"]), ("row.meta", ["chatRow.time", "chatRow.badge"]), ("grid", ["chatList.grid"]),
-                           ("header", ["chatList.header"]), ("storyRail", ["chatList.storyRail"]), ("folders", ["chatList.folders"]),
+                           ("specialRows", ["chatList.archiveRow"]), ("header", ["chatList.header"]), ("storyRail", ["chatList.storyRail"]), ("folders", ["chatList.folders"]),
                            ("searchBar", ["chatList.search"]), ("mode", ["chatRow", "chatList.grid"])):
                 if rest == pre or rest.startswith(pre + "."):
                     targets = t

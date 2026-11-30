@@ -62,6 +62,39 @@ public final class StudioModel {
         }
     }
 
+    /** What a part is made of decides which settings make sense for it: an icon has no font, an avatar has no text weight. */
+    public enum Kind {
+        TEXT, ICON, AVATAR, BADGE, CONTAINER
+    }
+
+    public static Kind kindOf(String component) {
+        String c = component == null ? "" : component.toLowerCase(java.util.Locale.US);
+        String last = c.substring(c.lastIndexOf('.') + 1);
+        if (last.contains("badge")) {
+            return Kind.BADGE;
+        }
+        if (last.contains("avatar") || last.contains("storycreate") || last.contains("ring")) {
+            return Kind.AVATAR;
+        }
+        if (last.equals("pin") || last.equals("mute") || last.equals("checks") || last.equals("onlinedot") || last.equals("camera")
+                || last.contains("icon") || last.equals("fab")) {
+            return Kind.ICON;
+        }
+        if (last.equals("title") || last.equals("preview") || last.equals("time") || last.contains("label") || last.equals("subtitle")
+                || last.equals("name") || last.equals("text") || last.equals("hint")) {
+            return Kind.TEXT;
+        }
+        return Kind.CONTAINER;
+    }
+
+    /** Whether a setting is shown for a part of that kind (icons and avatars never get font settings). */
+    public static boolean allowed(Kind kind, Catalog.Entry e, Rule rule) {
+        if (kind == Kind.ICON || kind == Kind.AVATAR) {
+            return sectionOf(e, rule) != Section.TYPOGRAPHY;
+        }
+        return true;
+    }
+
     /** The sections that have something to show, in tab order. */
     public static List<Section> sectionsOf(EditorSession s, List<Catalog.Entry> entries) {
         Set<Section> found = new LinkedHashSet<>();

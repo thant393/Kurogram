@@ -541,6 +541,14 @@
    "reviewed": [
     "en"
    ]
+  },
+  "chatList.archiveRow": {
+   "label": {
+    "en": "Archived chats row"
+   },
+   "reviewed": [
+    "en"
+   ]
   }
  },
  "groups": {
@@ -5364,7 +5372,7 @@
     "chats"
    ],
    "targets": [
-    "chatRow"
+    "chatList.archiveRow"
    ],
    "label": {
     "en": "Special rows archive"

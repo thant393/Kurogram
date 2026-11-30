@@ -219,8 +219,22 @@ public final class EditorSession {
         return v == Json.NULL ? null : v;
     }
 
+    /** The settings changed last, newest first: the "Recent" group of the inspector. */
+    public final java.util.ArrayList<String> recent = new java.util.ArrayList<>();
+
+    private String noted(String path, String refusal) {
+        if (refusal == null) {
+            recent.remove(path);
+            recent.add(0, path);
+            while (recent.size() > 12) {
+                recent.remove(recent.size() - 1);
+            }
+        }
+        return refusal;
+    }
+
     public String setValue(String path, Object value, boolean continuation) {
-        return active().set(writePath(path), value, continuation);
+        return noted(path, active().set(writePath(path), value, continuation));
     }
 
     public String setValue(String path, Object value) {
@@ -228,7 +242,7 @@ public final class EditorSession {
     }
 
     public String unsetValue(String path) {
-        return active().unset(writePath(path));
+        return noted(path, active().unset(writePath(path)));
     }
 
     public String scene() {
@@ -379,7 +393,7 @@ public final class EditorSession {
         if (ref == null) {
             return "unknown setting " + path;
         }
-        return active().set(writePath(path), ColorCodec.format(argb, ref.rule.kind), continuation);
+        return noted(path, active().set(writePath(path), ColorCodec.format(argb, ref.rule.kind), continuation));
     }
 
     /** Whole number setting, or {@code def} when the draft leaves it out. */

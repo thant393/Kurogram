@@ -380,6 +380,27 @@ public class EditorTests {
                 sectioned++;
             }
             check(sectioned > 100, "sections cover the settings");
+            check(StudioModel.kindOf("chatRow.pin") == StudioModel.Kind.ICON, "pin is an icon");
+            check(StudioModel.kindOf("chatRow.badge") == StudioModel.Kind.BADGE, "badge is a badge");
+            check(StudioModel.kindOf("chatList.storyAvatar") == StudioModel.Kind.AVATAR, "story avatar is an avatar");
+            check(StudioModel.kindOf("chatRow.title") == StudioModel.Kind.TEXT, "title is text");
+            check(StudioModel.kindOf("appBar") == StudioModel.Kind.CONTAINER, "app bar is a container");
+            {
+                int icons = 0, shownForText = 0;
+                for (Catalog.Entry e : stu.allSettings()) {
+                    RuleSet.Ref ref = rules.find(e.path);
+                    if (ref == null) continue;
+                    boolean typo = StudioModel.sectionOf(e, ref.rule) == StudioModel.Section.TYPOGRAPHY;
+                    if (typo) {
+                        check(!StudioModel.allowed(StudioModel.Kind.ICON, e, ref.rule), "no font setting on an icon: " + e.path);
+                        check(!StudioModel.allowed(StudioModel.Kind.AVATAR, e, ref.rule), "no font setting on an avatar: " + e.path);
+                        check(StudioModel.allowed(StudioModel.Kind.TEXT, e, ref.rule), "font setting on text: " + e.path);
+                    }
+                }
+            }
+            stu.recent.clear();
+            stu.setValue("tokens.colors.accent", "#FF112233");
+            check(!stu.recent.isEmpty() && stu.recent.get(0).equals("tokens.colors.accent"), "recent remembers the last change");
             for (StudioModel.Section k : StudioModel.Section.values())
                 check(!BuilderText.get("en", StudioModel.sectionKey(k)).equals(StudioModel.sectionKey(k)), "section text " + k);
             // layers: dotted ids hang under their shown parent, everything else under the screen background

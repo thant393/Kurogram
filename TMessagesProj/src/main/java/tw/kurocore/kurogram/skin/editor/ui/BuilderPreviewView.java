@@ -837,7 +837,7 @@ public class BuilderPreviewView extends View {
             boolean on = tabs.get(i).equals(active);
             float cx = bar.left + cw * (i + 0.5f);
             rect.set(bar.left + cw * i, bar.top, bar.left + cw * (i + 1), bar.bottom);
-            if (on) {
+            if (on && !"none".equals(session.text("layout.bottomTabs.indicator", "pill"))) {
                 RectF b = new RectF(cx - cw / 2f + dp(4), bar.top + dp(5), cx + cw / 2f - dp(4), bar.bottom - dp(5));
                 p.setColor(pill);
                 canvas.drawRoundRect(b, dp(24), dp(24), p);
@@ -928,117 +928,8 @@ public class BuilderPreviewView extends View {
         invalidate();
     }
 
-    private void drawChats(Canvas canvas, Ctx x) {
-        final boolean scrolled = chatsState == 1;
-        final boolean unreadMix = chatsState == 2;
-        int sbg = session.color("screens.chats.background", 0);
-        if (sbg != 0) {
-            rect.set(0, 0, x.w, x.h);
-            p.setColor(sbg);
-            canvas.drawRect(rect, p);
-        }
-        int top = dp(session.intValue("components.appBar.heightDp", 52));
-        {
-            int fg = session.colorChain(x.text, "components.appBar.foreground");
-            rect.set(0, 0, x.w, top);
-            p.setColor(session.colorChain(x.surface, "components.appBar.background"));
-            canvas.drawRect(rect, p);
-            add("appBar", rect);
-            p.setColor(fg);
-            p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
-            p.setFakeBoldText(true);
-            final boolean miniStories = scrolled && session.bool("layout.chatList.storyRail.enabled", true);
-            float titleX = miniStories ? dp(12) + 2 * dp(17) + 2 * dp(13) + dp(10) : dp(16);
-            canvas.drawText("Kurogram", titleX, top / 2f + dp(7), p);
-            p.setFakeBoldText(false);
-            icon(canvas, "more", x.w - dp(26), top / 2f, dp(9), fg);
-            if (scrolled) {
-                icon(canvas, "search", x.w - dp(60), top / 2f, dp(9), fg);
-                rect.set(x.w - dp(76), top / 2f - dp(16), x.w - dp(44), top / 2f + dp(16));
-                add("chatList.search", rect);
-            }
-        }
-        if (session.draft.get("layout.chatList.header.left") instanceof List || session.draft.get("layout.chatList.header.right") instanceof List) {
-            rect.set(0, 0, x.w, top);
-            p.setColor(session.colorChain(x.surface, "components.appBar.background"));
-            canvas.drawRect(rect, p);
-            p.setColor(x.text);
-            p.setTextSize(dp(18));
-            p.setFakeBoldText(true);
-            canvas.drawText("Kurogram", x.w / 2f - p.measureText("Kurogram") / 2f, top / 2f + dp(6), p);
-            p.setFakeBoldText(false);
-            headerButtons(canvas, x, top, listOr("layout.chatList.header.left"), listOr("layout.chatList.header.right"));
-            add("chatList.header", rect);
-        }
-        if (scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
-            // like the real screen: the story avatars shrink into the top bar, left of the title
-            float mr = dp(13), step = dp(17), mx = dp(12) + mr;
-            for (int i = 2; i >= 0; i--) {
-                float cx = mx + i * step;
-                p.setColor(x.surface);
-                canvas.drawCircle(cx, top / 2f, mr + dp(2), p);
-                avatar(canvas, cx, top / 2f, mr, AV[i]);
-                outlineCircle(canvas, cx, top / 2f, mr + dp(1.5f), i < 2 ? x.accent : x.divider);
-            }
-            rect.set(mx - mr, top / 2f - mr, mx + 2 * step + mr, top / 2f + mr);
-            add("chatList.storyRail", rect);
-        }
-        // same order as the real Chats screen: stories, search, folder bar
-        if (!scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
-            int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 58));
-            final int labelH = dp(16);
-            rect.set(0, top, x.w, top + sr + dp(14) + labelH);
-            p.setColor(x.surface);
-            canvas.drawRect(rect, p);
-            add("chatList.storyRail", rect);
-            float sx = dp(12) + sr / 2f;
-            if (session.bool("layout.chatList.storyRail.showCreate", true)) {
-                avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, 0xFFB8BEC6);
-                float bx = sx + sr / 2f - dp(6), by = top + dp(7) + sr - dp(6);
-                p.setColor(x.surface);
-                canvas.drawCircle(bx, by, dp(10.5f), p);
-                p.setColor(x.accent);
-                canvas.drawCircle(bx, by, dp(8.5f), p);
-                p.setColor(x.onAccent);
-                p.setStrokeWidth(dp(1.6f));
-                canvas.drawLine(bx - dp(4), by, bx + dp(4), by, p);
-                canvas.drawLine(bx, by - dp(4), bx, by + dp(4), p);
-                p.setStrokeWidth(0);
-                rect.set(sx - sr / 2f, top + dp(7), sx + sr / 2f, top + dp(7) + sr);
-                add("chatList.storyCreate", rect);
-                p.setColor(x.text);
-                p.setTextSize(dp(11));
-                canvas.drawText("My Story", sx - p.measureText("My Story") / 2f, top + sr + dp(22), p);
-                sx += sr + dp(10);
-            }
-            for (int i = 0; i < 4 && sx + sr / 2f < x.w; i++) {
-                avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, AV[i]);
-                outlineCircle(canvas, sx, top + dp(7) + sr / 2f, sr / 2f + dp(2), i < 3 ? x.accent : x.divider);
-                rect.set(sx - sr / 2f - dp(2), top + dp(5), sx + sr / 2f + dp(2), top + dp(9) + sr);
-                add("chatList.storyAvatar", rect);
-                p.setColor(i < 3 ? x.text : x.text2);
-                p.setTextSize(dp(11));
-                String sn = new String[]{"Aye", "Design", "Ko Min", "Mya"}[i];
-                canvas.drawText(sn, sx - p.measureText(sn) / 2f, top + sr + dp(22), p);
-                sx += sr + dp(10);
-            }
-            top += sr + dp(14) + labelH;
-        }
-        if (!scrolled) {
-            int sh = dp(46);
-            rect.set(0, top, x.w, top + sh);
-            p.setColor(x.surface);
-            canvas.drawRect(rect, p);
-            RectF sb = new RectF(dp(12), top + dp(4), x.w - dp(12), top + sh - dp(4));
-            p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
-            canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
-            add("chatList.search", sb);
-            p.setColor(x.text2);
-            p.setTextSize(dp(14));
-            icon(canvas, "search", dp(30), sb.centerY(), dp(7), x.text2);
-            canvas.drawText("Search Chats", dp(46), sb.centerY() + dp(5), p);
-            top += sh;
-        }
+    /** The folder bar (All / Personal / ...). Returns the height it took. */
+    private int drawFolders(Canvas canvas, Ctx x, int top) {
         String folders = session.text("layout.chatList.folders.style", "chips");
         if (!"none".equals(folders)) {
             int fh = dp(44);
@@ -1099,7 +990,150 @@ public class BuilderPreviewView extends View {
             if ("chips".equals(folders)) {
                 canvas.restore();
             }
-            top += fh;
+            return fh;
+        }
+        return 0;
+
+    }
+
+    private int drawSearchBar(Canvas canvas, Ctx x, int top) {
+        {
+            int sh = dp(46);
+            rect.set(0, top, x.w, top + sh);
+            p.setColor(x.surface);
+            canvas.drawRect(rect, p);
+            RectF sb = new RectF(dp(12), top + dp(4), x.w - dp(12), top + sh - dp(4));
+            p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
+            canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
+            add("chatList.search", sb);
+            p.setColor(x.text2);
+            p.setTextSize(dp(14));
+            icon(canvas, "search", dp(30), sb.centerY(), dp(7), x.text2);
+            canvas.drawText("Search Chats", dp(46), sb.centerY() + dp(5), p);
+            return sh;
+        }
+    }
+
+    private void drawChats(Canvas canvas, Ctx x) {
+        final boolean scrolled = chatsState == 1;
+        final boolean unreadMix = chatsState == 2;
+        int sbg = session.color("screens.chats.background", 0);
+        if (sbg != 0) {
+            rect.set(0, 0, x.w, x.h);
+            p.setColor(sbg);
+            canvas.drawRect(rect, p);
+        }
+        int top = dp(session.intValue("components.appBar.heightDp", 52));
+        // header.collapse = scroll: the top bar scrolls away with the list, so a scrolled preview has none (pinned keeps it)
+        final boolean headerGone = scrolled && "scroll".equals(session.text("layout.chatList.header.collapse", "pinned"));
+        final int hitMark = hits.size();
+        canvas.save();
+        if (headerGone) {
+            canvas.clipRect(0, 0, 0, 0);
+        }
+        {
+            int fg = session.colorChain(x.text, "components.appBar.foreground");
+            rect.set(0, 0, x.w, top);
+            p.setColor(session.colorChain(x.surface, "components.appBar.background"));
+            canvas.drawRect(rect, p);
+            add("appBar", rect);
+            p.setColor(fg);
+            p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
+            p.setFakeBoldText(true);
+            final boolean miniStories = scrolled && session.bool("layout.chatList.storyRail.enabled", true);
+            float titleX = miniStories ? dp(12) + 2 * dp(17) + 2 * dp(13) + dp(10) : dp(16);
+            canvas.drawText("Kurogram", titleX, top / 2f + dp(7), p);
+            p.setFakeBoldText(false);
+            icon(canvas, "more", x.w - dp(26), top / 2f, dp(9), fg);
+            if (scrolled) {
+                icon(canvas, "search", x.w - dp(60), top / 2f, dp(9), fg);
+                rect.set(x.w - dp(76), top / 2f - dp(16), x.w - dp(44), top / 2f + dp(16));
+                add("chatList.search", rect);
+            }
+        }
+        if (session.draft.get("layout.chatList.header.left") instanceof List || session.draft.get("layout.chatList.header.right") instanceof List) {
+            rect.set(0, 0, x.w, top);
+            p.setColor(session.colorChain(x.surface, "components.appBar.background"));
+            canvas.drawRect(rect, p);
+            p.setColor(x.text);
+            p.setTextSize(dp(18));
+            p.setFakeBoldText(true);
+            canvas.drawText("Kurogram", x.w / 2f - p.measureText("Kurogram") / 2f, top / 2f + dp(6), p);
+            p.setFakeBoldText(false);
+            headerButtons(canvas, x, top, listOr("layout.chatList.header.left"), listOr("layout.chatList.header.right"));
+            add("chatList.header", rect);
+        }
+        if (scrolled && !headerGone && session.bool("layout.chatList.storyRail.enabled", true)) {
+            // like the real screen: the story avatars shrink into the top bar, left of the title
+            float mr = dp(13), step = dp(17), mx = dp(12) + mr;
+            for (int i = 2; i >= 0; i--) {
+                float cx = mx + i * step;
+                p.setColor(x.surface);
+                canvas.drawCircle(cx, top / 2f, mr + dp(2), p);
+                avatar(canvas, cx, top / 2f, mr, AV[i]);
+                outlineCircle(canvas, cx, top / 2f, mr + dp(1.5f), i < 2 ? x.accent : x.divider);
+            }
+            rect.set(mx - mr, top / 2f - mr, mx + 2 * step + mr, top / 2f + mr);
+            add("chatList.storyRail", rect);
+        }
+        canvas.restore();
+        if (headerGone) {
+            while (hits.size() > hitMark) {
+                hits.remove(hits.size() - 1);
+            }
+            top = 0;
+        }
+        // "below-header" puts the folder bar straight under the top bar, "below-rail" (the real default) under the stories and search
+        final boolean foldersFirst = "below-header".equals(session.text("layout.chatList.folders.position", "below-rail"));
+        if (foldersFirst) {
+            top += drawFolders(canvas, x, top);
+        }
+        // same order as the real Chats screen: stories, search, folder bar
+        if (!scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
+            int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 58));
+            final int labelH = dp(16);
+            rect.set(0, top, x.w, top + sr + dp(14) + labelH);
+            p.setColor(x.surface);
+            canvas.drawRect(rect, p);
+            add("chatList.storyRail", rect);
+            float sx = dp(12) + sr / 2f;
+            if (session.bool("layout.chatList.storyRail.showCreate", true)) {
+                avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, 0xFFB8BEC6);
+                float bx = sx + sr / 2f - dp(6), by = top + dp(7) + sr - dp(6);
+                p.setColor(x.surface);
+                canvas.drawCircle(bx, by, dp(10.5f), p);
+                p.setColor(x.accent);
+                canvas.drawCircle(bx, by, dp(8.5f), p);
+                p.setColor(x.onAccent);
+                p.setStrokeWidth(dp(1.6f));
+                canvas.drawLine(bx - dp(4), by, bx + dp(4), by, p);
+                canvas.drawLine(bx, by - dp(4), bx, by + dp(4), p);
+                p.setStrokeWidth(0);
+                rect.set(sx - sr / 2f, top + dp(7), sx + sr / 2f, top + dp(7) + sr);
+                add("chatList.storyCreate", rect);
+                p.setColor(x.text);
+                p.setTextSize(dp(11));
+                canvas.drawText("My Story", sx - p.measureText("My Story") / 2f, top + sr + dp(22), p);
+                sx += sr + dp(10);
+            }
+            for (int i = 0; i < 4 && sx + sr / 2f < x.w; i++) {
+                avatar(canvas, sx, top + dp(7) + sr / 2f, sr / 2f, AV[i]);
+                outlineCircle(canvas, sx, top + dp(7) + sr / 2f, sr / 2f + dp(2), i < 3 ? x.accent : x.divider);
+                rect.set(sx - sr / 2f - dp(2), top + dp(5), sx + sr / 2f + dp(2), top + dp(9) + sr);
+                add("chatList.storyAvatar", rect);
+                p.setColor(i < 3 ? x.text : x.text2);
+                p.setTextSize(dp(11));
+                String sn = new String[]{"Aye", "Design", "Ko Min", "Mya"}[i];
+                canvas.drawText(sn, sx - p.measureText(sn) / 2f, top + sr + dp(22), p);
+                sx += sr + dp(10);
+            }
+            top += sr + dp(14) + labelH;
+        }
+        if (!scrolled && session.bool("layout.chatList.searchBar", true)) {
+            top += drawSearchBar(canvas, x, top);
+        }
+        if (!foldersFirst) {
+            top += drawFolders(canvas, x, top);
         }
         boolean grid = "grid".equals(session.text("layout.chatList.mode", "list"));
         int tabsH = 0; // the bottom bar floats over the list
@@ -1143,6 +1177,28 @@ public class BuilderPreviewView extends View {
             boolean rounded = "rounded".equals(session.text("layout.chatList.row.avatar.shape", "circle"));
             int avDp = session.intValue("layout.chatList.row.avatar.sizeDp", session.intValue("screens.chats.avatarSizeDp", 52));
             float side = card ? dp(10) : 0;
+            if (!"hidden".equals(session.text("layout.chatList.specialRows.archive", "row"))) {
+                // the "Archived chats" row Telegram keeps at the top of the list
+                rect.set(side, top, x.w - side, top + rowH);
+                p.setColor(x.surface);
+                canvas.drawRect(rect, p);
+                add("chatList.archiveRow", rect);
+                float ar2 = dp(avDp) / 2f, acx = side + dp(12) + ar2, acy = top + rowH / 2f;
+                p.setColor((x.text2 & 0x00FFFFFF) | 0x66000000);
+                canvas.drawCircle(acx, acy, ar2, p);
+                if (!res(canvas, R.drawable.chats_archive, acx, acy, ar2 * 0.9f, x.onAccent)) {
+                    icon(canvas, "folder", acx, acy, ar2 * 0.4f, x.onAccent);
+                }
+                p.setColor(x.text);
+                p.setFakeBoldText(true);
+                p.setTextSize(dp(17));
+                canvas.drawText("Archived chats", acx + ar2 + dp(14), acy - dp(2), p);
+                p.setFakeBoldText(false);
+                p.setColor(x.text2);
+                p.setTextSize(dp(body));
+                canvas.drawText("Mya, Su Su, Thura", acx + ar2 + dp(14), acy + dp(20), p);
+                top += rowH;
+            }
             int rows = Math.max(1, Math.min(names.length, (x.h - top - tabsH) / rowH));
             for (int i = 0; i < rows; i++) {
                 float y = top + i * rowH;
@@ -2840,25 +2896,39 @@ public class BuilderPreviewView extends View {
         add("chatHeader", rect);
         icon(canvas, "back", rect.centerX(), rect.centerY(), dp(9), x.text);
         float hr = rad("chat.headerRadiusDp", 22);
-        rect.set(m + cs + dp(8), dp(12), x.w - m - cs - dp(8), dp(12) + cs);
+        // header.actions: the round buttons on the right (default: just the menu), header.avatarLeft: avatar before the title
+        List<String> actions = listOr("layout.chat.header.actions", "more");
+        float actionsW = actions.size() * (cs + dp(6)) - dp(6);
+        final boolean avatarLeft = session.bool("layout.chat.header.avatarLeft", true);
+        rect.set(m + cs + dp(8), dp(12), x.w - m - actionsW - dp(8), dp(12) + cs);
         p.setColor(hbg);
         canvas.drawRoundRect(rect, hr, hr, p);
         add("appBar", rect);
         add("chatHeader", rect);
-        avatar(canvas, rect.left + dp(24), rect.centerY(), dp(17), 0xFF222222);
+        final float textX = avatarLeft ? rect.left + dp(50) : rect.left + dp(16);
+        if (avatarLeft) {
+            avatar(canvas, rect.left + dp(24), rect.centerY(), dp(17), 0xFF222222);
+        }
         p.setColor(x.text);
         p.setFakeBoldText(true);
         p.setTextSize(dp(16));
-        canvas.drawText("Channel name", rect.left + dp(50), rect.centerY() - dp(1), p);
+        canvas.drawText("Channel name", textX, rect.centerY() - dp(1), p);
         p.setFakeBoldText(false);
         p.setColor(x.text2);
         p.setTextSize(dp(12));
-        canvas.drawText("1K subscribers", rect.left + dp(50), rect.centerY() + dp(15), p);
-        rect.set(x.w - m - cs, dp(12), x.w - m, dp(12) + cs);
-        p.setColor(hbg);
-        canvas.drawOval(rect, p);
-        add("chatHeader", rect);
-        icon(canvas, "more", rect.centerX(), rect.centerY(), dp(9), x.text);
+        canvas.drawText("1K subscribers", textX, rect.centerY() + dp(15), p);
+        for (int ai = 0; ai < actions.size(); ai++) {
+            float ax = x.w - m - cs - (actions.size() - 1 - ai) * (cs + dp(6));
+            rect.set(ax, dp(12), ax + cs, dp(12) + cs);
+            p.setColor(hbg);
+            canvas.drawOval(rect, p);
+            add("chatHeader", rect);
+            String act = actions.get(ai);
+            int rid = "call".equals(act) ? R.drawable.msg_calls : "video".equals(act) ? R.drawable.msg_videocall : "search".equals(act) ? R.drawable.msg_search : 0;
+            if (rid == 0 || !res(canvas, rid, rect.centerX(), rect.centerY(), dp(22), x.text)) {
+                icon(canvas, "search".equals(act) ? "search" : "more", rect.centerX(), rect.centerY(), dp(9), x.text);
+            }
+        }
         // pinned message with the translate row
         float py = dp(12) + cs + dp(10);
         rect.set(m - dp(2), py, x.w - m + dp(2), py + dp(92));

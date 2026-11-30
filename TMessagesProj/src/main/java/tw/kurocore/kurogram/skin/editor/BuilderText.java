@@ -111,10 +111,11 @@ public final class BuilderText {
         t("chipAbout.4", "Changes: the bar at the top of each screen");
         t("screens.sub", "Sub-screens");
         t("search.other", "On another screen");
-        t("section.appearance", "Colours and look");
+        t("section.appearance", "Colours");
         t("section.layout", "Size and spacing");
         t("section.typography", "Text");
-        t("section.advanced", "Behaviour and options");
+        t("section.advanced", "Options");
+        t("section.recent", "Recent");
         t("mode.edit", "Edit");
         t("mode.preview", "Preview");
         t("draft.saved", "Draft saved on this phone");
