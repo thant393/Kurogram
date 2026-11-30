@@ -192,7 +192,36 @@ public class BuilderPreviewView extends View {
                 out.add(h.id);
             }
         }
+        // a part the draft has switched off is not drawn, but it stays in the list so it can be switched back on
+        if ("chats".equals(session.scene())) {
+            if (!session.bool("layout.chatList.storyRail.enabled", true)) {
+                keep(out, "chatList.storyRail", "chatList.storyCreate", "chatList.storyAvatar");
+            }
+            if (!session.bool("layout.chatList.searchBar", true)) {
+                keep(out, "chatList.search");
+            }
+            if ("none".equals(session.text("layout.chatList.folders.style", "chips"))) {
+                keep(out, "chatList.folders");
+            }
+            if ("hidden".equals(session.text("layout.chatList.specialRows.archive", "row"))) {
+                keep(out, "chatList.archiveRow");
+            }
+            if (!session.bool("layout.chatList.row.badges.mute", true)) {
+                keep(out, "chatRow.mute");
+            }
+            if (!session.bool("layout.chatList.row.meta.checks", true)) {
+                keep(out, "chatRow.checks");
+            }
+        }
         return out;
+    }
+
+    private static void keep(List<String> out, String... ids) {
+        for (String id : ids) {
+            if (!out.contains(id)) {
+                out.add(id);
+            }
+        }
     }
 
     /** A small picture of another screen drawn from the same draft; the screen being edited is put back afterwards. */
