@@ -381,6 +381,17 @@ public class EditorTests {
             }
             check(sectioned > 100, "sections cover the settings");
             check(StudioModel.kindOf("chatRow.pin") == StudioModel.Kind.ICON, "pin is an icon");
+            check(StudioModel.hasToggle("chatList.storyRail") && !StudioModel.hasToggle("chatRow.pin"), "only parts with their own rule get an eye");
+            check(!StudioModel.isOff(stu, "chatList.storyRail"), "story row starts shown");
+            StudioModel.toggle(stu, "chatList.storyRail");
+            check(StudioModel.isOff(stu, "chatList.storyRail") && StudioModel.isDim(stu, "chatList.storyAvatar"), "eye hides the story row and dims its avatar");
+            check(StudioModel.switchedOff(stu).contains("chatList.storyCreate"), "hidden story row is still listed");
+            StudioModel.toggle(stu, "chatList.storyRail");
+            check(!StudioModel.isOff(stu, "chatList.storyRail"), "eye shows it again");
+            StudioModel.toggle(stu, "chatList.folders");
+            check(StudioModel.isOff(stu, "chatList.folders"), "folders hidden by the eye");
+            StudioModel.toggle(stu, "chatList.folders");
+            check(!StudioModel.isOff(stu, "chatList.folders"), "folders shown again");
             check(StudioModel.kindOf("chatRow.badge") == StudioModel.Kind.BADGE, "badge is a badge");
             check(StudioModel.kindOf("chatList.storyAvatar") == StudioModel.Kind.AVATAR, "story avatar is an avatar");
             check(StudioModel.kindOf("chatRow.title") == StudioModel.Kind.TEXT, "title is text");

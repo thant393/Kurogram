@@ -192,36 +192,33 @@ public class BuilderPreviewView extends View {
                 out.add(h.id);
             }
         }
-        // a part the draft has switched off is not drawn, but it stays in the list so it can be switched back on
+        // a part the draft has switched off is not drawn, but it stays in the list, in its own place, so it can be switched back on
         if ("chats".equals(session.scene())) {
-            if (!session.bool("layout.chatList.storyRail.enabled", true)) {
-                keep(out, "chatList.storyRail", "chatList.storyCreate", "chatList.storyAvatar");
-            }
-            if (!session.bool("layout.chatList.searchBar", true)) {
-                keep(out, "chatList.search");
-            }
-            if ("none".equals(session.text("layout.chatList.folders.style", "chips"))) {
-                keep(out, "chatList.folders");
-            }
-            if ("hidden".equals(session.text("layout.chatList.specialRows.archive", "row"))) {
-                keep(out, "chatList.archiveRow");
-            }
-            if (!session.bool("layout.chatList.row.badges.mute", true)) {
-                keep(out, "chatRow.mute");
-            }
-            if (!session.bool("layout.chatList.row.meta.checks", true)) {
-                keep(out, "chatRow.checks");
+            for (String id : tw.kurocore.kurogram.skin.editor.StudioModel.switchedOff(session)) {
+                if (out.contains(id)) {
+                    continue;
+                }
+                int at = out.size();
+                int rank = tw.kurocore.kurogram.skin.editor.StudioModel.CHATS_ORDER.indexOf(id);
+                if (rank >= 0) {
+                    for (int i = 0; i < out.size(); i++) {
+                        if (tw.kurocore.kurogram.skin.editor.StudioModel.CHATS_ORDER.indexOf(out.get(i)) > rank) {
+                            at = i;
+                            break;
+                        }
+                    }
+                } else {
+                    for (int i = out.size() - 1; i >= 0; i--) {
+                        if (out.get(i).startsWith("chatRow")) {
+                            at = i + 1;
+                            break;
+                        }
+                    }
+                }
+                out.add(at, id);
             }
         }
         return out;
-    }
-
-    private static void keep(List<String> out, String... ids) {
-        for (String id : ids) {
-            if (!out.contains(id)) {
-                out.add(id);
-            }
-        }
     }
 
     /** A small picture of another screen drawn from the same draft; the screen being edited is put back afterwards. */

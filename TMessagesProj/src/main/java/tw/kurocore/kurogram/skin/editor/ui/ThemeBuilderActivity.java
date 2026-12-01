@@ -1241,12 +1241,59 @@ public class ThemeBuilderActivity extends BaseFragment {
             }
             int depth = id.length() - id.replace(".", "").length();
             boolean on = id.equals(session.selected()) && inspecting && !globalPanel;
-            TextView row = text(context, session.catalog.componentLabel(id, lang), 12, on);
-            row.setTextColor(on ? 0xFFFFFFFF : INK);
+            final boolean dim = StudioModel.isDim(session, id);
+            TextView label = text(context, session.catalog.componentLabel(id, lang), 12, on);
+            label.setTextColor(on ? 0xFFFFFFFF : dim ? 0xFFA0A6B0 : INK);
+            label.setPadding(AndroidUtilities.dp(6 + depth * 8), AndroidUtilities.dp(7), AndroidUtilities.dp(4), AndroidUtilities.dp(7));
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(on ? shape(BLUE, 8, 0) : null);
-            row.setPadding(AndroidUtilities.dp(6 + depth * 8), AndroidUtilities.dp(7), AndroidUtilities.dp(4), AndroidUtilities.dp(7));
             row.setOnClickListener(v -> onPicked(id));
+            row.addView(label, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f));
+            if (StudioModel.hasToggle(id)) { // an eye, like the one on a password field: open = shown, crossed = hidden
+                final boolean off = StudioModel.isOff(session, id);
+                EyeView eye = new EyeView(context, off, on ? 0xFFFFFFFF : off ? 0xFFA0A6B0 : SOFT);
+                eye.setOnClickListener(v -> {
+                    StudioModel.toggle(session, id);
+                    changed(true);
+                    preview.post(this::buildComponents);
+                });
+                row.addView(eye, LayoutHelper.createLinear(30, 30, 0, 0, 2, 0));
+            }
             compBox.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        }
+    }
+
+    /** A small eye (crossed out when the part is hidden), drawn here so it needs no icon file. */
+    private static final class EyeView extends View {
+        private final boolean off;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        EyeView(Context context, boolean off, int color) {
+            super(context);
+            this.off = off;
+            p.setColor(color);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(AndroidUtilities.dp(1.6f));
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            float cx = getWidth() / 2f, cy = getHeight() / 2f, w = AndroidUtilities.dp(8.5f), h = AndroidUtilities.dp(5.5f);
+            android.graphics.Path eyeShape = new android.graphics.Path();
+            eyeShape.moveTo(cx - w, cy);
+            eyeShape.quadTo(cx, cy - h * 2, cx + w, cy);
+            eyeShape.quadTo(cx, cy + h * 2, cx - w, cy);
+            c.drawPath(eyeShape, p);
+            if (off) {
+                c.drawLine(cx - w + AndroidUtilities.dp(2), cy + h + AndroidUtilities.dp(1), cx + w - AndroidUtilities.dp(2), cy - h - AndroidUtilities.dp(1), p);
+            } else {
+                p.setStyle(android.graphics.Paint.Style.FILL);
+                c.drawCircle(cx, cy, AndroidUtilities.dp(2.3f), p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+            }
         }
     }
 

@@ -243,4 +243,75 @@ public final class StudioModel {
     public static int suggestText(int background) {
         return Contrast.ratio(0xFF000000, background) >= Contrast.ratio(0xFFFFFFFF, background) ? 0xFF000000 : 0xFFFFFFFF;
     }
+
+    /** The order the Chats screen draws its parts in; a hidden part is listed at its place in this order. */
+    public static final java.util.List<String> CHATS_ORDER = java.util.Arrays.asList(
+            "chatList.header", "chatList.storyRail", "chatList.storyAvatar", "chatList.storyCreate",
+            "chatList.search", "chatList.folders", "chatList.archiveRow", "chatList.grid");
+
+    /** {path, off value ("false" for a yes/no rule), kind: b = yes/no, t = text} of the rule that shows or hides a part, else null. */
+    private static String[] toggleOf(String id) {
+        switch (id) {
+            case "chatList.storyRail":
+                return new String[]{"layout.chatList.storyRail.enabled", "false", "b"};
+            case "chatList.search":
+                return new String[]{"layout.chatList.searchBar", "false", "b"};
+            case "chatList.folders":
+                return new String[]{"layout.chatList.folders.style", "none", "t"};
+            case "chatList.archiveRow":
+                return new String[]{"layout.chatList.specialRows.archive", "hidden", "t"};
+            case "chatRow.mute":
+                return new String[]{"layout.chatList.row.badges.mute", "false", "b"};
+            case "chatRow.checks":
+                return new String[]{"layout.chatList.row.meta.checks", "false", "b"};
+            default:
+                return null;
+        }
+    }
+
+    /** Whether the part has its own show/hide rule (it gets an eye in the component list). */
+    public static boolean hasToggle(String id) {
+        return toggleOf(id) != null;
+    }
+
+    /** Whether the draft has this part switched off by its own rule. */
+    public static boolean isOff(EditorSession session, String id) {
+        String[] t = toggleOf(id);
+        if (t == null) {
+            return false;
+        }
+        return "b".equals(t[2]) ? !session.bool(t[0], true) : t[1].equals(session.text(t[0], ""));
+    }
+
+    /** True when the part, or the part it sits in (a story avatar in the story row), is switched off. */
+    public static boolean isDim(EditorSession session, String id) {
+        return isOff(session, id) || (id.startsWith("chatList.story") && isOff(session, "chatList.storyRail"));
+    }
+
+    /** Switch the part off, or back on (the rule goes back to its default). Returns the refusal, or null. */
+    public static String toggle(EditorSession session, String id) {
+        String[] t = toggleOf(id);
+        if (t == null) {
+            return null;
+        }
+        if (isOff(session, id)) {
+            return session.unsetValue(t[0]);
+        }
+        return session.setValue(t[0], "b".equals(t[2]) ? (Object) Boolean.FALSE : t[1]);
+    }
+
+    /** Ids of every part with its own rule that the draft has switched off. */
+    public static java.util.List<String> switchedOff(EditorSession session) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String id : new String[]{"chatList.storyRail", "chatList.search", "chatList.folders", "chatList.archiveRow", "chatRow.mute", "chatRow.checks"}) {
+            if (isOff(session, id)) {
+                out.add(id);
+                if ("chatList.storyRail".equals(id)) {
+                    out.add("chatList.storyAvatar");
+                    out.add("chatList.storyCreate");
+                }
+            }
+        }
+        return out;
+    }
 }
