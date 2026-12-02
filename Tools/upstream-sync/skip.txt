@@ -1,0 +1,9 @@
+# Paths (prefix match) that the sync never touches: our own code and build setup.
+tw/kurocore/
+TMessagesProj/src/main/java/tw/kurocore/
+kuro-features/
+build-logic/
+local-maven/
+docs/
+Tools/
+.github/

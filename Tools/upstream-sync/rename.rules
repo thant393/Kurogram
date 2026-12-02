@@ -1,0 +1,13 @@
+# Ordered, case-preserving rename rules applied to INCOMING upstream trees (paths and text) before merging.
+# Format: from => to   (plain text, applied in order, every occurrence)
+# These are the rules the Nekogram -> Kurogram rename used (commits b2cd68d7, 3d29f4b2).
+nekomimi => kurocore
+NEKOGRAM => KUROGRAM
+Nekogram => Kurogram
+nekogram => kurogram
+NEKO => KURO
+Neko => Kuro
+neko => kuro
+# external names we replaced with our own
+nekochat => tessssssssssh
+nekoupdates => kurogramoffical
