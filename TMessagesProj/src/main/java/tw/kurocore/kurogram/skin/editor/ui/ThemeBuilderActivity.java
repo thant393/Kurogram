@@ -288,7 +288,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                             session.setScene("chats");
                         }
                         if (preview != null) {
-                            preview.setChatsState((preview.chatsState() + 1) % 3);
+                            preview.setChatsState((preview.chatsState() + 1) % 4);
                             android.widget.Toast.makeText(context, tr("chatsState." + preview.chatsState()), android.widget.Toast.LENGTH_SHORT).show();
                         }
                         inspecting = false;
@@ -412,7 +412,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         stateChip.setOnClickListener(v -> {
             if (preview != null) {
                 boolean botScene = "chat.bot".equals(session.scene());
-                preview.setChatsState(botScene ? (preview.chatsState() == 1 ? 0 : 1) : (preview.chatsState() + 1) % 3);
+                preview.setChatsState(botScene ? (preview.chatsState() == 1 ? 0 : 1) : (preview.chatsState() + 1) % 4);
                 refreshAll();
             }
         });
@@ -1072,7 +1072,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         final boolean botScene = "chat.bot".equals(session.scene());
         stateChip.setVisibility(("chats".equals(session.scene()) || botScene) && editMode ? View.VISIBLE : View.GONE);
         int st = preview == null ? 0 : preview.chatsState();
-        stateChip.setText(botScene ? tr("botState." + (st == 1 ? 1 : 0)) : tr("chatsState." + Math.min(st, 2)));
+        stateChip.setText(botScene ? tr("botState." + (st == 1 ? 1 : 0)) : tr("chatsState." + Math.min(st, 3)));
         FrameLayout.LayoutParams slp = (FrameLayout.LayoutParams) stateChip.getLayoutParams();
         slp.leftMargin = AndroidUtilities.dp(warnChip.getVisibility() == View.VISIBLE ? 76 : 12);
         stateChip.setLayoutParams(slp);

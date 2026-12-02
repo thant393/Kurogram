@@ -1107,6 +1107,23 @@ public class BuilderPreviewView extends View {
                 add("chatList.search", rect);
             }
         }
+        if (chatsState == 3) {
+            // search opened from the header icon: the field takes the whole top bar, back arrow on the left, clear on the right
+            rect.set(0, 0, x.w, top);
+            p.setColor(session.colorChain(x.surface, "components.appBar.background"));
+            canvas.drawRect(rect, p);
+            add("chatList.search", rect);
+            int fg = session.colorChain(x.text, "components.appBar.foreground");
+            icon(canvas, "back", dp(26), top / 2f, dp(9), fg);
+            p.setColor(x.text2);
+            p.setTextSize(dp(17));
+            canvas.drawText("Search", dp(56), top / 2f + dp(6), p);
+            p.setColor(fg);
+            p.setStrokeWidth(dp(1.8f));
+            canvas.drawLine(x.w - dp(32), top / 2f - dp(6), x.w - dp(20), top / 2f + dp(6), p);
+            canvas.drawLine(x.w - dp(32), top / 2f + dp(6), x.w - dp(20), top / 2f - dp(6), p);
+            p.setStrokeWidth(0);
+        }
         if (session.draft.get("layout.chatList.header.left") instanceof List || session.draft.get("layout.chatList.header.right") instanceof List) {
             rect.set(0, 0, x.w, top);
             p.setColor(session.colorChain(x.surface, "components.appBar.background"));
