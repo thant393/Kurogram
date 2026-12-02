@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.6.0)
 
-<<<<<<< ours
-=======
 # the voip targets get C++20 from their CXX_STANDARD (end of file); these flags reach every later target too
 set(CMAKE_CXX_FLAGS "-std=c++17 -DANDROID -g")
 
@@ -30,7 +28,6 @@ foreach(shim
     endif()
 endforeach()
 
->>>>>>> upstream
 #openh264 (prebuilt static library)
 add_library(openh264 STATIC IMPORTED)
 set_target_properties(openh264 PROPERTIES

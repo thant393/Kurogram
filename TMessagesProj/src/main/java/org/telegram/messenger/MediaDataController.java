@@ -7569,12 +7569,8 @@ public class MediaDataController extends BaseController {
 
         CharSequence cs = message[0];
         if (entities == null) entities = new ArrayList<>();
-<<<<<<< ours
-        if (!(KuroConfig.newMarkdownParser || EditTextBoldCursor.disableMarkdown) && parseMarkdown) {
-=======
         addTonAddressEntities(cs, entities);
-        if (parseMarkdown) {
->>>>>>> upstream
+        if (!(KuroConfig.newMarkdownParser || EditTextBoldCursor.disableMarkdown) && parseMarkdown) {
             cs = parsePattern(cs, BOLD_PATTERN, entities, obj -> new TLRPC.TL_messageEntityBold());
             cs = parsePattern(cs, ITALIC_PATTERN, entities, obj -> new TLRPC.TL_messageEntityItalic());
             cs = parsePattern(cs, SPOILER_PATTERN, entities, obj -> new TLRPC.TL_messageEntitySpoiler());

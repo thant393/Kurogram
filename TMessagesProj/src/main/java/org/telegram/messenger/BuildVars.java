@@ -43,12 +43,9 @@ public class BuildVars {
     public static boolean IS_BILLING_UNAVAILABLE = !Extra.isDirectApp();
 
     // works only on official app ids, disable on your forks
-<<<<<<< ours
     public static boolean SUPPORTS_PASSKEYS = false;
-=======
-    public static boolean SUPPORTS_PASSKEYS = true;
     public static boolean SUPPORTS_FPNV = true;
->>>>>>> upstream
+
 
     static {
         APP_ID = Extra.APP_ID;

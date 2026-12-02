@@ -475,16 +475,10 @@ public class FilePathDatabase {
             } catch (Throwable e) {
                 FileLog.e(e);
             } finally {
-<<<<<<< ours
-                if (database != null) {
-                    database.commitTransaction();
-                }
-=======
                 if (state != null) {
                     state.dispose();
                 }
                 database.commitTransaction();
->>>>>>> upstream
             }
         });
     }

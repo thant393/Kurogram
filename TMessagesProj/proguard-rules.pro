@@ -74,10 +74,6 @@
 -dontwarn android.support.annotation.*
 -dontwarn androidx.compose.**
 
-<<<<<<< ours
-# Optional feature module (kuro-features), found by name via Class.forName
--keep class tw.kurocore.kurogram.features.impl.** { *; }
-=======
 -keep @interface androidx.annotation.Keep
 -keep @androidx.annotation.Keep class * { *; }
 -keepclasseswithmembers class * { @androidx.annotation.Keep *; }
@@ -160,4 +156,5 @@
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
->>>>>>> upstream
+# Optional feature module (kuro-features), found by name via Class.forName
+-keep class tw.kurocore.kurogram.features.impl.** { *; }

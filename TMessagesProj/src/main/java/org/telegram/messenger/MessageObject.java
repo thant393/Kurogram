@@ -1803,12 +1803,8 @@ public class MessageObject {
                     }
                 }
                 MessageObject messageObject = messages.get(a);
-<<<<<<< ours
                 messageObject.messageBlocked = blocked;
-                if (!isOut && messageObject.needDrawAvatarInternal()) {
-=======
                 if (!isOut && !compactIn && messageObject.needDrawAvatarInternal()) {
->>>>>>> upstream
                     if (pos.edge) {
                         if (pos.spanSize != 1000) {
                             pos.spanSize += avatarOffset;

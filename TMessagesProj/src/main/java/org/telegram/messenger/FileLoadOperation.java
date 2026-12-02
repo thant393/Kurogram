@@ -301,11 +301,7 @@ public class FileLoadOperation {
     }
 
     private void updateParams() {
-<<<<<<< ours
-        if ((KuroConfig.downloadSpeedBoost == KuroConfig.BOOST_AVERAGE || preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).getfileExperimentalParams) && !forceSmallChunk) {
-=======
-        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get()) && !forceSmallChunk) {
->>>>>>> upstream
+        if ((KuroConfig.downloadSpeedBoost == KuroConfig.BOOST_AVERAGE || preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams) && !forceSmallChunk) {
             downloadChunkSizeBig = 1024 * 512;
             maxDownloadRequests = 8;
             maxDownloadRequestsBig = 8;
