@@ -3027,7 +3027,10 @@ public class BuilderPreviewView extends View {
         }
         // content card with the iOS-style switch
         float cy = hy + hh + dp(10);
-        rect.set(dp(12), cy, x.w - dp(12), x.h);
+        // the card ends under the theme grid, so the scroll stops where the real tab's list ends (plus room for the floating bar)
+        final float cardBottom = cy + dp(60) + dp(190) + dp(12);
+        contentBottom = cardBottom + dp(100);
+        rect.set(dp(12), cy, x.w - dp(12), cardBottom);
         RectF cc = new RectF(rect);
         p.setColor(cardFill);
         canvas.drawRoundRect(cc, cr, cr, p);
