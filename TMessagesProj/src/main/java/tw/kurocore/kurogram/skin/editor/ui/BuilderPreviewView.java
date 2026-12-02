@@ -2914,7 +2914,10 @@ public class BuilderPreviewView extends View {
         for (int i = 0; i < 3; i++) {
             int col = i == active ? x.accent : x.text2;
             float cx = r.left + cw * i + cw / 2f;
-            glyph(canvas, glyphs[i], cx, r.top + dp(22), dp(22), col);
+            // the real bar uses these three drawables (KuroThemeActivity.addTabButton)
+            if (!res(canvas, new int[]{R.drawable.msg_theme, R.drawable.msg_sticker, R.drawable.msg_contacts}[i], cx, r.top + dp(22), dp(24), col)) {
+                glyph(canvas, glyphs[i], cx, r.top + dp(22), dp(22), col);
+            }
             p.setColor(col);
             p.setTextSize(dp(11));
             canvas.drawText(names[i], cx - p.measureText(names[i]) / 2f, r.top + dp(47), p);
