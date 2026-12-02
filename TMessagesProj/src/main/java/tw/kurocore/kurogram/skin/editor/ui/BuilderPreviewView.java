@@ -2738,11 +2738,11 @@ public class BuilderPreviewView extends View {
         p.setColor(x.text);
         p.setFakeBoldText(true);
         p.setTextSize(dp(17));
-        canvas.drawText("No posts yet...", x.w / 2f - p.measureText("No posts yet...") / 2f, y, p);
+        canvas.drawText("No posts yet…", x.w / 2f - p.measureText("No posts yet…") / 2f, y, p);
         p.setFakeBoldText(false);
         p.setColor(x.text2);
         p.setTextSize(dp(12));
-        String ph = "Publish photos and videos to display on your page";
+        String ph = "Publish photos and videos to display on your profile page";
         canvas.drawText(ph, x.w / 2f - p.measureText(ph) / 2f, y + dp(22), p);
         // Add a post button, just above the floating bar
         if (!skipPins) {
