@@ -154,8 +154,13 @@ public final class PreviewScreens {
         if (isChat(scene)) {
             return CHAT_KIDS;
         }
+        if ("kuroSettings".equals(scene) || scene.startsWith("kuroSettings.")) {
+            return KURO_KIDS;
+        }
         return new String[0];
     }
+
+    private static final String[] KURO_KIDS = {"kuroSettings", "kuroSettings.general", "kuroSettings.appearance", "kuroSettings.chat", "kuroSettings.passcode", "kuroSettings.other"};
 
     private static final String[] CHAT_KIDS = {"chat", "chat.group", "chat.channel", "chat.bot"};
 
@@ -169,6 +174,9 @@ public final class PreviewScreens {
         if (isChat(scene)) {
             return "chat";
         }
+        if ("kuroSettings".equals(scene) || scene.startsWith("kuroSettings.")) {
+            return "kuroSettings";
+        }
         return children(scene).length == 0 ? null : "themeStore";
     }
 
@@ -180,6 +188,11 @@ public final class PreviewScreens {
     public static String title(String scene) {
         switch (scene) {
             case "kuroSettings": return "";
+            case "kuroSettings.general": return "General";
+            case "kuroSettings.appearance": return "Appearance";
+            case "kuroSettings.chat": return "Chat";
+            case "kuroSettings.passcode": return "Passcode";
+            case "kuroSettings.other": return "Other";
             case "numberFinder": return "Number Finder";
             case "specialContacts": return "Special Contacts";
             case "onlineContacts": return "Online Contacts";
@@ -205,6 +218,12 @@ public final class PreviewScreens {
             case "kuroSettings":
             case "language":
                 return "search";
+            case "kuroSettings.general":
+            case "kuroSettings.appearance":
+            case "kuroSettings.chat":
+            case "kuroSettings.passcode":
+            case "kuroSettings.other":
+                return "search";
             case "contactChanges":
                 return "trash";
             case "chatSettings":
@@ -229,6 +248,143 @@ public final class PreviewScreens {
                 s.add(row("Support Group").icon("ui_people").value("@SupportGroup"));
                 s.add(row("View source code").icon("ui_link").value("GitHub"));
                 s.add(row("Donate").icon("ui_heart").sub("Support our development."));
+                break;
+            case "kuroSettings.general":
+                s.add(h("Connection"));
+                s.add(tog("Prefer connecting through IPv6").on(false));
+                s.add(gap());
+                s.add(h("Translator"));
+                s.add(row("Type").value("In message").chevron());
+                s.add(tog("With original text").on(true));
+                s.add(row("Provider").value("Google").chevron());
+                s.add(row("Target language").value("Follow app").chevron());
+                s.add(row("Do Not Translate").value("English").chevron());
+                s.add(tog("Auto translate").sub("Automatically translate messages that are in another language.").on(true));
+                s.add(info("The ‘Translate’ button will appear when you make a single tap on a text message."));
+                s.add(h("Notifications"));
+                s.add(tog("Accent color as notification color").on(false));
+                s.add(tog("Silence Non-Contacts").on(false));
+                s.add(info("Notifications from people that are not your contacts will appear without sound. You can add users to contacts from their profile without knowing their phone number."));
+                s.add(h("Profile"));
+                s.add(row("Name order").value("First Last").chevron());
+                s.add(row("Chat ID in profile").value("Telegram API").chevron());
+                s.add(info("Telegram API uses IDs as-is, but Bot API adds minus in the beginning for groups, and -100 for channels and supergroups to fit it in one field."));
+                s.add(h("Streaming"));
+                s.add(row("External streaming protocol").value("Native").chevron());
+                s.add(info("Choose how uncompleted videos are streamed to external players. Native works best with most modern players, switch to HTTP if videos freeze or fail to play."));
+                s.add(h("General"));
+                s.add(tog("Disable instant camera").on(false));
+                s.add(tog("Ask before calling").on(true));
+                s.add(tog("Open Archive on pulldown").on(false));
+                s.add(gap());
+                break;
+            case "kuroSettings.appearance":
+                s.add(h("Appearance"));
+                s.add(row("Emoji Sets").chevron());
+                s.add(tog("Predictive back animation").on(true));
+                s.add(tog("\\\"Gooey\\\" avatar animation").on(true));
+                s.add(tog("Disable title bar shadow").on(false));
+                s.add(tog("Format time with seconds").on(false));
+                s.add(tog("Disable number rounding").sub("4.8K -> 4777").on(false));
+                s.add(tog("Hide bottom navigation bar").on(false));
+                s.add(row("Tablet mode").value("Auto").chevron());
+                s.add(gap());
+                s.add(h("Chats"));
+                s.add(tog("Hide Stories").on(false));
+                s.add(tog("Media preview in dialog list").on(true));
+                s.add(tog("Sender mini photo").on(false));
+                s.add(gap());
+                s.add(h("Folders"));
+                s.add(tog("Hide \\\"All Chats\\\" tab").on(false));
+                s.add(row("Show on tabs").value("Icons with titles").chevron());
+                s.add(row("Tabs position").value("Top").chevron());
+                s.add(gap());
+                s.add(h("Blur"));
+                s.add(tog("Glare effects").on(true));
+                s.add(gap());
+                break;
+            case "kuroSettings.chat":
+                s.add(new Item(Kind.SLIDER, "Sticker size").value("14"));
+                s.add(new Item(Kind.BUBBLES, ""));
+                s.add(tog("Hide time on stickers").on(false));
+                s.add(tog("Show time hint").sub("Show detailed sent date by tapping on time.").on(false));
+                s.add(tog("Reduce colors").on(false));
+                s.add(gap());
+                s.add(h("Chat"));
+                s.add(tog("Hide messages from blocked user").sub("IT IS NOT REALLY HIDE! Messages are still available to view, but text will be converted to Spoiler and media won't auto download.").on(false));
+                s.add(tog("Use quick forward menu").on(false));
+                s.add(tog("Hide keyboard on chat scroll").on(false));
+                s.add(tog("Try to open all links in InstantView").on(false));
+                s.add(tog("Disable \\\"Jump to Next Channel\\\"").on(false));
+                s.add(tog("Disable greeting sticker").on(false));
+                s.add(tog("Hide channel bottom buttons").on(false));
+                s.add(row("Double tap action").value("Reactions").chevron());
+                s.add(row("Max recent stickers").value("20").chevron());
+                s.add(gap());
+                s.add(h("Voice-to-Text Conversion"));
+                s.add(row("Provider").value("Telegram Premium").chevron());
+                s.add(row("Cloudflare credentials").chevron());
+                s.add(info("Whisper (Workers AI)"));
+                s.add(h("Markdown"));
+                s.add(tog("Enable by default").on(true));
+                s.add(row("Parser").value("Kurogram").chevron());
+                s.add(tog("Parse links").on(true));
+                s.add(info("Edit text in messages using markdown: ^1**bold**^1, ^2__italic__^2, ^3~~strikethrough~~^3, ^4`monospace`^4, ^5||spoiler||^5, ^6text^7url^8."));
+                s.add(h("Media"));
+                s.add(tog("Voice enhancements").sub("Noise Suppression and Voice Normalization").on(false));
+                s.add(tog("Confirm sending video/voice message").on(false));
+                s.add(tog("Disable proximity events").on(false));
+                s.add(tog("Disable auto-play of voice messages").on(false));
+                s.add(tog("Unmute videos with volume buttons").on(true));
+                s.add(tog("Auto pause video").sub("When lock screen/switch to background.").on(true));
+                s.add(tog("Prefer original quality").sub("View videos in original quality.").on(false));
+                s.add(row("Camera in Video Messages").value("Front Camera").chevron());
+                s.add(gap());
+                s.add(h("Message menu"));
+                s.add(tog("Delete Downloaded File").on(false));
+                s.add(tog("Forward No Sender").on(false));
+                s.add(tog("Save Message").on(true));
+                s.add(tog("Repeat").on(true));
+                s.add(tog("Peropero").on(false));
+                s.add(tog("Translate").on(true));
+                s.add(tog("Report").on(false));
+                s.add(tog("Details").on(false));
+                s.add(tog("Copy Photo").on(false));
+                s.add(tog("Set a reminder").on(false));
+                s.add(tog("QR Code").on(false));
+                s.add(tog("Open in...").on(false));
+                s.add(gap());
+                break;
+            case "kuroSettings.passcode":
+                s.add(tog("Show in Kuro Settings").on(true));
+                s.add(info("After hiding, you can ONLY open this page by link:\nhttps://t.me/kurosettings/a1b2c3d4"));
+                s.add(h("Account"));
+                s.add(person("Aye Aye", "+95 9•• ••• •••"));
+                s.add(info("Set different passcodes for each account, and switch between them by entering the corresponding passcode."));
+                s.add(h("Panic code"));
+                s.add(row("Set panic code").chevron());
+                s.add(info("Use the panic code to log out accounts if something goes wrong."));
+                s.add(gap());
+                break;
+            case "kuroSettings.other":
+                s.add(h("Experimental"));
+                s.add(row("Download speed boost").value("Off").chevron());
+                s.add(tog("Local custom emoji").on(false));
+                s.add(tog("Preserve text formatting in translation").on(true));
+                s.add(tog("Auto inline bot").sub("Automatically querying inline bot based on message text.").on(false));
+                s.add(tog("Force font weight fallback").on(false));
+                s.add(tog("Map drifting fix for Mainland China").on(false));
+                s.add(tog("Toast all RPC errors").sub("FILE_REFERENCE_EXPIRED").on(false));
+                s.add(gap());
+                s.add(row("Check for update").sub("checkUpdate"));
+                s.add(gap());
+                s.add(h("Send anonymous data"));
+                s.add(tog("Send bug report").sub("This will help us find problems faster.").on(true));
+                s.add(row("Delete data").sub("Permanently block outgoing data from this instance and delete collected data."));
+                s.add(row("Copy Report ID").sub("Attach Report ID when reporting crash issues."));
+                s.add(info("Sentry"));
+                s.add(row("Delete Telegram account").chevron());
+                s.add(gap());
                 break;
             case "numberFinder":
                 s.add(info("Find a contact by their phone number, with their country code.").plainCentered());

@@ -51,6 +51,17 @@ public final class BuilderText {
         t("scene.chat.channel", "Channel");
         t("scene.chat.bot", "Bot chat");
         t("strip.chat", "Private");
+        t("strip.kuroSettings", "Main");
+        t("strip.kuroSettings.general", "General");
+        t("strip.kuroSettings.appearance", "Appearance");
+        t("strip.kuroSettings.chat", "Chat");
+        t("strip.kuroSettings.passcode", "Passcode");
+        t("strip.kuroSettings.other", "Other");
+        t("scene.kuroSettings.general", "Kuro: General");
+        t("scene.kuroSettings.appearance", "Kuro: Appearance");
+        t("scene.kuroSettings.chat", "Kuro: Chat");
+        t("scene.kuroSettings.passcode", "Kuro: Passcode");
+        t("scene.kuroSettings.other", "Kuro: Other");
         t("strip.chat.group", "Group");
         t("strip.chat.channel", "Channel");
         t("strip.chat.bot", "Bot");

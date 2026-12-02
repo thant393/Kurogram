@@ -47,6 +47,14 @@ public class BuilderPreviewView extends View {
     private Listener listener;
     private boolean editMode = true; // Edit: tapping selects and the selection is outlined. Preview: neither.
     private int deviceWidthDp = 360;
+    private float contentBottom, contentH;
+    private String sceneDrawn = "";
+
+    /** How tall the scrolling screen is laid out: as tall as its rows (plus a little room), or 1.3 screens until a painter has said. */
+    private float layoutH(float vh) {
+        return contentH > 0 ? Math.max(vh, contentH + dp(24)) : vh * CONTENT_FACTOR;
+    }
+
     private static final float CONTENT_FACTOR = 1.3f; // list screens are laid out this many screens tall so they can be scrolled
     private String[] highlight;
     private float scrollY;
@@ -80,7 +88,7 @@ public class BuilderPreviewView extends View {
         float vh = getHeight();
         float cy = ty + scrollY;
         if (inPin(tx, ty)) {
-            cy = ty + (vh * CONTENT_FACTOR - vh);
+            cy = ty + (layoutH(vh) - vh);
         } else if (ty < dp(session.intValue("components.appBar.heightDp", 52))) {
             cy = ty;
         }
@@ -294,7 +302,12 @@ public class BuilderPreviewView extends View {
         }
         // Preview mode on a list screen: the screen is drawn taller than the view and slides under the bars,
         // which stay pinned (the top bar always, the tab bar on Chats).
-        int ch = (int) (vh * CONTENT_FACTOR);
+        if (!session.scene().equals(sceneDrawn)) {
+            sceneDrawn = session.scene();
+            contentH = 0;
+            scrollY = 0;
+        }
+        int ch = (int) layoutH(vh);
         scrollY = Math.max(0, Math.min(scrollY, ch - vh));
         canvas.save();
         canvas.clipRect(0, 0, vw, vh);
@@ -302,6 +315,11 @@ public class BuilderPreviewView extends View {
         skipPins = true;
         drawScene(canvas, ch);
         canvas.restore();
+        // a list screen scrolls exactly as far as its rows reach (the painter reports where they end)
+        if (contentBottom > 0 && Math.abs(contentBottom - contentH) > 2) {
+            contentH = contentBottom;
+            postInvalidate();
+        }
         List<Hit> mainHits = new ArrayList<>(hits);
         if (scrollY > 0) {
             canvas.save();
@@ -399,7 +417,7 @@ public class BuilderPreviewView extends View {
     }
 
     private boolean inPin(float tx, float ty) {
-        float vh = getHeight(), ch = vh * CONTENT_FACTOR;
+        float vh = getHeight(), ch = layoutH(vh);
         for (Pin pin : pins(getWidth(), ch)) {
             if (pin.r.contains(tx, ty + (ch - vh))) {
                 return true;
@@ -427,6 +445,7 @@ public class BuilderPreviewView extends View {
 
     private void drawScene(Canvas canvas, int h) {
         hits.clear();
+        contentBottom = 0;
         int w = getWidth();
         boolean dark = "dark".equals(session.appearance());
         int bg = c("background", 0xFFF2F2F7, 0xFF0F0F10), surface = c("surface", 0xFFFFFFFF, 0xFF1C1C1E);
@@ -1512,7 +1531,7 @@ public class BuilderPreviewView extends View {
         }
         float yy = settingsCard(canvas, x, y0, side, rowH, gs, card, kuro, null, null, null, 0);
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, main, desc ? mainSub : null, null, null, kuro.length);
-        String[] prem = {"Telegram Premium", "Telegram Stars", "My Grams", "Telegram Business", "Send a Gift"};
+        String[] prem = {"Telegram Premium", "Telegram Stars", "My TON", "Telegram Business", "Send a Gift"};
         String[] premVal = {null, "48", null, null, null};
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, prem, null, premVal, null, 9);
         String[] help = {"Ask a Question", "Telegram FAQ", "Telegram Features", "Privacy Policy"};
@@ -1523,6 +1542,7 @@ public class BuilderPreviewView extends View {
         for (int k = 0; k < foot.length; k++) {
             canvas.drawText(foot[k], x.w / 2f - p.measureText(foot[k]) / 2f, yy + dp(28) + k * dp(18), p);
         }
+        contentBottom = yy + dp(28) + foot.length * dp(18) + dp(88);
         drawTabs(canvas, x, "settings");
     }
 
@@ -1550,6 +1570,37 @@ public class BuilderPreviewView extends View {
             case "Telegram Features": return "settings_features";
             case "Privacy Policy": return "settings_policy";
             default: return null;
+        }
+    }
+
+    /** The gradient behind a Settings row's icon, as the app sets it (IconBackgroundColors / the fixed colours of Premium, Stars...). */
+    private static int[] settingsTile(String t) {
+        switch (t) {
+            case "Kuro Theme": case "Account": return new int[]{0xFF1CA5ED, 0xFF1488E1};
+            case "Kuro Settings": case "Language": case "Telegram Features": return new int[]{0xFFC46EF4, 0xFF9F55DF};
+            case "Number Finder": case "Chat Settings": case "Ask a Question": return new int[]{0xFFF09F1B, 0xFFE18A11};
+            case "Special Contacts": case "Notifications": case "Telegram Business": return new int[]{0xFFF45255, 0xFFDF3955};
+            case "Online Contacts": case "Devices": return new int[]{0xFF32C0CE, 0xFF1D9CC6};
+            case "Contact Changes": case "Data and Storage": return new int[]{0xFF4F85F6, 0xFF3568E8};
+            case "Privacy & Security": case "Privacy Policy": return new int[]{0xFF55CA47, 0xFF27B434};
+            case "Chat Folders": return new int[]{0xFF1CA5ED, 0xFF1387E1};
+            case "Power Saving": return new int[]{0xFFF28B31, 0xFFE26314};
+            case "Telegram Premium": return new int[]{0xFFB659FF, 0xFF617CFF};
+            case "Telegram Stars": return new int[]{0xFFEFA612, 0xFFE77512};
+            case "My TON": case "Telegram FAQ": return new int[]{0xFF1BA4ED, 0xFF1488E1};
+            case "Send a Gift": return new int[]{0xFFF38B31, 0xFFE26314};
+            default: return null;
+        }
+    }
+
+    private static int settingsIconRes(String t) {
+        switch (t) {
+            case "Telegram Premium": return R.drawable.settings_premium;
+            case "Telegram Stars": return R.drawable.settings_stars;
+            case "My TON": return R.drawable.settings_gram_24;
+            case "Telegram Business": return R.drawable.settings_business;
+            case "Send a Gift": return R.drawable.settings_gift;
+            default: return 0;
         }
     }
 
@@ -1586,8 +1637,13 @@ public class BuilderPreviewView extends View {
             rect.set(side, y, x.w - side, y + rowH);
             add("settingsRow", rect);
             add("cell", rect);
-            p.setColor(AV[(i + colourOffset) % AV.length]);
             RectF ib = new RectF(side + padL, cy - ic * 1.25f, side + padL + 2.5f * ic, cy + ic * 1.25f);
+            int[] tile = settingsTile(titles[i]);
+            if (tile != null) {
+                p.setShader(new LinearGradient(0, ib.top, 0, ib.bottom, tile[0], tile[1], Shader.TileMode.CLAMP));
+            } else {
+                p.setColor(AV[(i + colourOffset) % AV.length]);
+            }
             if ("square".equals(iconStyle)) {
                 canvas.drawRect(ib, p);
             } else if ("circle".equals(iconStyle)) {
@@ -1595,7 +1651,12 @@ public class BuilderPreviewView extends View {
             } else {
                 canvas.drawRoundRect(ib, ic * 0.7f, ic * 0.7f, p);
             }
+            p.setShader(null);
             String entry = settingsIconEntry(titles[i]);
+            int rid = entry == null ? settingsIconRes(titles[i]) : 0;
+            if (rid != 0) {
+                res(canvas, rid, ib.centerX(), cy, ic * 1.7f, 0xFFFFFFFF);
+            }
             if (entry != null) {
                 String pack = session.text("screens.settings.iconPack", "default");
                 android.graphics.drawable.Drawable g = tw.kurocore.kurogram.skin.KuroIcons.forResource(entry, !"outline".equals(pack));
@@ -1814,7 +1875,7 @@ public class BuilderPreviewView extends View {
 
         float y = bh + dp(8);
         for (Grp g : groups) {
-            if (y > x.h) {
+            if (drawingThumb && y > x.h) {
                 break;
             }
             if (!g.card) {
@@ -1843,6 +1904,7 @@ public class BuilderPreviewView extends View {
             }
             y += ch + gap;
         }
+        contentBottom = y + dp(16);
     }
 
     /** Page-level items: hint text, hero pictures, the Kurogram logo, outlined fields and the big button. */
@@ -2529,6 +2591,7 @@ public class BuilderPreviewView extends View {
             }
             y += rowH;
         }
+        contentBottom = y + dp(100);
         fab(canvas, x, false);
         drawTabs(canvas, x, "contacts");
     }
@@ -2651,6 +2714,7 @@ public class BuilderPreviewView extends View {
         pcv.drawText("Add a post", ab.left + dp(50), ab.centerY() + dp(5), p);
         p.setFakeBoldText(false);
         }
+        contentBottom = y + dp(150);
         drawTabs(canvas, x, "profile");
     }
 
@@ -2714,7 +2778,7 @@ public class BuilderPreviewView extends View {
         for (int i = 0; i < titles.length; i++) {
             int col = i % cols;
             float px = dp(12) + col * (cw + gap), py = top + (i / cols) * (ch + gap);
-            if (py > x.h) {
+            if (drawingThumb && py > x.h) {
                 break;
             }
             rect.set(px, py, px + cw, py + ch);
@@ -2782,6 +2846,7 @@ public class BuilderPreviewView extends View {
                 canvas.drawText(meta, mx, ty + dp(16), p);
             }
         }
+        contentBottom = top + ((titles.length + cols - 1) / cols) * (ch + gap) + dp(96);
         drawStoreBar(canvas, x, 0);
     }
 
@@ -2843,7 +2908,7 @@ public class BuilderPreviewView extends View {
         float gap = dp(8), cw = (x.w - dp(24) - gap * 2) / 3f, ch = dp(96), cr = dp(session.intValue("screens.themeStore.cardRadiusDp", 16));
         for (int i = 0; i < names.length; i++) {
             float px = dp(12) + (i % 3) * (cw + gap), py = top + (i / 3) * (ch + gap);
-            if (py > x.h) {
+            if (drawingThumb && py > x.h) {
                 break;
             }
             rect.set(px, py, px + cw, py + ch);
@@ -2864,6 +2929,7 @@ public class BuilderPreviewView extends View {
             canvas.drawText(names[i], cr0.centerX() - p.measureText(names[i]) / 2f, py + dp(82), p);
             p.setFakeBoldText(false);
         }
+        contentBottom = top + ((names.length + 2) / 3) * (ch + gap) + dp(96);
         drawStoreBar(canvas, x, 1);
     }
 
@@ -3440,7 +3506,7 @@ public class BuilderPreviewView extends View {
             return ty;
         }
         if (inPin(tx, ty)) {
-            return ty + (vh * CONTENT_FACTOR - vh);
+            return ty + (layoutH(vh) - vh);
         }
         if (ty < dp(session.intValue("components.appBar.heightDp", 52))) {
             return ty;
