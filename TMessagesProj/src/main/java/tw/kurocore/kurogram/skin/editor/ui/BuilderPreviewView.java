@@ -1531,7 +1531,7 @@ public class BuilderPreviewView extends View {
         }
         float yy = settingsCard(canvas, x, y0, side, rowH, gs, card, kuro, null, null, null, 0);
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, main, desc ? mainSub : null, null, null, kuro.length);
-        String[] prem = {"Telegram Premium", "Telegram Stars", "My TON", "Telegram Business", "Send a Gift"};
+        String[] prem = {"Telegram Premium", "Telegram Stars", "My Grams", "Telegram Business", "Send a Gift"};
         String[] premVal = {null, "48", null, null, null};
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, prem, null, premVal, null, 9);
         String[] help = {"Ask a Question", "Telegram FAQ", "Telegram Features", "Privacy Policy"};
@@ -1587,7 +1587,7 @@ public class BuilderPreviewView extends View {
             case "Power Saving": return new int[]{0xFFF28B31, 0xFFE26314};
             case "Telegram Premium": return new int[]{0xFFB659FF, 0xFF617CFF};
             case "Telegram Stars": return new int[]{0xFFEFA612, 0xFFE77512};
-            case "My TON": case "Telegram FAQ": return new int[]{0xFF1BA4ED, 0xFF1488E1};
+            case "My Grams": case "Telegram FAQ": return new int[]{0xFF1BA4ED, 0xFF1488E1};
             case "Send a Gift": return new int[]{0xFFF38B31, 0xFFE26314};
             default: return null;
         }
@@ -1597,7 +1597,7 @@ public class BuilderPreviewView extends View {
         switch (t) {
             case "Telegram Premium": return R.drawable.settings_premium;
             case "Telegram Stars": return R.drawable.settings_stars;
-            case "My TON": return R.drawable.settings_gram_24;
+            case "My Grams": return R.drawable.settings_gram_24;
             case "Telegram Business": return R.drawable.settings_business;
             case "Send a Gift": return R.drawable.settings_gift;
             default: return 0;
