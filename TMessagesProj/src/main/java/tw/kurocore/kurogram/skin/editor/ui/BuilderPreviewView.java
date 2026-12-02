@@ -1786,6 +1786,7 @@ public class BuilderPreviewView extends View {
             case TEXT_ROW: return rowH;
             case MODE_SLIDER: return dp(66);
             case CARD_BUTTON: return dp(64);
+            case RESULT_CARD: return dp(252);
             default: return rowH;
         }
     }
@@ -1867,6 +1868,7 @@ public class BuilderPreviewView extends View {
                 case HERO:
                 case LOGO:
                 case FIELD:
+                case RESULT_CARD:
                 case BUTTON: {
                     cur = null;
                     Grp g = new Grp();
@@ -2016,6 +2018,31 @@ public class BuilderPreviewView extends View {
                     icon(canvas, "back", fr.right - dp(22), fr.centerY(), dp(6), x.text2);
                 }
                 return y + dp(8) + fh + dp(6);
+            }
+            case RESULT_CARD: {
+                float cr = rad("tokens.shapes.cardRadiusDp", 16);
+                RectF card = new RectF(side, y + dp(12), x.w - side, y + dp(12) + dp(228));
+                p.setColor(session.colorChain(x.surface, "components.card.background"));
+                canvas.drawRoundRect(card, cr, cr, p);
+                add("card", card);
+                avatar(canvas, card.centerX(), card.top + dp(24) + dp(40), dp(40), AV[0]);
+                p.setColor(x.text);
+                p.setTextSize(dp(18));
+                canvas.drawText(it.title, card.centerX() - p.measureText(it.title) / 2f, card.top + dp(24) + dp(80) + dp(12) + dp(18), p);
+                p.setColor(x.text2);
+                p.setTextSize(dp(14));
+                canvas.drawText(it.sub, card.centerX() - p.measureText(it.sub) / 2f, card.top + dp(24) + dp(80) + dp(12) + dp(18) + dp(4) + dp(16), p);
+                float bh2 = dp(48), br2 = rad("tokens.shapes.buttonRadiusDp", 8);
+                RectF b2 = new RectF(card.left + dp(24), card.bottom - dp(24) - bh2, card.right - dp(24), card.bottom - dp(24));
+                p.setColor(session.colorChain(x.accent, "components.button.background"));
+                canvas.drawRoundRect(b2, br2, br2, p);
+                add("button", b2);
+                p.setColor(session.colorChain(x.onAccent, "components.button.foreground"));
+                p.setTextSize(dp(15));
+                p.setFakeBoldText(true);
+                canvas.drawText("Open Chat", b2.centerX() - p.measureText("Open Chat") / 2f, b2.centerY() + dp(5), p);
+                p.setFakeBoldText(false);
+                return card.bottom + dp(8);
             }
             case BUTTON: {
                 float bh = dp(session.intValue("components.button.heightDp", 52)), br = rad("tokens.shapes.buttonRadiusDp", 10);

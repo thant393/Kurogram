@@ -12,7 +12,7 @@ public final class PreviewScreens {
 
     public enum Kind {
         HEADER, ROW, TOGGLE, RADIO, LINK, PERSON, DEVICE, SLIDER, INFO, HERO, FIELD, BUTTON, CARD_BUTTON, GAP,
-        BUBBLES, SWATCHES, LIST_TILES, APP_ICONS, TEXT_ROW, LOGO, MODE_SLIDER
+        BUBBLES, SWATCHES, LIST_TILES, APP_ICONS, TEXT_ROW, LOGO, MODE_SLIDER, RESULT_CARD
     }
 
     public static final class Item {
@@ -391,6 +391,8 @@ public final class PreviewScreens {
                 s.add(new Item(Kind.FIELD, "Country").value("Choose a country").chevron());
                 s.add(new Item(Kind.FIELD, "Phone Number").value("Phone number").sub("+"));
                 s.add(new Item(Kind.BUTTON, "Search"));
+                // what the real screen shows after a search that found a contact
+                s.add(new Item(Kind.RESULT_CARD, "Alex Morgan").sub("@alexmorgan"));
                 break;
             case "specialContacts":
                 s.add(tog("Enable Special Contacts").on(true));
