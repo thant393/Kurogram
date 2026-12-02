@@ -43,7 +43,12 @@ public class BuildVars {
     public static boolean IS_BILLING_UNAVAILABLE = !Extra.isDirectApp();
 
     // works only on official app ids, disable on your forks
+<<<<<<< ours
     public static boolean SUPPORTS_PASSKEYS = false;
+=======
+    public static boolean SUPPORTS_PASSKEYS = true;
+    public static boolean SUPPORTS_FPNV = true;
+>>>>>>> upstream
 
     static {
         APP_ID = Extra.APP_ID;
@@ -74,7 +79,7 @@ public class BuildVars {
         }
         for (ProductDetails.SubscriptionOfferDetails offerDetails : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
             for (ProductDetails.PricingPhase phase : offerDetails.getPricingPhases().getPricingPhaseList()) {
-                for (String cur : MessagesController.getInstance(UserConfig.selectedAccount).directPaymentsCurrency) {
+                for (String cur : MessagesController.getInstance(UserConfig.selectedAccount).config.directPaymentsCurrency.get()) {
                     if (Objects.equals(phase.getPriceCurrencyCode(), cur)) {
                         return true;
                     }

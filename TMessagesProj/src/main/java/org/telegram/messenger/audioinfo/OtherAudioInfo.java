@@ -4,6 +4,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaMetadataRetriever;
 
+<<<<<<< ours
+=======
+
+>>>>>>> upstream
 import org.telegram.messenger.FileLog;
 
 import java.io.File;

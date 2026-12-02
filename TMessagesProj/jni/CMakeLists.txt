@@ -23,14 +23,23 @@ add_subdirectory(
         ${CMAKE_CURRENT_BINARY_DIR}/libyuv
         EXCLUDE_FROM_ALL)
 
-# Abseil
+# Abseil (WebRTC M159 needs C++20; absl picks its std:: aliases by the language level, so it is built as C++20 too)
+set(CMAKE_CXX_STANDARD 20)
 set(ABSL_PROPAGATE_CXX_STD ON)
 set(ABSL_BUILD_TESTING OFF)
 set(ABSL_ENABLE_INSTALL OFF)
+# NDEBUG in every build type, as WebRTC and tgcalls are compiled (voip/CMakeLists.txt): absl's containers change their
+# behaviour by NDEBUG (raw_hash_set's kIsDebug), so its compiled part must agree with the inline code in WebRTC, or a
+# Debug build corrupts hash tables (a crash in WebRtcVoiceEngine::RegisterSendChannel when a call starts)
+get_directory_property(ABSL_SAVED_COMPILE_DEFINITIONS COMPILE_DEFINITIONS)
+add_compile_definitions(NDEBUG)
 add_subdirectory(
         third_party/absl
         ${CMAKE_CURRENT_BINARY_DIR}/absl
         EXCLUDE_FROM_ALL)
+set_directory_properties(PROPERTIES COMPILE_DEFINITIONS "${ABSL_SAVED_COMPILE_DEFINITIONS}")
+
+set(CMAKE_CXX_STANDARD 17)
 
 add_library(webrtc_absl INTERFACE)
 target_link_libraries(webrtc_absl INTERFACE
@@ -98,6 +107,11 @@ set_target_properties(tde2e PROPERTIES IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}
 add_library(tdutils STATIC IMPORTED)
 set_target_properties(tdutils PROPERTIES IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtdutils.a)
 
+add_subdirectory(
+        prisma
+        ${CMAKE_CURRENT_BINARY_DIR}/prisma
+        EXCLUDE_FROM_ALL)
+
 #tgnet
 add_library(tgnet STATIC
         openssl/aes_ige.c
@@ -133,19 +147,54 @@ target_include_directories(tgnet PUBLIC
 target_link_libraries(tgnet
         crypto)
 
+# tinylid (prebuilt Rust static library, prebuild/build_tinylid.sh)
+add_library(tinylid STATIC IMPORTED)
+set_target_properties(tinylid PROPERTIES
+        IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtinylid.a)
+
+# tinyasr (prebuilt Rust static library, prebuild/build_tinyasr.sh)
+add_library(tinyasr STATIC IMPORTED)
+set_target_properties(tinyasr PROPERTIES
+        IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtinyasr.a)
+
 # tlottie (prebuilt Rust static library)
 add_library(tlottie STATIC IMPORTED)
 set_target_properties(tlottie PROPERTIES
         IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtlottie.a)
 
-#sqlite
-add_library(sqlite STATIC
-        sqlite/sqlite3.c)
-target_compile_options(sqlite PUBLIC
-        -fno-strict-aliasing -Oz)
+# Wallet Engine: matching Rust archive and generated UniFFI C++20 wrapper.
+set(WALLET_ENGINE_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prebuild/include/wallet-engine)
+add_library(wallet_engine STATIC IMPORTED)
+set_target_properties(wallet_engine PROPERTIES
+        IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/prebuild/lib/${ANDROID_ABI}/libwallet_engine.a)
+
+add_library(wallet_engine_cpp STATIC
+        ${WALLET_ENGINE_INCLUDE_DIR}/wallet_engine.cpp
+        ${WALLET_ENGINE_INCLUDE_DIR}/gram_wallet.cpp)
+# Keep C++20 local: existing JNI sources include Breakpad's C++17-only headers.
+# Any new source that includes wallet_engine.hpp must also opt into C++20.
+target_compile_features(wallet_engine_cpp PRIVATE cxx_std_20)
+# Keep unused bindings discardable even when voip resets CMAKE_CXX_FLAGS below.
+target_compile_options(wallet_engine_cpp PRIVATE -ffunction-sections -fdata-sections)
+target_include_directories(wallet_engine_cpp PUBLIC ${WALLET_ENGINE_INCLUDE_DIR})
+target_link_libraries(wallet_engine_cpp PUBLIC wallet_engine dl m)
+
+# Compile the JNI bridge as C++20 without changing the legacy JNI sources.
+# An object library keeps its JNI entry points in the existing tmessages .so.
+add_library(wallet_engine_jni OBJECT wallet/WalletEngineBridge.cpp wallet/GramWalletAdapter.cpp)
+target_compile_features(wallet_engine_jni PRIVATE cxx_std_20)
+set_target_properties(wallet_engine_jni PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(wallet_engine_jni PRIVATE wallet_engine_cpp)
+
+# sqlite (prebuilt from the third_party/sqlite submodule, prebuild/build_sqlite.sh)
+add_library(sqlite STATIC IMPORTED)
 set_target_properties(sqlite PROPERTIES
-        ANDROID_ARM_MODE arm)
-target_compile_definitions(sqlite PUBLIC
+        IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libsqlite.a)
+# The in-tree sqlite target published these as PUBLIC, so every target linking it
+# (tmessages) is compiled with them. Kept as they were so that code builds unchanged.
+set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+        -fno-strict-aliasing -Oz)
+set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
         NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
 
 
@@ -175,11 +224,38 @@ add_library(${NATIVE_LIB} SHARED
         tests.cpp
 )
 
+# HTML widgets are libtwidget.so, apart from the client library: the isolated engine process loads only it
+# (WidgetEngineService), the client never does. What the client needs of the same code (the gesture policy, the CPU
+# filter pass; no widget code reaches either) is compiled into the client library (twidget_client_sources).
+include(twidget/twidget.cmake)
+add_library(twidget SHARED twidget/twidget-onload.cpp twidget/twidget-seccomp.cpp)
+twidget_target_sources(twidget)
+twidget_client_sources(${NATIVE_LIB})
+target_link_options(twidget PRIVATE "-Wl,-z,max-page-size=16384")
+target_link_options(twidget PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/twidget/exports.map")
+
+# [DICTATION] tinylid: spoken language identification (Rust, C API) — JNI bridge; the library is prebuilt (tinylid below)
+target_sources(${NATIVE_LIB} PRIVATE tinylid_jni.c)
+# [DICTATION] tinyasr: speech recognition for en / ru / uk (Rust, C API) — JNI bridge; the library is prebuilt (tinyasr below)
+target_sources(${NATIVE_LIB} PRIVATE tinyasr_jni.c)
+
+# Compile JNI directly into the shared library so archive extraction cannot drop its exports.
+set(PRISMA_BRIDGE_SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/prisma/bridge/PrismaEngine.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/prisma/bridge/PrismaJni.cpp")
+target_sources(${NATIVE_LIB} PRIVATE ${PRISMA_BRIDGE_SOURCES})
+target_include_directories(${NATIVE_LIB} PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/prisma/bridge")
+set_property(SOURCE ${PRISMA_BRIDGE_SOURCES} APPEND PROPERTY
+        COMPILE_OPTIONS -fexceptions -frtti)
+set_property(SOURCE ${PRISMA_BRIDGE_SOURCES} APPEND PROPERTY
+        COMPILE_DEFINITIONS BOOST_REGEX_STANDALONE)
+
 target_compile_options(${NATIVE_LIB} PUBLIC
         -ffast-math -Oz -funroll-loops -ffast-math -fno-strict-aliasing -fno-math-errno)
 
 target_compile_definitions(${NATIVE_LIB} PUBLIC
-        BSD=1 NULL=0 SOCKLEN_T=socklen_t ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE __STDC_CONSTANT_MACROS ANDROID_ARMV6_IDCT OPUS_BUILD FIXED_POINT USE_ALLOCA restrict= __EMX__ LOCALE_NOT_USED HAVE_LRINT HAVE_LRINTF)
+        BSD=1 NULL=0 SOCKLEN_T=socklen_t ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE __STDC_CONSTANT_MACROS ANDROID_ARMV6_IDCT OPUS_BUILD USE_ALLOCA restrict= __EMX__ LOCALE_NOT_USED HAVE_LRINT HAVE_LRINTF)
 
 target_sources(${NATIVE_LIB} PRIVATE
 
@@ -193,7 +269,7 @@ target_sources(${NATIVE_LIB} PRIVATE
 target_include_directories(${NATIVE_LIB} PUBLIC
         third_party/xiph/opus/include
         third_party/xiph/opus/silk
-        third_party/xiph/opus/silk/fixed
+        third_party/xiph/opus/silk/float
         third_party/xiph/opus/celt
         third_party/xiph/opus
         third_party/xiph/opusfile/include
@@ -210,6 +286,8 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         exoplayer/include
         intro
         tlottie/include
+        tinylid/include
+        prebuild/include/tinyasr
         tgcalls/
         webrtc/
         td/tde2e
@@ -223,10 +301,14 @@ target_link_libraries(${NATIVE_LIB}
         -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive
         webrtc_absl
         tgcalls
-        wasm
         tgcalls_tp
         tgnet
+        prisma
         tlottie
+        tinylid
+        tinyasr
+        wallet_engine_jni
+        wallet_engine_cpp
         sqlite
         swscale
         avformat

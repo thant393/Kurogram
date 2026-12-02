@@ -14,6 +14,7 @@ dependencies {
     baselineProfile project(':baselineprofile')
 }
 
+<<<<<<< ours
 // Without a Sentry auth token (our CI, local builds) the upload tasks can only fail
 // and take the whole release build down with them, so skip them in that case.
 def sentryConfigured = System.getenv("SENTRY_AUTH_TOKEN") ||
@@ -28,10 +29,16 @@ sentry {
     }
     ignoredBuildTypes = sentryConfigured ? ["debug"] : ["debug", "release"]
 }
+=======
+android {
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+>>>>>>> upstream
 
 android {
     defaultConfig.applicationId = APP_PACKAGE
 
+<<<<<<< ours
     packagingOptions {
         resources {
             excludes += '**'
@@ -41,6 +48,18 @@ android {
     Properties localProperties = new Properties()
     if (project.rootProject.file('local.properties').exists()) {
         localProperties.load(project.rootProject.file('local.properties').newDataInputStream())
+=======
+
+    lint {
+        disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+
+        coreLibraryDesugaringEnabled true
+>>>>>>> upstream
     }
 
     androidResources {
@@ -66,6 +85,12 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         debug {
             if (hasRealKeystore) {
@@ -77,6 +102,7 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
+<<<<<<< ours
             vcsInfo.include false
             if (hasRealKeystore) {
                 signingConfig signingConfigs.sign
@@ -85,12 +111,60 @@ android {
             }
             proguardFiles '../TMessagesProj/proguard-rules.pro'
             ndk.debugSymbolLevel 'FULL'
+=======
+            multiDexEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
+            ndk.debugSymbolLevel = 'FULL'
+        }
+    }
+
+    sourceSets.debug {
+        manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest.xml'
+    }
+
+    sourceSets.standalone {
+        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+    }
+
+    sourceSets.release {
+        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
+    }
+
+    flavorDimensions = ["minApi"]
+
+    productFlavors {
+        bundleAfat {
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            }
+            buildConfigField "boolean", "BUNDLE", "true"
+        }
+        afat {
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+            }
+            sourceSets.debug {
+                manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.release {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
+            }
+            sourceSets.standalone {
+                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
+            }
+            buildConfigField "boolean", "BUNDLE", "false"
+>>>>>>> upstream
         }
     }
 
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
     defaultConfig {
+<<<<<<< ours
+=======
+        minSdk 23
+        targetSdk 36
+>>>>>>> upstream
         versionName APP_VERSION_NAME
 
         multiDexEnabled true
@@ -98,9 +172,18 @@ android {
         manifestPlaceholders = [MAPS_API_KEY: localProperties.get("mapsApiKey")]
     }
 
+<<<<<<< ours
     bundle {
         language {
             enableSplit = false
+=======
+        externalNativeBuild {
+            cmake {
+                version '3.22.1'
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                targets 'tmessages.49', 'twidget'
+            }
+>>>>>>> upstream
         }
     }
 
@@ -130,6 +213,7 @@ android {
     }
     namespace 'org.telegram.messenger.regular'
 
+<<<<<<< ours
     dependenciesInfo {
         includeInApk false
         includeInBundle false
@@ -147,3 +231,16 @@ androidComponents {
         }
     }
 }
+=======
+    lint {
+        checkReleaseBuilds = false
+    }
+}
+
+// Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
+telegramApp {
+    apkName = "app.apk"
+}
+
+apply plugin: 'com.google.gms.google-services'
+>>>>>>> upstream

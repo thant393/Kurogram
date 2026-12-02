@@ -437,6 +437,7 @@ public class UniversalRecyclerView extends RecyclerListView {
         }
     }
 
+<<<<<<< ours
     /** Kuro skins: lets the skin's cell and section-card tokens apply to this list. Call right after construction. */
     public UniversalRecyclerView useSkinForced() {
         useSkinSectionsForced();
@@ -456,6 +457,8 @@ public class UniversalRecyclerView extends RecyclerListView {
     public void setSections(boolean topPadding) {
         setSections(dp(12), dp(16), topPadding);
     }
+=======
+>>>>>>> upstream
     public void setSections(int padding, float roundRadius, boolean topPadding) {
         roundRadius = skinSectionRadius(roundRadius);
         padding = skinSectionPadding(padding);
@@ -467,7 +470,6 @@ public class UniversalRecyclerView extends RecyclerListView {
             },
             UniversalAdapter::isShadow,
             padding, roundRadius,
-            super::drawBackgroundRect,
             topPadding
         );
     }
