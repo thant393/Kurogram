@@ -47,6 +47,13 @@ public final class BuilderText {
         t("contrast.low", "Hard to read");
         t("scene.settings", "Settings");
         t("scene.chat", "Conversation");
+        t("scene.chat.group", "Group chat");
+        t("scene.chat.channel", "Channel");
+        t("scene.chat.bot", "Bot chat");
+        t("strip.chat", "Private");
+        t("strip.chat.group", "Group");
+        t("strip.chat.channel", "Channel");
+        t("strip.chat.bot", "Bot");
         t("scene.controls", "Components");
         t("scene.drawer", "Side menu");
         t("scene.rows", "Setting rows");

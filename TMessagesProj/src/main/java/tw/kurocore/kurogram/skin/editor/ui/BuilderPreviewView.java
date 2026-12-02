@@ -414,6 +414,9 @@ public class BuilderPreviewView extends View {
         }
         switch (session.scene()) {
             case "chat":
+            case "chat.group":
+            case "chat.channel":
+            case "chat.bot":
             case "drawer":
             case "controls":
                 return false;
@@ -447,7 +450,7 @@ public class BuilderPreviewView extends View {
         // page background: gradient when any stop is set, else the background colour
         int gt = session.color("tokens.gradient.top", 0), gm = session.color("tokens.gradient.middle", 0), gb = session.color("tokens.gradient.bottom", 0);
         rect.set(0, 0, w, h);
-        boolean chat = "chat".equals(session.scene());
+        boolean chat = PreviewScreens.isChat(session.scene());
         int wp = session.color("chat.wallpaperColor", 0);
         if (chat && wp != 0) {
             int wp2 = session.color("chat.wallpaperColor2", wp);
@@ -478,6 +481,9 @@ public class BuilderPreviewView extends View {
                 drawSettings(canvas, x);
                 break;
             case "chat":
+            case "chat.group":
+            case "chat.channel":
+            case "chat.bot":
                 drawChat(canvas, x);
                 break;
             case "controls":
@@ -630,6 +636,7 @@ public class BuilderPreviewView extends View {
             case "chats": raw = R.raw.tab_chats; break;
             case "contacts": raw = R.raw.tab_contacts; break;
             case "settings": raw = R.raw.tab_settings; break;
+            case "fabContacts": raw = R.raw.write_contacts_fab_icon; break;
             default: return false;
         }
         try {
@@ -927,7 +934,11 @@ public class BuilderPreviewView extends View {
         rect.set(fx, fy, fx + fs, fy + fs);
         p.setColor(x.accent);
         round(canvas, rect, dp(session.intValue("components.fab.radiusDp", 26)));
-        icon(canvas, camera ? "compose" : "adduser", fx + fs / 2, fy + fs / 2, dp(14), x.onAccent);
+        if (camera) {
+            icon(canvas, "compose", fx + fs / 2, fy + fs / 2, dp(14), x.onAccent);
+        } else if (!tabAnimation(canvas, "fabContacts", true, fx + fs / 2, fy + fs / 2, dp(44), x.onAccent)) {
+            icon(canvas, "adduser", fx + fs / 2, fy + fs / 2, dp(14), x.onAccent);
+        }
         rect.set(fx, fy, fx + fs, fy + fs);
         add("fab", rect);
     }
@@ -2383,77 +2394,138 @@ public class BuilderPreviewView extends View {
             p.setColor(sbg);
             canvas.drawRect(rect, p);
         }
-        int top = bar(canvas, x, "Contacts");
-        String[] names = {"Aye Aye", "Ko Min", "Daw Mya", "Mg Mg", "Su Su", "Thura", "Zaw Zaw", "Hla Hla", "Min Min", "Nandar", "Kyaw Kyaw", "Ei Ei", "Phyo", "Htet Htet"};
+        boolean time = "time".equals(session.text("layout.contacts.sort", "name"));
+        // top bar as the real screen has it: the title, then the search and sort buttons (the sort button shows the other order)
+        int top = dp(session.intValue("components.appBar.heightDp", 52));
+        int fg = session.colorChain(x.text, "components.appBar.foreground");
+        rect.set(0, 0, x.w, top);
+        p.setColor(session.colorChain(x.surface, "components.appBar.background"));
+        canvas.drawRect(rect, p);
+        add("appBar", rect);
+        p.setColor(fg);
+        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
+        p.setFakeBoldText(true);
+        canvas.drawText("Contacts", dp(16), top / 2f + dp(7), p);
+        p.setFakeBoldText(false);
+        if (!res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(28), top / 2f, dp(24), fg)) {
+            icon(canvas, "more", x.w - dp(28), top / 2f, dp(9), fg);
+        }
+        if (!res(canvas, R.drawable.outline_header_search, x.w - dp(76), top / 2f, dp(24), fg)) {
+            icon(canvas, "search", x.w - dp(76), top / 2f, dp(9), fg);
+        }
+        String[] all = {"Aye Aye", "Ko Min", "Daw Mya", "Mg Mg", "Su Su", "Thura", "Zaw Zaw", "Hla Hla", "Min Min", "Nandar", "Kyaw Kyaw", "Ei Ei", "Phyo", "Htet Htet"};
+        String[] names = all.clone();
+        if (!time) {
+            java.util.Arrays.sort(names);
+        }
         String secStyle = session.text("screens.contacts.sectionStyle", "flat");
         boolean grid = "grid".equals(session.text("layout.contacts.mode", "list"));
-        boolean time = "time".equals(session.text("layout.contacts.sort", "name"));
+        // the search field (a pill) under the bar
+        float sy = top + dp(6);
+        RectF sb = new RectF(dp(12), sy, x.w - dp(12), sy + dp(40));
+        p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
+        canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
+        add("search", sb);
+        icon(canvas, "search", sb.left + dp(20), sb.centerY(), dp(7), x.text2);
+        p.setColor(x.text2);
+        p.setTextSize(dp(14));
+        canvas.drawText("Search contacts", sb.left + dp(38), sb.centerY() + dp(5), p);
+        top = (int) (sb.bottom + dp(6));
         if (grid) {
             int cols = session.intValue("layout.contacts.grid.columns", 3);
-            float cw = x.w / (float) cols, ad = dp(session.intValue("layout.contacts.grid.avatarDp", 56));
+            float cw = x.w / (float) cols, ad = dp(session.intValue("layout.contacts.grid.avatarDp", 64));
             for (int i = 0; i < names.length; i++) {
-                float px = (i % cols) * cw + cw / 2f, py = top + dp(10) + (i / cols) * (ad + dp(34)) + ad / 2f;
+                float px = (i % cols) * cw + cw / 2f, py = top + dp(10) + (i / cols) * (ad + dp(40)) + ad / 2f;
                 if (py + ad / 2f > x.h - dp(8)) {
                     break;
                 }
-                rect.set(px - cw / 2f, py - ad / 2f - dp(4), px + cw / 2f, py + ad / 2f + dp(30));
+                rect.set(px - cw / 2f, py - ad / 2f - dp(8), px + cw / 2f, py + ad / 2f + dp(32));
                 add("contactsGrid", rect);
-                avatar(canvas, px, py, ad / 2f, AV[i]);
+                avatar(canvas, px, py, ad / 2f, AV[i % AV.length]);
                 p.setColor(x.text);
-                p.setTextSize(dp(12));
-                canvas.drawText(names[i], px - p.measureText(names[i]) / 2f, py + ad / 2f + dp(16), p);
+                p.setTextSize(dp(13));
+                canvas.drawText(names[i], px - p.measureText(names[i]) / 2f, py + ad / 2f + dp(24), p);
             }
+            fab(canvas, x, false);
+            drawTabs(canvas, x, "contacts");
             return;
         }
-        int rowH = dp(session.intValue("layout.contacts.row.heightDp", 64));
-        int ad = dp(session.intValue("layout.contacts.row.avatarSizeDp", session.intValue("screens.contacts.avatarSizeDp", 46)));
+        int ruleH = session.intValue("layout.contacts.row.heightDp", 0), ruleAv = session.intValue("layout.contacts.row.avatarSizeDp", 0);
+        int rowH = dp(ruleH > 0 ? ruleH : 58);
+        float ad = dp(ruleAv > 0 ? ruleAv : 46);
         boolean status = session.bool("layout.contacts.row.status", true);
         float side = dp(12);
         float cr = dp(session.intValue("tokens.shapes.cardRadiusDp", 16));
-        float y = top + dp(10);
-        // card 1: Invite Friends / Recent calls
-        float r1 = dp(54);
+        float y = top + dp(4);
+        // card 1: the two rows above the list, each with a coloured square icon (TextCell, 50dp)
+        float r1 = dp(50);
         rect.set(side, y, x.w - side, y + 2 * r1);
         p.setColor(x.surface);
         canvas.drawRoundRect(rect, cr, cr, p);
         add("card", rect);
         String[] act = {"Invite Friends", "Recent calls"};
-        int[] actColor = {0xFF3390EC, 0xFF4CAF50};
+        int[] actTop = {0xFF1CA5ED, 0xFF55CA47}, actBottom = {0xFF1488E1, 0xFF27B434}, actIcon = {R.drawable.settings_invite, R.drawable.settings_calls};
         for (int i = 0; i < 2; i++) {
             float ry = y + i * r1;
             rect.set(side, ry, x.w - side, ry + r1);
             add("cell", rect);
-            RectF ib = new RectF(side + dp(14), ry + r1 / 2f - dp(16), side + dp(46), ry + r1 / 2f + dp(16));
-            p.setColor(actColor[i]);
-            canvas.drawRoundRect(ib, dp(9), dp(9), p);
-            icon(canvas, i == 0 ? "adduser" : "calls", ib.centerX(), ib.centerY(), dp(8), 0xFFFFFFFF);
+            RectF ib = new RectF(side + dp(13), ry + r1 / 2f - dp(14), side + dp(41), ry + r1 / 2f + dp(14));
+            p.setShader(new LinearGradient(0, ib.top, 0, ib.bottom, actTop[i], actBottom[i], Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(ib, dp(10), dp(10), p);
+            p.setShader(null);
+            res(canvas, actIcon[i], ib.centerX(), ib.centerY(), dp(24), 0xFFFFFFFF);
             p.setColor(x.text);
-            p.setTextSize(dp(15));
-            canvas.drawText(act[i], side + dp(60), ry + r1 / 2f + dp(5), p);
+            p.setTextSize(dp(16));
+            canvas.drawText(act[i], side + dp(68), ry + r1 / 2f + dp(6), p);
         }
         y += 2 * r1 + dp(12);
-        // card 2: the contact list
+        // card 2: "Sorted by name" / "Sorted by last seen", then the contacts
         float cardH = dp(40) + names.length * rowH;
         rect.set(side, y, x.w - side, y + cardH);
         p.setColor("glass".equals(secStyle) ? (x.surface & 0x00FFFFFF) | 0xB0000000 : x.surface);
         canvas.drawRoundRect(rect, cr, cr, p);
         add("section", rect);
         p.setColor(x.accent);
-        p.setTextSize(dp(13));
-        canvas.drawText(time ? "Sorted by last seen time" : "Sorted by name", side + dp(16), y + dp(26), p);
+        p.setFakeBoldText(true);
+        p.setTextSize(dp(14));
+        canvas.drawText(time ? "Sorted by last seen time" : "Sorted by name", side + dp(21), y + dp(27), p);
+        p.setFakeBoldText(false);
         y += dp(40);
+        // sorted by name leaves a column on the left for the letter (avatar padding 58), by time it does not (7)
+        float pad = dp(time ? 7 : 58);
+        boolean custom = ruleH > 0 || ruleAv > 0;
+        String[] seen = {"online", "last seen recently", "last seen 5 minutes ago", "last seen recently", "last seen yesterday", "last seen recently", "last seen 3 hours ago"};
+        char lastLetter = 0;
         for (int i = 0; i < names.length; i++) {
             rect.set(side, y, x.w - side, y + rowH);
             add("contactRow", rect);
             float cy = y + rowH / 2f;
-            avatar(canvas, side + dp(14) + ad / 2f, cy, Math.min(ad, rowH - dp(8)) / 2f, AV[i % AV.length]);
+            float avy = custom ? y + (rowH - ad) / 2f : y + dp(6);
+            avatar(canvas, side + dp(7) + pad + ad / 2f, avy + ad / 2f, ad / 2f, AV[i % AV.length]);
+            float nx = side + dp(64) + pad;
+            float nameTop = custom ? y + (status ? (rowH - dp(42)) / 2f : (rowH - dp(20)) / 2f) : y + dp(10);
             p.setColor(x.text);
-            p.setTextSize(dp(15));
-            canvas.drawText(names[i], side + dp(28) + ad, status ? cy - dp(2) : cy + dp(5), p);
+            p.setTextSize(dp(16));
+            canvas.drawText(names[i], nx + (custom ? ad - dp(46) : 0), nameTop + dp(15), p);
             if (status) {
-                p.setColor(x.text2);
-                p.setTextSize(dp(12));
-                canvas.drawText("last seen recently", side + dp(28) + ad, cy + dp(15), p);
+                boolean online = i == 0;
+                String st = seen[i % seen.length];
+                p.setColor(online ? x.accent : x.text2);
+                p.setTextSize(dp(15));
+                canvas.drawText(st, nx + (custom ? ad - dp(46) : 0), nameTop + dp(22) + dp(15), p);
+            }
+            if (!time && names[i].charAt(0) != lastLetter) {
+                lastLetter = names[i].charAt(0);
+                p.setColor((x.text2 & 0x00FFFFFF) | 0xCC000000);
+                p.setFakeBoldText(true);
+                p.setTextSize(dp(22));
+                String lt = String.valueOf(lastLetter);
+                canvas.drawText(lt, side + dp(12) + dp(32) - p.measureText(lt) / 2f, cy + dp(8), p);
+                p.setFakeBoldText(false);
+            }
+            if (i < names.length - 1) {
+                p.setColor(x.divider);
+                canvas.drawRect(side + dp(64) + pad, y + rowH - 1, x.w - side, y + rowH, p);
             }
             y += rowH;
         }
@@ -2923,7 +2995,10 @@ public class BuilderPreviewView extends View {
         icon(canvas, "back", rect.centerX(), rect.centerY(), dp(9), x.text);
         float hr = rad("chat.headerRadiusDp", 22);
         // header.actions: the round buttons on the right (default: just the menu), header.avatarLeft: avatar before the title
-        List<String> actions = listOr("layout.chat.header.actions", "more");
+        final String kind = session.scene();
+        final boolean channel = "chat.channel".equals(kind), group = "chat.group".equals(kind), bot = "chat.bot".equals(kind);
+        // the real header: a call button next to the menu in a private chat, only the menu in a group, channel or bot
+        List<String> actions = channel || group || bot ? listOr("layout.chat.header.actions", "more") : listOr("layout.chat.header.actions", "call", "more");
         float actionsW = actions.size() * (cs + dp(6)) - dp(6);
         final boolean avatarLeft = session.bool("layout.chat.header.avatarLeft", true);
         rect.set(m + cs + dp(8), dp(12), x.w - m - actionsW - dp(8), dp(12) + cs);
@@ -2933,16 +3008,16 @@ public class BuilderPreviewView extends View {
         add("chatHeader", rect);
         final float textX = avatarLeft ? rect.left + dp(50) : rect.left + dp(16);
         if (avatarLeft) {
-            avatar(canvas, rect.left + dp(24), rect.centerY(), dp(17), 0xFF222222);
+            avatar(canvas, rect.left + dp(24), rect.centerY(), dp(17), channel ? 0xFF222222 : group ? AV[3] : bot ? AV[4] : AV[2]);
         }
         p.setColor(x.text);
         p.setFakeBoldText(true);
         p.setTextSize(dp(16));
-        canvas.drawText("Channel name", textX, rect.centerY() - dp(1), p);
+        canvas.drawText(channel ? "Channel name" : group ? "Group name" : bot ? "Bot name" : "Aye Aye", textX, rect.centerY() - dp(1), p);
         p.setFakeBoldText(false);
-        p.setColor(x.text2);
+        p.setColor(channel || group || bot ? x.text2 : x.accent);
         p.setTextSize(dp(12));
-        canvas.drawText("1K subscribers", textX, rect.centerY() + dp(15), p);
+        canvas.drawText(channel ? "1K subscribers" : group ? "3 members, 1 online" : bot ? "bot" : "online", textX, rect.centerY() + dp(15), p);
         for (int ai = 0; ai < actions.size(); ai++) {
             float ax = x.w - m - cs - (actions.size() - 1 - ai) * (cs + dp(6));
             rect.set(ax, dp(12), ax + cs, dp(12) + cs);
@@ -2954,6 +3029,10 @@ public class BuilderPreviewView extends View {
             if (rid == 0 || !res(canvas, rid, rect.centerX(), rect.centerY(), dp(22), x.text)) {
                 icon(canvas, "search".equals(act) ? "search" : "more", rect.centerX(), rect.centerY(), dp(9), x.text);
             }
+        }
+        if (!channel) {
+            chatBody(canvas, x, kind, bin, bout, tin, tout, fs, br, dp(12) + cs + dp(14));
+            return;
         }
         // pinned message with the translate row
         float py = dp(12) + cs + dp(10);
@@ -3061,6 +3140,139 @@ public class BuilderPreviewView extends View {
         p.setColor(x.text2);
         p.setTextSize(dp(16));
         canvas.drawText("Unmute", rect.centerX() - p.measureText("Unmute") / 2f, rect.centerY() + dp(5), p);
+    }
+
+    /** Time and, for an outgoing message, the two ticks, as the real bubble draws them (12sp, in the bubble's own tint). */
+    private void bubbleMeta(Canvas canvas, float right, float baseline, String time, int color, boolean ticks) {
+        p.setTextSize(dp(12));
+        p.setColor(color);
+        float tw = p.measureText(time);
+        float tx = right - tw - (ticks ? dp(18) : 0);
+        canvas.drawText(time, tx, baseline, p);
+        if (ticks) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(1.4f));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            float cx = right - dp(14), cy = baseline - dp(4);
+            for (int i = 0; i < 2; i++) {
+                float o = i * dp(4.5f);
+                canvas.drawLine(cx + o, cy, cx + o + dp(2.5f), cy + dp(3), p);
+                canvas.drawLine(cx + o + dp(2.5f), cy + dp(3), cx + o + dp(7.5f), cy - dp(3), p);
+            }
+            p.setStyle(Paint.Style.FILL);
+            p.setStrokeCap(Paint.Cap.BUTT);
+        }
+    }
+
+    /** One message bubble like the real cell: optional sender name (groups), text lines, time (+ticks) on the last line. Returns the bottom. */
+    private float message(Canvas canvas, Ctx x, float y, boolean incoming, String name, int nameColor, String[] lines, String time,
+                          int bg, int fg, float fs, int br, int avatarColor) {
+        p.setTextSize(fs);
+        float lineH = fs + dp(5), nameH = name == null ? 0 : dp(21);
+        float textW = 0;
+        for (String l : lines) {
+            textW = Math.max(textW, p.measureText(l));
+        }
+        p.setTextSize(dp(12));
+        float metaW = p.measureText(time) + (incoming ? 0 : dp(18));
+        p.setTextSize(fs);
+        float lastW = p.measureText(lines[lines.length - 1]);
+        float inner = Math.max(textW, lastW + dp(10) + metaW);
+        if (name != null) {
+            p.setFakeBoldText(true);
+            inner = Math.max(inner, p.measureText(name));
+            p.setFakeBoldText(false);
+        }
+        float bw = inner + dp(22), bh = dp(8) + nameH + lines.length * lineH + dp(6);
+        float left = incoming ? dp(8) + (avatarColor != 0 ? dp(42) : 0) : x.w - dp(8) - bw;
+        rect.set(left, y, left + bw, y + bh);
+        p.setColor(bg);
+        canvas.drawRoundRect(rect, dp(br), dp(br), p);
+        add(incoming ? "bubble.in" : "bubble.out", rect);
+        float ty = y + dp(8) + nameH;
+        if (name != null) {
+            p.setColor(nameColor);
+            p.setFakeBoldText(true);
+            p.setTextSize(dp(14));
+            canvas.drawText(name, left + dp(11), y + dp(19), p);
+            p.setFakeBoldText(false);
+        }
+        p.setTextSize(fs);
+        p.setColor(fg);
+        for (int i = 0; i < lines.length; i++) {
+            canvas.drawText(lines[i], left + dp(11), ty + fs + i * lineH - dp(3), p);
+        }
+        int meta = incoming ? ((x.text2 & 0x00FFFFFF) | 0xCC000000) : ((fg & 0x00FFFFFF) | 0xB3000000);
+        bubbleMeta(canvas, left + bw - dp(8), y + bh - dp(7), time, meta, !incoming);
+        if (incoming && avatarColor != 0) {
+            avatar(canvas, dp(8) + dp(17), y + bh - dp(17), dp(17), avatarColor);
+        }
+        return y + bh;
+    }
+
+    /** Private chat, group chat and bot chat: the messages and the input bar (a channel keeps its own, with the pinned message and Unmute). */
+    private void chatBody(Canvas canvas, Ctx x, String kind, int bin, int bout, int tin, int tout, float fs, int br, float top) {
+        final boolean group = "chat.group".equals(kind), bot = "chat.bot".equals(kind);
+        float y = top;
+        // date pill
+        String date = "February 9";
+        p.setTextSize(dp(13));
+        float dw = p.measureText(date) + dp(28);
+        rect.set((x.w - dw) / 2f, y, (x.w + dw) / 2f, y + dp(26));
+        p.setColor(session.color("chat.dateBackground", 0x66000000));
+        canvas.drawRoundRect(rect, rad("chat.dateRadiusDp", 13), rad("chat.dateRadiusDp", 13), p);
+        p.setColor(session.color("chat.dateText", 0xFFFFFFFF));
+        canvas.drawText(date, rect.left + dp(14), rect.bottom - dp(8), p);
+        add("datePill", rect);
+        y += dp(38);
+        float gap = dp(4);
+        if (group) {
+            y = message(canvas, x, y, true, "Ko Min", AV[0], new String[]{"Are we still meeting today?"}, "13:35", bin, tin, fs, br, AV[0]) + gap;
+            y = message(canvas, x, y, true, "Daw Mya", AV[1], new String[]{"Yes, at five. I will bring", "the printed copies."}, "13:36", bin, tin, fs, br, AV[1]) + gap;
+            y = message(canvas, x, y, false, null, 0, new String[]{"Looks great!"}, "13:37", bout, tout, fs, br, 0) + gap;
+        } else if (bot) {
+            y = message(canvas, x, y, false, null, 0, new String[]{"/start"}, "13:35", bout, tout, fs, br, 0) + gap;
+            y = message(canvas, x, y, true, null, 0, new String[]{"Welcome! Choose what you want", "to do:"}, "13:35", bin, tin, fs, br, 0);
+            // inline keyboard under the message: the buttons use the same translucent colour as the date label
+            float bw = x.w * 0.62f, bx = dp(8);
+            p.setTextSize(dp(14));
+            for (int i = 0; i < 2; i++) {
+                rect.set(bx + i * (bw / 2f + dp(2)), y + dp(3), bx + i * (bw / 2f + dp(2)) + bw / 2f - dp(1), y + dp(3) + dp(34));
+                p.setColor(session.color("chat.dateBackground", 0x66000000));
+                canvas.drawRoundRect(rect, dp(10), dp(10), p);
+                add("button", rect);
+                p.setColor(session.color("chat.dateText", 0xFFFFFFFF));
+                String t = i == 0 ? "Search" : "Settings";
+                canvas.drawText(t, rect.centerX() - p.measureText(t) / 2f, rect.centerY() + dp(5), p);
+            }
+        } else {
+            y = message(canvas, x, y, true, null, 0, new String[]{"Hi! Did you see the new theme?"}, "13:35", bin, tin, fs, br, 0) + gap;
+            y = message(canvas, x, y, false, null, 0, new String[]{"Yes, the colours look great!"}, "13:36", bout, tout, fs, br, 0) + gap;
+            y = message(canvas, x, y, true, null, 0, new String[]{"I will send you the rest", "later today."}, "13:38", bin, tin, fs, br, 0) + gap;
+            message(canvas, x, y, false, null, 0, new String[]{"Thanks"}, "13:39", bout, tout, fs, br, 0);
+        }
+        // the input bar: the field with the emoji button on the left and attach on the right, and the round mic button
+        float ih = dp(44), iy = x.h - ih - dp(10);
+        float r = rad("chat.inputRadiusDp", 22);
+        rect.set(dp(10), iy, x.w - dp(10) - ih - dp(6), iy + ih);
+        p.setColor(x.surface);
+        canvas.drawRoundRect(rect, r, r, p);
+        add("chatInput", rect);
+        float cy = rect.centerY();
+        res(canvas, R.drawable.input_smile, rect.left + dp(24), cy, dp(26), x.icon);
+        p.setColor(x.text2);
+        p.setTextSize(dp(16));
+        canvas.drawText("Message", rect.left + dp(46), cy + dp(5), p);
+        float ax = rect.right - dp(24);
+        res(canvas, R.drawable.msg_input_attach2, ax, cy, dp(26), x.icon);
+        if (bot) {
+            res(canvas, R.drawable.input_bot1, ax - dp(40), cy, dp(26), x.icon);
+        }
+        rect.set(x.w - dp(10) - ih, iy, x.w - dp(10), iy + ih);
+        p.setColor(x.surface);
+        canvas.drawOval(rect, p);
+        add("button", rect);
+        res(canvas, R.drawable.input_mic, rect.centerX(), rect.centerY(), dp(26), x.icon);
     }
 
     private void drawControls(Canvas canvas, Ctx x) {

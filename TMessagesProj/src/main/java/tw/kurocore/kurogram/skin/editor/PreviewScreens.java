@@ -151,11 +151,24 @@ public final class PreviewScreens {
         if ("themeStore".equals(scene) || scene.startsWith("themeStore.")) {
             return STORE_KIDS;
         }
+        if (isChat(scene)) {
+            return CHAT_KIDS;
+        }
         return new String[0];
+    }
+
+    private static final String[] CHAT_KIDS = {"chat", "chat.group", "chat.channel", "chat.bot"};
+
+    /** The private chat and its variants (group, channel, bot): one screen of the app, shown with a strip over the phone. */
+    public static boolean isChat(String scene) {
+        return "chat".equals(scene) || scene.startsWith("chat.");
     }
 
     /** The screen a strip belongs to, or null when the scene has no sub-screens. */
     public static String parentOf(String scene) {
+        if (isChat(scene)) {
+            return "chat";
+        }
         return children(scene).length == 0 ? null : "themeStore";
     }
 
