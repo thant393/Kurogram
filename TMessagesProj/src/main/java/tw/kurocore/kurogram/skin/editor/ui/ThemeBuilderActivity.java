@@ -411,7 +411,8 @@ public class ThemeBuilderActivity extends BaseFragment {
         stateChip.setPadding(AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12), 0);
         stateChip.setOnClickListener(v -> {
             if (preview != null) {
-                preview.setChatsState((preview.chatsState() + 1) % 3);
+                boolean botScene = "chat.bot".equals(session.scene());
+                preview.setChatsState(botScene ? (preview.chatsState() == 1 ? 0 : 1) : (preview.chatsState() + 1) % 3);
                 refreshAll();
             }
         });
@@ -1068,8 +1069,10 @@ public class ThemeBuilderActivity extends BaseFragment {
         warnChip.setVisibility(issues > 0 && editMode ? View.VISIBLE : View.GONE);
         warnChip.setText("\u26A0 " + issues);
         warnChip.setContentDescription(tr("contrast.low"));
-        stateChip.setVisibility("chats".equals(session.scene()) && editMode ? View.VISIBLE : View.GONE);
-        stateChip.setText(tr("chatsState." + (preview == null ? 0 : preview.chatsState())));
+        final boolean botScene = "chat.bot".equals(session.scene());
+        stateChip.setVisibility(("chats".equals(session.scene()) || botScene) && editMode ? View.VISIBLE : View.GONE);
+        int st = preview == null ? 0 : preview.chatsState();
+        stateChip.setText(botScene ? tr("botState." + (st == 1 ? 1 : 0)) : tr("chatsState." + Math.min(st, 2)));
         FrameLayout.LayoutParams slp = (FrameLayout.LayoutParams) stateChip.getLayoutParams();
         slp.leftMargin = AndroidUtilities.dp(warnChip.getVisibility() == View.VISIBLE ? 76 : 12);
         stateChip.setLayoutParams(slp);

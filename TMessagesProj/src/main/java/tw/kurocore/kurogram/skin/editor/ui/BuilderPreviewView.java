@@ -3168,7 +3168,7 @@ public class BuilderPreviewView extends View {
     private float message(Canvas canvas, Ctx x, float y, boolean incoming, String name, int nameColor, String[] lines, String time,
                           int bg, int fg, float fs, int br, int avatarColor) {
         p.setTextSize(fs);
-        float lineH = fs + dp(5), nameH = name == null ? 0 : dp(21);
+        float lineH = fs + dp(5), nameH = name == null ? 0 : dp(22);
         float textW = 0;
         for (String l : lines) {
             textW = Math.max(textW, p.measureText(l));
@@ -3180,21 +3180,22 @@ public class BuilderPreviewView extends View {
         float inner = Math.max(textW, lastW + dp(10) + metaW);
         if (name != null) {
             p.setFakeBoldText(true);
+            p.setTextSize(fs - dp(1));
             inner = Math.max(inner, p.measureText(name));
             p.setFakeBoldText(false);
         }
-        float bw = inner + dp(22), bh = dp(8) + nameH + lines.length * lineH + dp(6);
+        float bw = inner + dp(22), bh = dp(10) + nameH + lines.length * lineH + dp(5);
         float left = incoming ? dp(8) + (avatarColor != 0 ? dp(42) : 0) : x.w - dp(8) - bw;
         rect.set(left, y, left + bw, y + bh);
         p.setColor(bg);
         canvas.drawRoundRect(rect, dp(br), dp(br), p);
         add(incoming ? "bubble.in" : "bubble.out", rect);
-        float ty = y + dp(8) + nameH;
+        float ty = y + dp(10) + nameH;
         if (name != null) {
             p.setColor(nameColor);
             p.setFakeBoldText(true);
-            p.setTextSize(dp(14));
-            canvas.drawText(name, left + dp(11), y + dp(19), p);
+            p.setTextSize(fs - dp(1));
+            canvas.drawText(name, left + dp(11), y + dp(22), p);
             p.setFakeBoldText(false);
         }
         p.setTextSize(fs);
@@ -3230,6 +3231,22 @@ public class BuilderPreviewView extends View {
             y = message(canvas, x, y, true, "Ko Min", AV[0], new String[]{"Are we still meeting today?"}, "13:35", bin, tin, fs, br, AV[0]) + gap;
             y = message(canvas, x, y, true, "Daw Mya", AV[1], new String[]{"Yes, at five. I will bring", "the printed copies."}, "13:36", bin, tin, fs, br, AV[1]) + gap;
             y = message(canvas, x, y, false, null, 0, new String[]{"Looks great!"}, "13:37", bout, tout, fs, br, 0) + gap;
+        } else if (bot && chatsState == 1) {
+            // a bot that was never started: only its description card, and the START bar instead of the input
+            float cw = x.w - dp(60);
+            rect.set(dp(30), y + dp(20), dp(30) + cw, y + dp(20) + dp(110));
+            p.setColor(session.color("chat.dateBackground", 0x66000000));
+            canvas.drawRoundRect(rect, dp(16), dp(16), p);
+            p.setColor(session.color("chat.dateText", 0xFFFFFFFF));
+            p.setFakeBoldText(true);
+            p.setTextSize(dp(15));
+            String t1 = "What can this bot do?";
+            canvas.drawText(t1, rect.centerX() - p.measureText(t1) / 2f, rect.top + dp(34), p);
+            p.setFakeBoldText(false);
+            p.setTextSize(dp(14));
+            String t2 = "Search, remind and answer.";
+            canvas.drawText(t2, rect.centerX() - p.measureText(t2) / 2f, rect.top + dp(62), p);
+            add("datePill", rect);
         } else if (bot) {
             y = message(canvas, x, y, false, null, 0, new String[]{"/start"}, "13:35", bout, tout, fs, br, 0) + gap;
             y = message(canvas, x, y, true, null, 0, new String[]{"Welcome! Choose what you want", "to do:"}, "13:35", bin, tin, fs, br, 0);
@@ -3250,6 +3267,26 @@ public class BuilderPreviewView extends View {
             y = message(canvas, x, y, false, null, 0, new String[]{"Yes, the colours look great!"}, "13:36", bout, tout, fs, br, 0) + gap;
             y = message(canvas, x, y, true, null, 0, new String[]{"I will send you the rest", "later today."}, "13:38", bin, tin, fs, br, 0) + gap;
             message(canvas, x, y, false, null, 0, new String[]{"Thanks"}, "13:39", bout, tout, fs, br, 0);
+        }
+        if (bot && chatsState == 1) {
+            // the bar the app shows before a bot is started: an accent pill 38dp high with the Start text (BotStart)
+            float bh = dp(56);
+            rect.set(0, x.h - bh, x.w, x.h);
+            p.setColor(x.surface);
+            canvas.drawRect(rect, p);
+            add("chatInput", rect);
+            String st = "Start Bot";
+            p.setTextSize(dp(15));
+            p.setFakeBoldText(true);
+            float bw = p.measureText(st) + dp(62);
+            rect.set((x.w - bw) / 2f, x.h - bh + dp(9), (x.w + bw) / 2f, x.h - bh + dp(47));
+            p.setColor(x.accent);
+            canvas.drawRoundRect(rect, dp(19), dp(19), p);
+            add("button", rect);
+            p.setColor(x.onAccent);
+            canvas.drawText(st, rect.centerX() - p.measureText(st) / 2f, rect.centerY() + dp(5), p);
+            p.setFakeBoldText(false);
+            return;
         }
         // the input bar: the field with the emoji button on the left and attach on the right, and the round mic button
         float ih = dp(44), iy = x.h - ih - dp(10);

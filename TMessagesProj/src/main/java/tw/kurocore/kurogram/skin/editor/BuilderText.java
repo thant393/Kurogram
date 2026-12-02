@@ -164,6 +164,8 @@ public final class BuilderText {
         t("chatsState.0", "View: top of the list");
         t("chatsState.1", "View: scrolled down");
         t("chatsState.2", "View: all badge kinds");
+        t("botState.0", "View: bot started");
+        t("botState.1", "View: before Start");
         t("menu.basic", "Show basic settings only");
         t("publish", "Publish");
         t("update", "Update");
