@@ -15,11 +15,15 @@ import argparse, io, os, subprocess, sys, tempfile, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+KEEP = []
+
 def load_rules():
     rules = []
     for l in open(os.path.join(HERE, 'rename.rules'), encoding='utf-8'):
         l = l.strip()
-        if l and not l.startswith('#') and '=>' in l:
+        if l.startswith('keep '):
+            KEEP.append(l[5:].strip())
+        elif l and not l.startswith('#') and '=>' in l:
             a, b = [t.strip() for t in l.split('=>', 1)]
             rules.append((a, b))
     return rules
@@ -28,8 +32,13 @@ def load_skip():
     return [l.strip() for l in open(os.path.join(HERE, 'skip.txt'), encoding='utf-8') if l.strip() and not l.startswith('#')]
 
 def rn(s, rules):
+    # names listed with "keep" (external names we do not rename) are masked while the rules run
+    for i, k in enumerate(KEEP):
+        s = s.replace(k, '\x00KEEP%d\x00' % i)
     for a, b in rules:
         s = s.replace(a, b)
+    for i, k in enumerate(KEEP):
+        s = s.replace('\x00KEEP%d\x00' % i, k)
     return s
 
 def export(root, ref, out, rules):

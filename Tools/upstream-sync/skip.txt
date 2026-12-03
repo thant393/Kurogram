@@ -7,3 +7,4 @@ local-maven/
 docs/
 Tools/
 .github/
+.gitmodules
