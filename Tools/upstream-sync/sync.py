@@ -74,6 +74,7 @@ def main():
     ap.add_argument('--base', required=True)
     ap.add_argument('--target', required=True)
     ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--only-deletions', action='store_true', help='only handle files upstream deleted (safe to run again after a merge)')
     a = ap.parse_args()
     root = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip()
     rules, skip = load_rules(), load_skip()
@@ -94,6 +95,8 @@ def main():
             continue  # upstream did not change this file
         dst = os.path.join(root, path)
         if o is None:
+            if a.only_deletions:
+                continue
             if t is not None and b is None:
                 stats['added'] += 1
                 if a.apply:
@@ -103,8 +106,15 @@ def main():
                 stats['kept_ours'] += 1  # we removed it on purpose
             continue
         if t is None:  # upstream deleted it
-            stats['deleted_upstream'] += 1
-            conflicts.append(path + '  (deleted upstream, we still have it)')
+            if o == b:  # we never changed it: delete it too
+                stats['deleted_upstream'] += 1
+                if a.apply:
+                    os.remove(dst)
+            else:
+                stats['conflict'] += 1
+                conflicts.append(path + '  (deleted upstream but we changed it)')
+            continue
+        if a.only_deletions:
             continue
         if o == t:
             stats['same'] += 1
