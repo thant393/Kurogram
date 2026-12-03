@@ -283,7 +283,6 @@ public final class PreviewScreens {
                 s.add(row("Emoji Sets").chevron());
                 s.add(tog("Predictive back animation").on(true));
                 s.add(tog("\\\"Gooey\\\" avatar animation").on(true));
-                s.add(tog("Disable title bar shadow").on(false));
                 s.add(tog("Format time with seconds").on(false));
                 s.add(tog("Disable number rounding").sub("4.8K -> 4777").on(false));
                 s.add(tog("Hide bottom navigation bar").on(false));
