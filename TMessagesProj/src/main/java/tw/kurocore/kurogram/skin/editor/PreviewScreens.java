@@ -237,7 +237,7 @@ public final class PreviewScreens {
         List<Item> s = new ArrayList<>();
         switch (scene) {
             case "kuroSettings":
-                s.add(new Item(Kind.LOGO, "Kurogram").sub("12.10.6 (7112)"));
+                s.add(new Item(Kind.LOGO, "Kurogram").sub("13.2.2 (7303)"));
                 s.add(row("General").icon("ui_grid"));
                 s.add(row("Appearance").icon("kuro_theme"));
                 s.add(row("Chat").icon("ui_chat"));
@@ -550,14 +550,14 @@ public final class PreviewScreens {
                 s.add(new Item(Kind.CARD_BUTTON, "Add Device").icon("ui_qr"));
                 s.add(gap());
                 s.add(h("This device"));
-                s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 12.10.6").value("City, Country • online"));
+                s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 13.2.2").value("City, Country • online"));
                 s.add(link("Terminate All Other Sessions").icon("ui_hand").error());
                 s.add(info("Logs out all devices except for this one."));
                 s.add(h("Active sessions"));
                 s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Telegram Android 13.2.2").value("City, Country • 16:07"));
                 s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Telegram Android X 0.29.1").value("City, Country • 15:40"));
-                s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 12.10.6").value("City, Country • Thu"));
-                s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 12.10.6").value("City, Country • Nov 14"));
+                s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 13.2.2").value("City, Country • Thu"));
+                s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 13.2.2").value("City, Country • Nov 14"));
                 s.add(info("The official Telegram app is available for Android, iPhone, iPad, Windows, macOS and Linux."));
                 s.add(h("Automatically terminate old sessions"));
                 s.add(row("If inactive for").value("1 year"));

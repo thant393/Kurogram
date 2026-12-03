@@ -1548,14 +1548,16 @@ public class BuilderPreviewView extends View {
         }
         float yy = settingsCard(canvas, x, y0, side, rowH, gs, card, kuro, null, null, null, 0);
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, main, desc ? mainSub : null, null, null, kuro.length);
-        String[] prem = {"Telegram Premium", "Telegram Stars", "My Grams", "Telegram Business", "Send a Gift"};
+        // wallet row (SettingsActivity id 25: its own full-colour icon, no tile behind it)
+        yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, new String[]{"Money"}, null, null, null, 0);
+        String[] prem = {"Telegram Premium", "Telegram Stars", "Gram Earnings", "Telegram Business", "Send a Gift"};
         String[] premVal = {null, "48", null, null, null};
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, prem, null, premVal, null, 9);
         String[] help = {"Ask a Question", "Telegram FAQ", "Telegram Features", "Privacy Policy"};
         yy = settingsCard(canvas, x, yy + gap, side, rowH, gs, card, help, null, null, "Help", 14);
         p.setColor(x.text2);
         p.setTextSize(dp(12));
-        String[] foot = {"Kurogram v1.0.0 (1) release", "Based on Telegram v12.10.6"};
+        String[] foot = {"Kurogram v1.0.0 (1) release", "Based on Telegram v13.2.2"};
         for (int k = 0; k < foot.length; k++) {
             canvas.drawText(foot[k], x.w / 2f - p.measureText(foot[k]) / 2f, yy + dp(28) + k * dp(18), p);
         }
@@ -1604,7 +1606,7 @@ public class BuilderPreviewView extends View {
             case "Power Saving": return new int[]{0xFFF28B31, 0xFFE26314};
             case "Telegram Premium": return new int[]{0xFFB659FF, 0xFF617CFF};
             case "Telegram Stars": return new int[]{0xFFEFA612, 0xFFE77512};
-            case "My Grams": case "Telegram FAQ": return new int[]{0xFF1BA4ED, 0xFF1488E1};
+            case "Gram Earnings": case "Telegram FAQ": return new int[]{0xFF1BA4ED, 0xFF1488E1};
             case "Send a Gift": return new int[]{0xFFF38B31, 0xFFE26314};
             default: return null;
         }
@@ -1614,7 +1616,7 @@ public class BuilderPreviewView extends View {
         switch (t) {
             case "Telegram Premium": return R.drawable.settings_premium;
             case "Telegram Stars": return R.drawable.settings_stars;
-            case "My Grams": return R.drawable.settings_gram_24;
+            case "Gram Earnings": return R.drawable.filled_gram_earnings;
             case "Telegram Business": return R.drawable.settings_business;
             case "Send a Gift": return R.drawable.settings_gift;
             default: return 0;
@@ -1656,12 +1658,22 @@ public class BuilderPreviewView extends View {
             add("cell", rect);
             RectF ib = new RectF(side + padL, cy - ic * 1.25f, side + padL + 2.5f * ic, cy + ic * 1.25f);
             int[] tile = settingsTile(titles[i]);
-            if (tile != null) {
+            boolean ownIcon = "Money".equals(titles[i]);
+            if (ownIcon) {
+                android.graphics.drawable.Drawable w = getContext().getDrawable(R.drawable.settings_wallet);
+                if (w != null) {
+                    int wi = (int) (ic * 1.2f);
+                    w.setBounds((int) ib.centerX() - wi, (int) cy - wi, (int) ib.centerX() + wi, (int) cy + wi);
+                    w.draw(canvas);
+                }
+            } else if (tile != null) {
                 p.setShader(new LinearGradient(0, ib.top, 0, ib.bottom, tile[0], tile[1], Shader.TileMode.CLAMP));
             } else {
                 p.setColor(AV[(i + colourOffset) % AV.length]);
             }
-            if ("square".equals(iconStyle)) {
+            if (ownIcon) {
+                // drawn above
+            } else if ("square".equals(iconStyle)) {
                 canvas.drawRect(ib, p);
             } else if ("circle".equals(iconStyle)) {
                 canvas.drawCircle(ib.centerX(), cy, ic * 1.2f, p);
@@ -1670,7 +1682,7 @@ public class BuilderPreviewView extends View {
             }
             p.setShader(null);
             String entry = settingsIconEntry(titles[i]);
-            int rid = entry == null ? settingsIconRes(titles[i]) : 0;
+            int rid = entry == null && !ownIcon ? settingsIconRes(titles[i]) : 0;
             if (rid != 0) {
                 res(canvas, rid, ib.centerX(), cy, ic * 1.7f, 0xFFFFFFFF);
             }
