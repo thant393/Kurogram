@@ -74,6 +74,7 @@ def main():
     ap.add_argument('--base', required=True)
     ap.add_argument('--target', required=True)
     ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--only', action='append', default=[], help='only these path prefixes (ignores skip.txt); repeatable')
     ap.add_argument('--only-deletions', action='store_true', help='only handle files upstream deleted (safe to run again after a merge)')
     a = ap.parse_args()
     root = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip()
@@ -84,7 +85,10 @@ def main():
     stats = dict(same=0, clean=0, conflict=0, added=0, deleted_upstream=0, kept_ours=0, skipped=0)
     conflicts = []
     for path in sorted(set(B) | set(T)):
-        if any(path.startswith(s) for s in skip):
+        if a.only:
+            if not any(path.startswith(p) for p in a.only):
+                continue
+        elif any(path.startswith(s) for s in skip):
             stats['skipped'] += 1
             continue
         b = open(B[path], 'rb').read() if path in B else None
