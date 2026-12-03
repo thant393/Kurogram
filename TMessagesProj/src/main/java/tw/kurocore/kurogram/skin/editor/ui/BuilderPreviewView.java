@@ -2667,12 +2667,13 @@ public class BuilderPreviewView extends View {
             p.setColor(sbg);
             canvas.drawRect(rect, p);
         }
-        int top = bar(canvas, x, "Profile");
+        int top = dp(36);
+        add("appBar", new RectF(0, 0, x.w, top + dp(8)));
         String hs = session.text("screens.profile.headerStyle", "centered");
-        int ad = dp(session.intValue("screens.profile.avatarSizeDp", 96));
+        int ad = dp(session.intValue("screens.profile.avatarSizeDp", 104));
         float ar = dp(session.intValue("screens.profile.avatarRadiusDp", 50));
         boolean card = "card".equals(session.text("screens.profile.photoStyle", "avatar"));
-        float hh = card ? ad * 1.5f : ad + dp(60);
+        float hh = card ? ad * 1.5f : ad + dp(84);
         rect.set(0, top, x.w, top + hh);
         p.setColor("glass".equals(hs) ? (x.accent & 0x00FFFFFF) | 0x33000000 : x.surface);
         canvas.drawRect(rect, p);
@@ -2696,8 +2697,33 @@ public class BuilderPreviewView extends View {
         p.setFakeBoldText(false);
         p.setColor(x.text2);
         p.setTextSize(dp(13));
-        canvas.drawText("online", x.w / 2f - p.measureText("online") / 2f, cy + ad / 2f + dp(42), p);
+        float sw = dp(14) + dp(4) + p.measureText("online");
+        float sx = x.w / 2f - sw / 2f, sy = cy + ad / 2f + dp(42);
+        p.setColor(x.accent);
+        rect.set(sx + dp(2), sy - dp(11), sx + dp(12), sy + dp(1));
+        canvas.drawRoundRect(rect, dp(3), dp(3), p);
+        p.setColor(x.text2);
+        canvas.drawText("online", sx + dp(18), sy, p);
+        String idl = "ID: \u2022\u2022\u2022\u20223560, DC: 5";
+        canvas.drawText(idl, x.w / 2f - p.measureText(idl) / 2f, sy + dp(18), p);
         hh += dp(24);
+        // round floating buttons: QR (left) and more (right)
+        for (int k = 0; k < 2; k++) {
+            float bx = k == 0 ? dp(30) : x.w - dp(30), by = top + dp(4);
+            p.setColor(x.surface);
+            canvas.drawCircle(bx, by, dp(17), p);
+            add("button", new RectF(bx - dp(17), by - dp(17), bx + dp(17), by + dp(17)));
+            if (k == 0) {
+                p.setColor(x.text);
+                for (int a = 0; a < 2; a++) {
+                    for (int b = 0; b < 2; b++) {
+                        canvas.drawRect(bx - dp(7) + a * dp(8), by - dp(7) + b * dp(8), bx - dp(1) + a * dp(8), by - dp(1) + b * dp(8), p);
+                    }
+                }
+            } else {
+                icon(canvas, "more", bx, by, dp(9), x.text);
+            }
+        }
         float y = top + hh + dp(12);
         boolean buttons = "buttons".equals(session.text("screens.profile.actionsStyle", "buttons"));
         String[] bl = {"Set Photo", "Edit Info", "Settings"};
