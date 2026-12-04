@@ -1724,32 +1724,50 @@ public class BuilderPreviewView extends View {
 
     private void drawDrawer(Canvas canvas, Ctx x) {
         rect.set(0, 0, x.w, x.h);
-        p.setColor(session.color("tokens.colors.overlay", 0x66000000));
+        p.setColor(0x73000000);
         canvas.drawRect(rect, p);
-        float dw = x.w * 0.72f;
+        // KuroDrawer: width min(320dp, 86%), 64dp avatar at 20dp/48dp, 18sp bold name, 14sp @username, then the settings rows
+        float dw = Math.min(dp(320), x.w * 0.86f);
         rect.set(0, 0, dw, x.h);
         p.setColor(x.surface);
         canvas.drawRect(rect, p);
         add("drawer", rect);
-        p.setColor(x.accent);
-        canvas.drawCircle(dp(40), dp(44), dp(26), p);
+        avatar(canvas, dp(52), dp(80), dp(32), AV[0]);
         p.setColor(x.text);
         p.setFakeBoldText(true);
-        p.setTextSize(dp(16));
-        canvas.drawText("Aye Aye", dp(16), dp(96), p);
+        p.setTextSize(dp(18));
+        canvas.drawText("Aye Aye", dp(20), dp(80) + dp(32) + dp(30), p);
         p.setFakeBoldText(false);
-        List<String> ids = listOr("layout.drawer.items", "profile", "contacts", "calls", "saved", "settings");
-        float y = dp(120);
+        p.setColor(x.text2);
+        p.setTextSize(dp(14));
+        canvas.drawText("@username", dp(20), dp(80) + dp(32) + dp(50), p);
+        List<String> ids = listOr("layout.drawer.items", "profile", "settings", "contacts", "saved", "archive");
+        float y = dp(80) + dp(32) + dp(66);
+        int[][] tint = {{0xFF1CA5ED, 0xFF1488E1}, {0xFF55CA47, 0xFF27B434}, {0xFFF28B31, 0xFFE26314}, {0xFFAF52DE, 0xFF8E3FC2}, {0xFFE35A5A, 0xFFD13C3C}};
+        int n = 0;
         for (String id : ids) {
-            if (y + dp(44) > x.h) {
+            if (y + dp(50) > x.h) {
                 break;
             }
-            p.setColor(x.icon);
-            canvas.drawCircle(dp(28), y + dp(22), dp(9), p);
+            int[] g = tint[n++ % tint.length];
+            RectF tile = new RectF(dp(16), y + dp(11), dp(44), y + dp(39));
+            p.setShader(new LinearGradient(0, tile.top, 0, tile.bottom, g[0], g[1], Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(tile, dp(8), dp(8), p);
+            p.setShader(null);
             p.setColor(x.text);
-            p.setTextSize(dp(15));
-            canvas.drawText(item(id), dp(52), y + dp(27), p);
-            y += dp(44);
+            p.setTextSize(dp(16));
+            String dl = item(id);
+            switch (id) {
+                case "profile": dl = "My Profile"; break;
+                case "saved": dl = "Saved Messages"; break;
+                case "archive": dl = "Archived Chats"; break;
+                case "settings": dl = "Settings"; break;
+                case "contacts": dl = "Contacts"; break;
+                case "calls": dl = "Calls"; break;
+                default: break;
+            }
+            canvas.drawText(dl, dp(60), y + dp(30), p);
+            y += dp(50);
         }
     }
 
@@ -3340,7 +3358,7 @@ public class BuilderPreviewView extends View {
             p.setFakeBoldText(false);
         }
         float bw = inner + dp(22), bh = dp(10) + nameH + lines.length * lineH + dp(5);
-        float left = incoming ? dp(8) + (avatarColor != 0 ? dp(42) : 0) : x.w - dp(8) - bw;
+        float left = incoming ? dp(8) + (avatarColor != 0 ? dp(46) : 0) : x.w - dp(8) - bw;
         rect.set(left, y, left + bw, y + bh);
         p.setColor(bg);
         canvas.drawRoundRect(rect, dp(br), dp(br), p);
@@ -3361,7 +3379,7 @@ public class BuilderPreviewView extends View {
         int meta = incoming ? ((x.text2 & 0x00FFFFFF) | 0xCC000000) : ((fg & 0x00FFFFFF) | 0xB3000000);
         bubbleMeta(canvas, left + bw - dp(8), y + bh - dp(7), time, meta, !incoming);
         if (incoming && avatarColor != 0) {
-            avatar(canvas, dp(8) + dp(17), y + bh - dp(17), dp(17), avatarColor);
+            avatar(canvas, dp(8) + dp(21), y + bh - dp(21), dp(21), avatarColor);
         }
         return y + bh;
     }
@@ -3370,6 +3388,27 @@ public class BuilderPreviewView extends View {
     private void chatBody(Canvas canvas, Ctx x, String kind, int bin, int bout, int tin, int tout, float fs, int br, float top) {
         final boolean group = "chat.group".equals(kind), bot = "chat.bot".equals(kind);
         float y = top;
+        if (group) {
+            // pinned message bar: 48dp, accent line at 13dp, two text lines, button on the right
+            rect.set(0, y - dp(2), x.w, y + dp(46));
+            p.setColor(x.surface);
+            canvas.drawRect(rect, p);
+            add("chatPanel", rect);
+            p.setColor(x.accent);
+            canvas.drawRect(dp(13), y + dp(2), dp(16), y + dp(44), p);
+            p.setFakeBoldText(true);
+            p.setTextSize(dp(14));
+            canvas.drawText("Pinned Message", dp(23), y + dp(14), p);
+            p.setFakeBoldText(false);
+            p.setColor(x.text);
+            p.setTextSize(dp(14));
+            canvas.drawText("Meeting today at five", dp(23), y + dp(32), p);
+            RectF pb = new RectF(x.w - dp(14) - dp(28), y + dp(8), x.w - dp(14), y + dp(36));
+            p.setColor((x.accent & 0x00FFFFFF) | 0x22000000);
+            canvas.drawRoundRect(pb, dp(14), dp(14), p);
+            add("button", pb);
+            y += dp(52);
+        }
         // date pill
         String date = "February 9";
         p.setTextSize(dp(13));
@@ -3451,14 +3490,29 @@ public class BuilderPreviewView extends View {
         canvas.drawRoundRect(rect, r, r, p);
         add("chatInput", rect);
         float cy = rect.centerY();
-        res(canvas, R.drawable.input_smile, rect.left + dp(24), cy, dp(26), x.icon);
+        float lead = bot ? dp(40) : 0;
+        if (bot) {
+            res(canvas, R.drawable.input_bot1, rect.left + dp(24), cy, dp(26), x.icon);
+        }
+        res(canvas, R.drawable.input_smile, rect.left + dp(24) + lead, cy, dp(26), x.icon);
         p.setColor(x.text2);
         p.setTextSize(dp(16));
-        canvas.drawText("Message", rect.left + dp(46), cy + dp(5), p);
+        canvas.drawText("Message", rect.left + dp(46) + lead, cy + dp(5), p);
         float ax = rect.right - dp(24);
         res(canvas, R.drawable.msg_input_attach2, ax, cy, dp(26), x.icon);
-        if (bot) {
-            res(canvas, R.drawable.input_bot1, ax - dp(40), cy, dp(26), x.icon);
+        // scroll-down button: 44dp glass circle just above the input bar, 6.5dp from the right edge
+        {
+            RectF sd = new RectF(x.w - dp(6.5f) - dp(44), iy - dp(10) - dp(44), x.w - dp(6.5f), iy - dp(10));
+            p.setColor(x.surface);
+            canvas.drawOval(sd, p);
+            add("button", sd);
+            p.setColor(x.icon);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(2));
+            canvas.drawLine(sd.centerX() - dp(7), sd.centerY() - dp(3), sd.centerX(), sd.centerY() + dp(4), p);
+            canvas.drawLine(sd.centerX(), sd.centerY() + dp(4), sd.centerX() + dp(7), sd.centerY() - dp(3), p);
+            p.setStyle(Paint.Style.FILL);
+            p.setStrokeWidth(0);
         }
         rect.set(x.w - dp(10) - ih, iy, x.w - dp(10), iy + ih);
         p.setColor(x.surface);

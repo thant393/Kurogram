@@ -458,6 +458,14 @@ public final class PreviewScreens {
                 s.add(gap());
                 s.add(h("App Icon"));
                 s.add(new Item(Kind.APP_ICONS, ""));
+                s.add(gap());
+                s.add(h("Chat list swipe gesture"));
+                s.add(row("Swipe to left").value("Archive").chevron());
+                s.add(info("Set up which action you want to perform each time you swipe to left in the chat list."));
+                s.add(row("Auto-Night Mode").icon("ui_night").value("Off").chevron());
+                s.add(row("In-App Browser").chevron());
+                s.add(row("Power Usage").value("Off").chevron());
+                s.add(row("Stickers").chevron());
                 break;
             case "rows.privacy":
                 s.add(h("Security"));
@@ -506,6 +514,18 @@ public final class PreviewScreens {
                 s.add(tog("In-App Preview").on(true).hide("inappPreview"));
                 s.add(tog("In-Chat Sounds").on(true).hide("inchatSound"));
                 s.add(tog("In-App Pop on Screen").sub("Show pop-up notifications while in app.").on(true).hide("inappPriority"));
+                s.add(gap());
+                s.add(h("Events"));
+                s.add(tog("Contact joined Telegram").on(true));
+                s.add(tog("Pinned Messages").on(true));
+                s.add(gap());
+                s.add(h("Other"));
+                s.add(tog("Keep-Alive Service").sub("Relaunch app when shut down. Enable for reliable notifications.").on(true));
+                s.add(tog("Background Connection").sub("Keep a low impact background connection to Telegram for reliable notifications.").on(true));
+                s.add(row("Repeat Notifications").value("Never"));
+                s.add(gap());
+                s.add(link("Reset All Notifications").error());
+                s.add(info("Undo all custom notification settings for all your contacts, groups and channels."));
                 break;
             case "rows.dataStorage":
                 s.add(h("Disk and network usage"));
