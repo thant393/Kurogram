@@ -449,10 +449,10 @@ public class BuilderPreviewView extends View {
         contentBottom = 0;
         int w = getWidth();
         boolean dark = "dark".equals(session.appearance());
-        int bg = c("background", 0xFFF2F2F7, 0xFF0F0F10), surface = c("surface", 0xFFFFFFFF, 0xFF1C1C1E);
-        int text = c("textPrimary", 0xFF14213D, 0xFFFFFFFF), text2 = c("textSecondary", 0xFF7A8499, 0xFF98989F);
+        int bg = c("background", 0xFFF1F1F3, 0xFF0F0F10), surface = c("surface", 0xFFFFFFFF, 0xFF1C1C1E);
+        int text = c("textPrimary", 0xFF1A1D21, 0xFFFFFFFF), text2 = c("textSecondary", 0xFF808384, 0xFF98989F);
         int accent = c("accent", 0xFF3390EC, 0xFF3390EC), onAccent = c("onAccent", 0xFFFFFFFF, 0xFFFFFFFF);
-        int divider = c("divider", 0x1F000000, 0x33FFFFFF), icon = c("icon", 0xFF8A93A6, 0xFF98989F);
+        int divider = c("divider", 0xFFD9D9D9, 0x33FFFFFF), icon = c("icon", 0xFF1A1D21, 0xFF98989F);
         int error = c("error", 0xFFE5484D, 0xFFE5484D);
         Ctx x = new Ctx();
         x.w = w;
@@ -1011,9 +1011,9 @@ public class BuilderPreviewView extends View {
 
     /** The folder bar (All / Personal / ...). Returns the height it took. */
     private int drawFolders(Canvas canvas, Ctx x, int top) {
-        String folders = session.text("layout.chatList.folders.style", "tabs");
+        String folders = session.text("layout.chatList.folders.style", "chips");
         if (!"none".equals(folders)) {
-            int fh = dp(43);
+            int fh = dp(44);
             rect.set(0, top, x.w, top + fh);
             p.setColor(x.surface);
             canvas.drawRect(rect, p);
@@ -1022,7 +1022,7 @@ public class BuilderPreviewView extends View {
             String[] cnt = {"39", "2", "9", "92"};
             float fx = dp(12);
             float need = 0;
-            p.setTextSize(dp(14));
+            p.setTextSize(dp(13));
             for (int i = 0; i < f.length; i++) {
                 need += p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46) + dp(4);
             }
@@ -1036,35 +1036,35 @@ public class BuilderPreviewView extends View {
                 canvas.clipRect(box);
             }
             for (int i = 0; i < f.length; i++) {
-                p.setTextSize(dp(14) * k);
+                p.setTextSize(dp(13) * k);
                 float fw = (p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46)) * 1f;
                 fw = p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46) * k;
                 if ("chips".equals(folders)) {
                     if (i == 0) {
                         p.setColor((x.accent & 0x00FFFFFF) | 0x22000000);
-                        RectF c = new RectF(fx, top + dp(7.5f), fx + fw, top + fh - dp(7.5f));
+                        RectF c = new RectF(fx, top + dp(4), fx + fw, top + fh - dp(4));
                         canvas.drawRoundRect(c, c.height() / 2f, c.height() / 2f, p);
                     }
                     if (i == 0) {
-                        icon(canvas, "chats", fx + dp(14) * k, top + fh / 2f, dp(7) * k, x.accent);
+                        icon(canvas, "chats", fx + dp(13) * k, top + fh / 2f, dp(7) * k, x.accent);
                     } else if (!res(canvas, i == 1 ? R.drawable.msg_folders_private : i == 2 ? R.drawable.msg_folders_channels : R.drawable.msg_folders_groups,
-                            fx + dp(14) * k, top + fh / 2f, dp(18) * k, x.text2)) {
-                        icon(canvas, "folder", fx + dp(14) * k, top + fh / 2f, dp(7) * k, x.text2);
+                            fx + dp(13) * k, top + fh / 2f, dp(18) * k, x.text2)) {
+                        icon(canvas, "folder", fx + dp(13) * k, top + fh / 2f, dp(7) * k, x.text2);
                     }
                 } else if (i == 0) {
                     p.setColor(x.accent);
                     canvas.drawRect(fx, top + fh - dp(3), fx + fw, top + fh, p);
                 }
                 p.setColor(i == 0 ? x.accent : x.text2);
-                p.setTextSize(dp(14) * k);
+                p.setTextSize(dp(13) * k);
                 canvas.drawText(f[i], fx + dp(26) * k, top + fh / 2f + dp(5), p);
                 float cw = p.measureText(cnt[i]) + dp(10) * k;
                 float cx0 = fx + dp(26) * k + p.measureText(f[i]) + dp(5) * k;
                 p.setColor((x.text2 & 0x00FFFFFF) | 0x30000000);
-                RectF cb = new RectF(cx0, top + fh / 2f - dp(8.5f), cx0 + cw, top + fh / 2f + dp(8.5f));
+                RectF cb = new RectF(cx0, top + fh / 2f - dp(8), cx0 + cw, top + fh / 2f + dp(8));
                 canvas.drawRoundRect(cb, dp(8), dp(8), p);
                 p.setColor(i == 0 ? x.accent : x.text2);
-                p.setTextSize(dp(11) * k);
+                p.setTextSize(dp(10) * k);
                 canvas.drawText(cnt[i], cx0 + dp(5) * k, top + fh / 2f + dp(3.5f), p);
                 fx += fw + dp(4) * k;
             }
@@ -1118,7 +1118,7 @@ public class BuilderPreviewView extends View {
             p.setColor(session.colorChain(x.surface, "components.appBar.background"));
             canvas.drawRect(rect, p);
             add("appBar", rect);
-            p.setColor(fg);
+            p.setColor(session.colorChain(x.accent, "components.appBar.titleColor"));
             p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
             p.setFakeBoldText(true);
             final boolean miniStories = scrolled && session.bool("layout.chatList.storyRail.enabled", true);
@@ -2551,7 +2551,7 @@ public class BuilderPreviewView extends View {
             p.setColor(sbg);
             canvas.drawRect(rect, p);
         }
-        boolean time = "time".equals(session.text("layout.contacts.sort", "name"));
+        boolean time = "time".equals(session.text("layout.contacts.sort", "time"));
         // top bar as the real screen has it: the title, then the search and sort buttons (the sort button shows the other order)
         int top = dp(session.intValue("components.appBar.heightDp", 56));
         int fg = session.colorChain(x.text, "components.appBar.foreground");
@@ -2560,9 +2560,9 @@ public class BuilderPreviewView extends View {
         canvas.drawRect(rect, p);
         add("appBar", rect);
         glassTitle(canvas, x, top, fg, "Contacts");
-        glassPill(canvas, x, top, fg, "search", "more");
-        if (res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(6) - dp(23), top / 2f, dp(24), fg)) {
-            // the sort icon replaces the drawn dots when the app drawable is there
+        glassPill(canvas, x, top, fg, "search", "");
+        if (!res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(6) - dp(23), top / 2f, dp(24), fg)) {
+            icon(canvas, "more", x.w - dp(6) - dp(23), top / 2f, dp(9), fg);
         }
         String[] all = {"Aye Aye", "Ko Min", "Daw Mya", "Mg Mg", "Su Su", "Thura", "Zaw Zaw", "Hla Hla", "Min Min", "Nandar", "Kyaw Kyaw", "Ei Ei", "Phyo", "Htet Htet"};
         String[] names = all.clone();
@@ -2668,7 +2668,7 @@ public class BuilderPreviewView extends View {
                 canvas.drawText(lt, side + dp(12) + dp(32) - p.measureText(lt) / 2f, cy + dp(6), p);
                 p.setFakeBoldText(false);
             }
-            if (i < names.length - 1) {
+            if (i < names.length - 1 && session.bool("components.cell.dividerVisible", false)) {
                 p.setColor(x.divider);
                 canvas.drawRect(side + dp(64) + pad, y + rowH - 1, x.w - side, y + rowH, p);
             }
@@ -3170,7 +3170,7 @@ public class BuilderPreviewView extends View {
         canvas.drawOval(rect, p);
         add("chatHeader", rect);
         icon(canvas, "back", rect.centerX(), rect.centerY(), dp(9), x.text);
-        float hr = rad("chat.headerRadiusDp", 22);
+        float hr = rad("chat.headerRadiusDp", 23);
         // header.actions: the round buttons on the right (default: just the menu), header.avatarLeft: avatar before the title
         final String kind = session.scene();
         final boolean channel = "chat.channel".equals(kind), group = "chat.group".equals(kind), bot = "chat.bot".equals(kind);
@@ -3179,10 +3179,8 @@ public class BuilderPreviewView extends View {
         float actionsW = actions.size() * dp(38) + dp(8);
         final boolean avatarLeft = session.bool("layout.chat.header.avatarLeft", true);
         rect.set(m + cs + dp(8), hy, x.w - m - actionsW - dp(8), hy + cs);
-        if (session.raw("chat.headerRadiusDp") != null) {
-            p.setColor(hbg);
-            canvas.drawRoundRect(rect, hr, hr, p);
-        }
+        p.setColor(hbg);
+        canvas.drawRoundRect(rect, hr, hr, p);
         add("appBar", rect);
         add("chatHeader", rect);
         final float textX = avatarLeft ? rect.left + dp(58) : rect.left + dp(16);
@@ -3193,6 +3191,12 @@ public class BuilderPreviewView extends View {
         p.setFakeBoldText(true);
         p.setTextSize(dp(17.5f));
         canvas.drawText(channel ? "Channel name" : group ? "Group name" : bot ? "Bot name" : "Aye Aye", textX, rect.centerY() - dp(2), p);
+        if (channel || group) {
+            String nm = channel ? "Channel name" : "Group name";
+            if (!res(canvas, R.drawable.msg_mute, textX + p.measureText(nm) + dp(14), rect.centerY() - dp(8), dp(18), x.text2)) {
+                icon(canvas, "more", textX + p.measureText(nm) + dp(14), rect.centerY() - dp(8), dp(4), x.text2);
+            }
+        }
         p.setFakeBoldText(false);
         p.setColor(channel || group || bot ? x.text2 : x.accent);
         p.setTextSize(dp(13.5f));
@@ -3214,7 +3218,28 @@ public class BuilderPreviewView extends View {
             }
         }
         if (!channel) {
-            chatBody(canvas, x, kind, bin, bout, tin, tout, fs, br, dp(62));
+            final boolean priv = !channel && !group && !bot;
+        if (priv) {
+            // "Share my phone number" bar under the header, like the real private chat
+            RectF sb = new RectF(m, hy + cs + dp(8), x.w - m, hy + cs + dp(8) + dp(44));
+            p.setColor(hbg);
+            canvas.drawRoundRect(sb, dp(22), dp(22), p);
+            add("chatPanel", sb);
+            p.setColor(x.accent);
+            p.setFakeBoldText(true);
+            p.setTextSize(dp(15));
+            String sp = "Share my phone number";
+            canvas.drawText(sp, sb.centerX() - p.measureText(sp) / 2f, sb.centerY() + dp(5), p);
+            p.setFakeBoldText(false);
+            p.setColor(x.text2);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(1.8f));
+            canvas.drawLine(sb.right - dp(26), sb.centerY() - dp(5), sb.right - dp(16), sb.centerY() + dp(5), p);
+            canvas.drawLine(sb.right - dp(26), sb.centerY() + dp(5), sb.right - dp(16), sb.centerY() - dp(5), p);
+            p.setStyle(Paint.Style.FILL);
+            p.setStrokeWidth(0);
+        }
+        chatBody(canvas, x, kind, bin, bout, tin, tout, fs, br, dp(62) + (priv ? dp(52) : 0));
             return;
         }
         // pinned message with the translate row
