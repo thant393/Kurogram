@@ -38,9 +38,9 @@ public final class BuilderText {
         t("scene.onlineContacts", "Online Contacts");
         t("scene.contactChanges", "Contacts Changes");
         t("scene.chatSettings", "Chat Settings");
-        t("scene.folders", "Chat Folders");
+        t("scene.folders", "Folders");
         t("scene.devices", "Devices");
-        t("scene.powerSaving", "Power Saving");
+        t("scene.powerSaving", "Power Usage");
         t("scene.language", "Language");
         t("contrast.title", "Readability");
         t("contrast.ok", "Text and background colours are easy to read.");

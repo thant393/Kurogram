@@ -202,9 +202,9 @@ public final class PreviewScreens {
             case "rows.privacy": return "Privacy and Security";
             case "rows.notifications": return "Notifications and Sounds";
             case "rows.dataStorage": return "Data and Storage";
-            case "folders": return "Chat Folders";
+            case "folders": return "Folders";
             case "devices": return "Devices";
-            case "powerSaving": return "Power Saving";
+            case "powerSaving": return "Power Usage";
             case "language": return "Language";
             case "themeStore.stickers": return "Kuro Theme";
             case "themeStore.profile": return "Kuro Theme";
@@ -444,13 +444,11 @@ public final class PreviewScreens {
                 s.add(h("Message text size"));
                 s.add(new Item(Kind.SLIDER, "").value("16").on(false).sub("0.25"));
                 s.add(new Item(Kind.BUBBLES, ""));
-                s.add(link("Change Chat Wallpaper").icon("ui_wallpaper"));
+                s.add(link("Change Chat Background").icon("ui_wallpaper"));
                 s.add(row("Change Name Color").icon("ui_namecolor").value("Alex").chevron().accentTitle());
                 s.add(gap());
                 s.add(h("Color theme"));
                 s.add(new Item(Kind.SWATCHES, ""));
-                s.add(link("Switch to Night Mode").icon("ui_night"));
-                s.add(link("Browse Themes").icon("ui_brush"));
                 s.add(gap());
                 s.add(h("Message corners"));
                 s.add(new Item(Kind.SLIDER, "").value("17").sub("1"));
@@ -482,6 +480,8 @@ public final class PreviewScreens {
                 s.add(row("Birthday").value("Everybody").hide("birthday"));
                 s.add(row("Gifts").value("Everybody").hide("gifts"));
                 s.add(row("Bio").value("Nobody").hide("bio"));
+                s.add(row("Saved Music").value("Everybody").hide("music"));
+                s.add(row("Invites").value("Everybody").hide("groups"));
                 break;
             case "rows.notifications":
                 s.add(h("Notifications for chats"));
@@ -528,10 +528,14 @@ public final class PreviewScreens {
                 s.add(info("When possible, Telegram will start playing videos and music right away, without waiting for the files to fully download."));
                 s.add(h("Calls"));
                 s.add(row("Use Less Data for Calls").value("Only while roaming"));
+                s.add(gap());
+                s.add(h("Proxy"));
+                s.add(row("Proxy Settings").value("Disabled"));
+                s.add(link("Delete All Cloud Drafts").error());
                 break;
             case "folders":
                 s.add(new Item(Kind.HERO, "folder").sub("Create folders for different groups of chats and quickly switch between them."));
-                s.add(h("Chat Folders"));
+                s.add(h("Folders"));
                 s.add(new Item(Kind.TEXT_ROW, "All Chats").handle());
                 s.add(new Item(Kind.TEXT_ROW, "Personal").handle().menu());
                 s.add(new Item(Kind.TEXT_ROW, "Channels").handle().menu());
@@ -545,10 +549,10 @@ public final class PreviewScreens {
                 s.add(info("Subscribe to Telegram Premium to display folder names for each chat in the chat list."));
                 break;
             case "devices":
-                s.add(new Item(Kind.HERO, "laptop").sub("Log into Telegram Desktop or Telegram Web by scanning a QR code."));
-                s.add(new Item(Kind.CARD_BUTTON, "Add Device").icon("ui_qr"));
+                s.add(new Item(Kind.HERO, "laptop").sub("Link Telegram Desktop or Telegram Web by scanning the QR."));
+                s.add(new Item(Kind.CARD_BUTTON, "Link Desktop Device").icon("ui_qr"));
                 s.add(gap());
-                s.add(h("This device"));
+                s.add(h("Current session"));
                 s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 13.2.2").value("City, Country • online"));
                 s.add(link("Terminate All Other Sessions").icon("ui_hand").error());
                 s.add(info("Logs out all devices except for this one."));
@@ -559,10 +563,10 @@ public final class PreviewScreens {
                 s.add(new Item(Kind.DEVICE, "Phone Model X").sub("Kurogram 13.2.2").value("City, Country • Nov 14"));
                 s.add(info("The official Telegram app is available for Android, iPhone, iPad, Windows, macOS and Linux."));
                 s.add(h("Automatically terminate old sessions"));
-                s.add(row("If inactive for").value("1 year"));
+                s.add(row("if inactive for").value("1 year"));
                 break;
             case "powerSaving":
-                s.add(h("Power Saving Mode").chip("OFF"));
+                s.add(h("Low power mode").chip("OFF"));
                 s.add(new Item(Kind.MODE_SLIDER, "When below 10%"));
                 s.add(info("Automatically reduce power usage and animations when your battery is below 10%."));
                 s.add(h("Power saving options"));

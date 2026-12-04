@@ -89,7 +89,7 @@ public class BuilderPreviewView extends View {
         float cy = ty + scrollY;
         if (inPin(tx, ty)) {
             cy = ty + (layoutH(vh) - vh);
-        } else if (ty < dp(session.intValue("components.appBar.heightDp", 52))) {
+        } else if (ty < dp(session.intValue("components.appBar.heightDp", 56))) {
             cy = ty;
         }
         int tabIndex = -1, idx = 0;
@@ -323,7 +323,7 @@ public class BuilderPreviewView extends View {
         List<Hit> mainHits = new ArrayList<>(hits);
         if (scrollY > 0) {
             canvas.save();
-            canvas.clipRect(0, 0, vw, dp(session.intValue("components.appBar.heightDp", 52)));
+            canvas.clipRect(0, 0, vw, dp(session.intValue("components.appBar.heightDp", 56)));
             drawScene(canvas, ch);
             canvas.restore();
         }
@@ -386,32 +386,33 @@ public class BuilderPreviewView extends View {
 
     /** The floating bottom bar, like the real app: a rounded pill with a margin all round. */
     private RectF tabBar(float w, float h) {
-        return new RectF(dp(34), h - dp(72), w - dp(34), h - dp(12));
+        float bw = Math.min(w - dp(16), dp(328));
+        return new RectF((w - bw) / 2f, h - dp(64), (w + bw) / 2f, h - dp(8));
     }
 
     /** Parts that stay on screen while a list scrolls, in the coordinates of a screen laid out h tall. */
     private List<Pin> pins(float w, float h) {
         List<Pin> out = new ArrayList<>();
         if (session.scene().startsWith("themeStore")) {
-            out.add(new Pin(tabBar(w, h), dp(31)));
+            out.add(new Pin(tabBar(w, h), dp(28)));
             return out;
         }
         if (!hasTabs()) {
             return out;
         }
-        out.add(new Pin(tabBar(w, h), dp(31)));
-        float fs = dp(session.intValue("components.fab.sizeDp", 56));
-        float fx = w - dp(16) - fs, fy = h - dp(72) - dp(16) - fs;
+        out.add(new Pin(tabBar(w, h), dp(28)));
+        float fs = dp(session.intValue("components.fab.sizeDp", 48));
+        float fx = w - dp(20) - fs, fy = h - dp(78) - fs;
         String s = session.scene();
         if ("chats".equals(s) || "contacts".equals(s)) {
             out.add(new Pin(new RectF(fx - dp(1), fy - dp(1), fx + fs + dp(1), fy + fs + dp(2)), (fs + dp(3)) / 2f));
         }
         if ("chats".equals(s)) {
-            float cs = dp(40), cx = fx + (fs - cs) / 2f, cy = fy - dp(12) - cs;
+            float cs = dp(48), cx = fx + (fs - cs) / 2f, cy = fy - dp(4) - cs;
             out.add(new Pin(new RectF(cx - dp(1), cy, cx + cs + dp(1), cy + cs + dp(2)), (cs + dp(2)) / 2f));
         }
         if ("profile".equals(s)) {
-            out.add(new Pin(new RectF(w / 2f - dp(80), h - dp(72) - dp(16) - dp(44), w / 2f + dp(80), h - dp(72) - dp(16)), dp(22)));
+            out.add(new Pin(new RectF(w / 2f - dp(80), h - dp(64) - dp(16) - dp(44), w / 2f + dp(80), h - dp(64) - dp(16)), dp(22)));
         }
         return out;
     }
@@ -614,7 +615,7 @@ public class BuilderPreviewView extends View {
 
     /** Top bar: components.appBar.* over the tokens. Returns its height in px. */
     private int bar(Canvas canvas, Ctx x, String title) {
-        int bh = dp(session.intValue("components.appBar.heightDp", 52));
+        int bh = dp(session.intValue("components.appBar.heightDp", 56));
         int fill = session.colorChain(x.surface, "components.appBar.background");
         int fg = session.colorChain(x.text, "components.appBar.foreground");
         rect.set(0, 0, x.w, bh);
@@ -867,7 +868,7 @@ public class BuilderPreviewView extends View {
         int unsel = session.colorChain(x.icon, "components.navigationBar.unselected");
         int pill = session.colorChain(0, "components.bottomNavigation.selectedBackground");
         if (pill == 0) {
-            pill = (sel & 0x00FFFFFF) | 0x26000000;
+            pill = (sel & 0x00FFFFFF) | 0x17000000;
         }
         boolean labels = session.bool("layout.bottomTabs.labels", true);
         float ic = dp(session.intValue("components.bottomNavigation.iconSizeDp", 26)) / 2.1f;
@@ -875,11 +876,11 @@ public class BuilderPreviewView extends View {
         shadow.inset(-dp(1), -dp(1));
         shadow.offset(0, dp(1.5f));
         p.setColor(0x26000000);
-        canvas.drawRoundRect(shadow, dp(31), dp(31), p);
+        canvas.drawRoundRect(shadow, dp(29), dp(29), p);
         p.setColor(fill);
-        canvas.drawRoundRect(bar, dp(30), dp(30), p);
+        canvas.drawRoundRect(bar, dp(28), dp(28), p);
         if (session.bool("layout.bottomTabs.border", false)) {
-            outlineFill(canvas, bar, dp(30), x.divider, 1);
+            outlineFill(canvas, bar, dp(28), x.divider, 1);
         }
         add("bottomTabs", bar);
         List<String> tabs = listOr("layout.bottomTabs.items", "chats", "contacts", "settings", "profile");
@@ -890,11 +891,11 @@ public class BuilderPreviewView extends View {
             float cx = bar.left + cw * (i + 0.5f);
             rect.set(bar.left + cw * i, bar.top, bar.left + cw * (i + 1), bar.bottom);
             if (on && !"none".equals(session.text("layout.bottomTabs.indicator", "pill"))) {
-                RectF b = new RectF(cx - cw / 2f + dp(4), bar.top + dp(5), cx + cw / 2f - dp(4), bar.bottom - dp(5));
+                RectF b = new RectF(cx - cw / 2f + dp(4), bar.top + dp(4), cx + cw / 2f - dp(4), bar.bottom - dp(4));
                 p.setColor(pill);
                 canvas.drawRoundRect(b, dp(24), dp(24), p);
             }
-            float icy = bar.top + (labels ? dp(21) : bar.height() / 2f);
+            float icy = bar.top + (labels ? dp(18) : bar.height() / 2f);
             if ("profile".equals(tabs.get(i))) {
                 avatar(canvas, cx, icy, ic * 1.1f, 0xFFB8BEC6);
                 if (on) {
@@ -918,9 +919,9 @@ public class BuilderPreviewView extends View {
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(on ? sel : unsel);
                 p.setFakeBoldText(on);
-                p.setTextSize(dp(session.intValue("layout.bottomTabs.labelSizeSp", 10)));
+                p.setTextSize(dp(session.intValue("layout.bottomTabs.labelSizeSp", 12)));
                 String l = item(tabs.get(i));
-                canvas.drawText(l, cx - p.measureText(l) / 2f, bar.top + dp(45), p);
+                canvas.drawText(l, cx - p.measureText(l) / 2f, bar.top + dp(41), p);
                 p.setFakeBoldText(false);
             }
             add("bottomTabs.item", rect);
@@ -934,14 +935,14 @@ public class BuilderPreviewView extends View {
         if (pinCanvas != null) {
             canvas = pinCanvas;
         }
-        float fs = dp(session.intValue("components.fab.sizeDp", 56));
+        float fs = dp(session.intValue("components.fab.sizeDp", 48));
         boolean fabLeft = "left".equals(session.text("layout.chatList.fab.position", "right"));
         if (camera && !session.bool("layout.chatList.fab.camera", true)) {
             camera = false;
         }
-        float fx = fabLeft ? dp(16) : x.w - dp(16) - fs, fy = x.h - dp(72) - dp(16) - fs;
+        float fx = fabLeft ? dp(20) : x.w - dp(20) - fs, fy = x.h - dp(78) - fs;
         if (camera) {
-            float cs = dp(40), cx = fx + (fs - cs) / 2f, cy = fy - dp(12) - cs;
+            float cs = dp(48), cx = fx + (fs - cs) / 2f, cy = fy - dp(4) - cs;
             rect.set(cx, cy, cx + cs, cy + cs);
             p.setColor(0x22000000);
             canvas.drawOval(new RectF(cx - dp(1), cy, cx + cs + dp(1), cy + cs + dp(2)), p);
@@ -952,7 +953,7 @@ public class BuilderPreviewView extends View {
         }
         rect.set(fx, fy, fx + fs, fy + fs);
         p.setColor(x.accent);
-        round(canvas, rect, dp(session.intValue("components.fab.radiusDp", 26)));
+        round(canvas, rect, dp(session.intValue("components.fab.radiusDp", 24)));
         if (camera) {
             icon(canvas, "compose", fx + fs / 2, fy + fs / 2, dp(14), x.onAccent);
         } else if (!tabAnimation(canvas, "fabContacts", true, fx + fs / 2, fy + fs / 2, dp(44), x.onAccent)) {
@@ -986,9 +987,9 @@ public class BuilderPreviewView extends View {
 
     /** The folder bar (All / Personal / ...). Returns the height it took. */
     private int drawFolders(Canvas canvas, Ctx x, int top) {
-        String folders = session.text("layout.chatList.folders.style", "chips");
+        String folders = session.text("layout.chatList.folders.style", "tabs");
         if (!"none".equals(folders)) {
-            int fh = dp(44);
+            int fh = dp(43);
             rect.set(0, top, x.w, top + fh);
             p.setColor(x.surface);
             canvas.drawRect(rect, p);
@@ -997,7 +998,7 @@ public class BuilderPreviewView extends View {
             String[] cnt = {"39", "2", "9", "92"};
             float fx = dp(12);
             float need = 0;
-            p.setTextSize(dp(13));
+            p.setTextSize(dp(14));
             for (int i = 0; i < f.length; i++) {
                 need += p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46) + dp(4);
             }
@@ -1011,13 +1012,13 @@ public class BuilderPreviewView extends View {
                 canvas.clipRect(box);
             }
             for (int i = 0; i < f.length; i++) {
-                p.setTextSize(dp(13) * k);
+                p.setTextSize(dp(14) * k);
                 float fw = (p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46)) * 1f;
                 fw = p.measureText(f[i]) + p.measureText(cnt[i]) + dp(46) * k;
                 if ("chips".equals(folders)) {
                     if (i == 0) {
                         p.setColor((x.accent & 0x00FFFFFF) | 0x22000000);
-                        RectF c = new RectF(fx, top + dp(4), fx + fw, top + fh - dp(4));
+                        RectF c = new RectF(fx, top + dp(7.5f), fx + fw, top + fh - dp(7.5f));
                         canvas.drawRoundRect(c, c.height() / 2f, c.height() / 2f, p);
                     }
                     if (i == 0) {
@@ -1031,15 +1032,15 @@ public class BuilderPreviewView extends View {
                     canvas.drawRect(fx, top + fh - dp(3), fx + fw, top + fh, p);
                 }
                 p.setColor(i == 0 ? x.accent : x.text2);
-                p.setTextSize(dp(13) * k);
+                p.setTextSize(dp(14) * k);
                 canvas.drawText(f[i], fx + dp(26) * k, top + fh / 2f + dp(5), p);
                 float cw = p.measureText(cnt[i]) + dp(10) * k;
                 float cx0 = fx + dp(26) * k + p.measureText(f[i]) + dp(5) * k;
                 p.setColor((x.text2 & 0x00FFFFFF) | 0x30000000);
-                RectF cb = new RectF(cx0, top + fh / 2f - dp(8), cx0 + cw, top + fh / 2f + dp(8));
+                RectF cb = new RectF(cx0, top + fh / 2f - dp(8.5f), cx0 + cw, top + fh / 2f + dp(8.5f));
                 canvas.drawRoundRect(cb, dp(8), dp(8), p);
                 p.setColor(i == 0 ? x.accent : x.text2);
-                p.setTextSize(dp(10) * k);
+                p.setTextSize(dp(11) * k);
                 canvas.drawText(cnt[i], cx0 + dp(5) * k, top + fh / 2f + dp(3.5f), p);
                 fx += fw + dp(4) * k;
             }
@@ -1054,16 +1055,16 @@ public class BuilderPreviewView extends View {
 
     private int drawSearchBar(Canvas canvas, Ctx x, int top) {
         {
-            int sh = dp(46);
+            int sh = dp(48);
             rect.set(0, top, x.w, top + sh);
             p.setColor(x.surface);
             canvas.drawRect(rect, p);
             RectF sb = new RectF(dp(12), top + dp(4), x.w - dp(12), top + sh - dp(4));
             p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
-            canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
+            canvas.drawRoundRect(sb, dp(20), dp(20), p);
             add("chatList.search", sb);
             p.setColor(x.text2);
-            p.setTextSize(dp(14));
+            p.setTextSize(dp(15));
             icon(canvas, "search", dp(30), sb.centerY(), dp(7), x.text2);
             canvas.drawText("Search Chats", dp(46), sb.centerY() + dp(5), p);
             return sh;
@@ -1079,7 +1080,7 @@ public class BuilderPreviewView extends View {
             p.setColor(sbg);
             canvas.drawRect(rect, p);
         }
-        int top = dp(session.intValue("components.appBar.heightDp", 52));
+        int top = dp(session.intValue("components.appBar.heightDp", 56));
         // header.collapse = scroll: the top bar scrolls away with the list, so a scrolled preview has none (pinned keeps it)
         final boolean headerGone = scrolled && "scroll".equals(session.text("layout.chatList.header.collapse", "pinned"));
         final int hitMark = hits.size();
@@ -1163,9 +1164,9 @@ public class BuilderPreviewView extends View {
         }
         // same order as the real Chats screen: stories, search, folder bar
         if (!scrolled && session.bool("layout.chatList.storyRail.enabled", true)) {
-            int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 58));
+            int sr = dp(session.intValue("layout.chatList.storyRail.avatarSizeDp", 48));
             final int labelH = dp(16);
-            rect.set(0, top, x.w, top + sr + dp(14) + labelH);
+            rect.set(0, top, x.w, top + sr + dp(17) + labelH);
             p.setColor(x.surface);
             canvas.drawRect(rect, p);
             add("chatList.storyRail", rect);
@@ -1243,7 +1244,7 @@ public class BuilderPreviewView extends View {
                 }
             }
         } else {
-            int rowH = dp(session.intValue("layout.chatList.row.heightDp", session.intValue("components.cell.heightDp", 70)));
+            int rowH = dp(session.intValue("layout.chatList.row.heightDp", session.intValue("components.cell.heightDp", 71)));
             boolean card = "card".equals(session.text("screens.chats.listStyle", "flat")) || "glass".equals(session.text("screens.chats.listStyle", "flat"));
             boolean showPreview = session.bool("layout.chatList.row.preview.show", true);
             boolean dividers = session.bool("layout.chatList.row.dividers", session.bool("screens.chats.showDividers", true));
@@ -1297,12 +1298,12 @@ public class BuilderPreviewView extends View {
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(dp(2));
                     p.setColor(x.accent);
-                    canvas.drawCircle(side + dp(12) + ar0, cy, ar0 + dp(2.5f), p);
+                    canvas.drawCircle(side + dp(11) + ar0, cy, ar0 + dp(2.5f), p);
                     p.setStyle(Paint.Style.FILL);
                 }
                 p.setColor(avatars[i]);
                 float ar = Math.min(dp(avDp) / 2f, rowH / 2f - dp(4));
-                rect.set(side + dp(12), cy - ar, side + dp(12) + 2 * ar, cy + ar);
+                rect.set(side + dp(11), cy - ar, side + dp(11) + 2 * ar, cy + ar);
                 if (rounded) {
                     canvas.drawRoundRect(rect, ar * 0.4f, ar * 0.4f, p);
                 } else {
@@ -1315,14 +1316,14 @@ public class BuilderPreviewView extends View {
                 p.setColor(x.text);
                 p.setFakeBoldText(rowBold);
                 p.setTextSize(dp(session.intValue("layout.chatList.row.title.sizeSp", Math.max(body, 17))));
-                float tx = side + dp(24) + 2 * ar;
+                float tx = side + dp(26) + 2 * ar;
                 boolean online = session.raw("layout.chatList.row.avatar.onlineDot.sizeDp") != null || session.raw("layout.chatList.row.avatar.onlineDot.color") != null
                         || "badge".equals(session.text("layout.chatList.row.avatar.lastActive", "none"));
                 if (online && i % 2 == 0) {
                     float od = dp(session.intValue("layout.chatList.row.avatar.onlineDot.sizeDp", 10));
                     p.setColor("accent".equals(session.text("layout.chatList.row.avatar.onlineDot.color", "success")) ? x.accent : session.color("tokens.colors.success", 0xFF34C759));
-                    canvas.drawCircle(side + dp(12) + 2 * ar - od / 2f, cy + ar - od / 2f, od / 2f, p);
-                    rect.set(side + dp(12) + 2 * ar - od, cy + ar - od, side + dp(12) + 2 * ar, cy + ar);
+                    canvas.drawCircle(side + dp(11) + 2 * ar - od / 2f, cy + ar - od / 2f, od / 2f, p);
+                    rect.set(side + dp(11) + 2 * ar - od, cy + ar - od, side + dp(11) + 2 * ar, cy + ar);
                     add("chatRow.onlineDot", rect);
                     p.setColor(x.text);
                 }
@@ -1378,7 +1379,7 @@ public class BuilderPreviewView extends View {
                     if (i == 1 && session.bool("layout.chatList.row.meta.checks", true)) {
                         p.setColor(x.accent);
                         p.setStrokeWidth(dp(1.5f));
-                        float cx0 = x.w - side - dp(12) - tw - dp(16);
+                        float cx0 = x.w - side - dp(15) - tw - dp(16);
                         float cy0 = cy - dp(10);
                         canvas.drawLine(cx0, cy0, cx0 + dp(3), cy0 + dp(3), p);
                         canvas.drawLine(cx0 + dp(3), cy0 + dp(3), cx0 + dp(8), cy0 - dp(3), p);
@@ -1388,8 +1389,8 @@ public class BuilderPreviewView extends View {
                         p.setColor(x.text2);
                     }
                     float ty2 = "bottom-right".equals(timePos) ? cy + dp(16) : cy - dp(6);
-                    canvas.drawText(times[i], x.w - side - dp(12) - tw, ty2, p);
-                    rect.set(x.w - side - dp(12) - tw, ty2 - dp(cap + 2), x.w - side - dp(12), ty2 + dp(2));
+                    canvas.drawText(times[i], x.w - side - dp(15) - tw, ty2, p);
+                    rect.set(x.w - side - dp(15) - tw, ty2 - dp(cap + 2), x.w - side - dp(15), ty2 + dp(2));
                     add("chatRow.time", rect);
                 }
                 final boolean pinnedPill = "icon-left-of-time".equals(session.text("layout.chatList.row.pinned", "icon-left-of-time"));
@@ -1421,19 +1422,19 @@ public class BuilderPreviewView extends View {
                 } else if (badgeKind >= 0) {
                     String label = badgeKind == 2 ? "@" : String.valueOf(i + 2);
                     p.setColor(badgeKind == 1 ? x.text2 : x.accent);
-                    float bw = Math.max(dp(24), p.measureText(label) + dp(14));
-                    rect.set(x.w - side - dp(12) - bw, cy + dp(4), x.w - side - dp(12), cy + dp(24));
+                    float bw = Math.max(dp(20.67f), p.measureText(label) + dp(12.67f));
+                    rect.set(x.w - side - dp(15.67f) - bw, cy + dp(4), x.w - side - dp(15.67f), cy + dp(24.67f));
                     String bs = session.text("layout.chatList.row.badge.shape", "pill");
-                    float br = "square".equals(bs) ? dp(3) : "rounded".equals(bs) ? dp(7) : dp(10);
+                    float br = "square".equals(bs) ? dp(3) : "rounded".equals(bs) ? dp(7) : dp(11.5f);
                     canvas.drawRoundRect(rect, br, br, p);
                     p.setColor(x.onAccent);
-                    p.setTextSize(dp(12));
+                    p.setTextSize(dp(13));
                     canvas.drawText(label, rect.centerX() - p.measureText(label) / 2f, cy + dp(19), p);
                     add("chatRow.badge", rect);
                 }
                 if (dividers && !card) {
                     p.setColor(session.colorChain(x.divider, "components.cell.dividerColor"));
-                    canvas.drawRect("full".equals(session.text("layout.chatList.row.divider.inset", "text")) ? 0 : tx, y + rowH - 1, x.w, y + rowH, p);
+                    canvas.drawRect("full".equals(session.text("layout.chatList.row.divider.inset", "text")) ? 0 : tx - dp(6), y + rowH - 1, x.w, y + rowH, p);
                 }
             }
         }
@@ -1452,7 +1453,7 @@ public class BuilderPreviewView extends View {
         String gs = session.text("screens.settings.groupStyle", session.text("components.section.style", "card"));
         boolean card = !"flat".equals(gs);
         int gap = dp(session.intValue("components.section.gapDp", 16));
-        int rowH = dp(session.intValue("components.cell.heightDp", 56));
+        int rowH = dp(session.intValue("components.cell.heightDp", 50));
         int title = session.intValue("components.cell.titleSizeSp", 15), val = session.intValue("components.cell.valueSizeSp", 12);
         boolean tb = bold("components.cell.titleWeight", false);
         float ic = dp(session.intValue("components.cell.iconSizeDp", 20)) / 2f;
@@ -1629,7 +1630,7 @@ public class BuilderPreviewView extends View {
         float ic = dp(session.intValue("components.cell.iconSizeDp", 20)) / 2f;
         int padL = dp(session.intValue("components.cell.paddingStartDp", 16));
         String iconStyle = session.text("screens.settings.iconStyle", "rounded");
-        int rowH = subs != null ? Math.max(rowH0, dp(session.intValue("components.cell.twoLineHeightDp", 62))) : rowH0;
+        int rowH = subs != null ? Math.max(rowH0, dp(session.intValue("components.cell.twoLineHeightDp", 64))) : rowH0;
         int rows = titles.length;
         float hdr = header != null ? dp(38) : 0;
         float cardTop = y0;
@@ -1789,7 +1790,7 @@ public class BuilderPreviewView extends View {
             case RADIO: return dp(62);
             case LINK: return rowH;
             case PERSON: return dp(66);
-            case DEVICE: return dp(78);
+            case DEVICE: return dp(70);
             case SLIDER: return dp(58);
             case BUBBLES: return dp(150);
             case SWATCHES: return dp(112);
@@ -1830,7 +1831,7 @@ public class BuilderPreviewView extends View {
             canvas.drawRect(rect, p);
         }
         String title = PreviewScreens.title(scene), acts = PreviewScreens.actions(scene);
-        int bh = dp(session.intValue("components.appBar.heightDp", 52));
+        int bh = dp(session.intValue("components.appBar.heightDp", 56));
         int fillBar = session.colorChain(x.bg, "components.appBar.background");
         int fg = session.colorChain(x.text, "components.appBar.foreground");
         if (!title.isEmpty() || sbg == 0) {
@@ -1860,7 +1861,7 @@ public class BuilderPreviewView extends View {
         List<PreviewScreens.Item> items = PreviewScreens.screen(scene);
         String hiddenKey = scene.startsWith("rows.") ? scene.substring(5) : null;
         List<String> hidden = hiddenKey == null ? new ArrayList<>() : listOr("layout." + hiddenKey + ".hiddenRows");
-        int rowH = dp(session.intValue("components.cell.heightDp", 54));
+        int rowH = dp(session.intValue("components.cell.heightDp", 50));
         float side = dp(12), pad = dp(16);
         String gs = session.text("screens.settings.groupStyle", session.text("components.section.style", "card"));
         boolean card = !"flat".equals(gs);
@@ -2514,16 +2515,16 @@ public class BuilderPreviewView extends View {
         }
         boolean time = "time".equals(session.text("layout.contacts.sort", "name"));
         // top bar as the real screen has it: the title, then the search and sort buttons (the sort button shows the other order)
-        int top = dp(session.intValue("components.appBar.heightDp", 52));
+        int top = dp(session.intValue("components.appBar.heightDp", 56));
         int fg = session.colorChain(x.text, "components.appBar.foreground");
         rect.set(0, 0, x.w, top);
         p.setColor(session.colorChain(x.surface, "components.appBar.background"));
         canvas.drawRect(rect, p);
         add("appBar", rect);
         p.setColor(fg);
-        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 20)));
+        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 17)));
         p.setFakeBoldText(true);
-        canvas.drawText("Contacts", dp(16), top / 2f + dp(7), p);
+        canvas.drawText("Contacts", x.w / 2f - p.measureText("Contacts") / 2f, top / 2f + dp(6), p);
         p.setFakeBoldText(false);
         if (!res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(28), top / 2f, dp(24), fg)) {
             icon(canvas, "more", x.w - dp(28), top / 2f, dp(9), fg);
@@ -2538,17 +2539,8 @@ public class BuilderPreviewView extends View {
         }
         String secStyle = session.text("screens.contacts.sectionStyle", "flat");
         boolean grid = "grid".equals(session.text("layout.contacts.mode", "list"));
-        // the search field (a pill) under the bar
-        float sy = top + dp(6);
-        RectF sb = new RectF(dp(12), sy, x.w - dp(12), sy + dp(40));
-        p.setColor((x.text2 & 0x00FFFFFF) | 0x1A000000);
-        canvas.drawRoundRect(sb, sb.height() / 2f, sb.height() / 2f, p);
-        add("search", sb);
-        icon(canvas, "search", sb.left + dp(20), sb.centerY(), dp(7), x.text2);
-        p.setColor(x.text2);
-        p.setTextSize(dp(14));
-        canvas.drawText("Search contacts", sb.left + dp(38), sb.centerY() + dp(5), p);
-        top = (int) (sb.bottom + dp(6));
+        // the real Contacts screen has no search field in the list: search is the header icon
+        add("search", new RectF(x.w - dp(92), 0, x.w - dp(52), top));
         if (grid) {
             int cols = session.intValue("layout.contacts.grid.columns", 3);
             float cw = x.w / (float) cols, ad = dp(session.intValue("layout.contacts.grid.avatarDp", 64));
@@ -2569,8 +2561,8 @@ public class BuilderPreviewView extends View {
             return;
         }
         int ruleH = session.intValue("layout.contacts.row.heightDp", 0), ruleAv = session.intValue("layout.contacts.row.avatarSizeDp", 0);
-        int rowH = dp(ruleH > 0 ? ruleH : 58);
-        float ad = dp(ruleAv > 0 ? ruleAv : 46);
+        int rowH = dp(ruleH > 0 ? ruleH : 56);
+        float ad = dp(ruleAv > 0 ? ruleAv : 44);
         boolean status = session.bool("layout.contacts.row.status", true);
         float side = dp(12);
         float cr = dp(session.intValue("tokens.shapes.cardRadiusDp", 16));
@@ -2621,24 +2613,27 @@ public class BuilderPreviewView extends View {
             float avy = custom ? y + (rowH - ad) / 2f : y + dp(6);
             avatar(canvas, side + dp(7) + pad + ad / 2f, avy + ad / 2f, ad / 2f, AV[i % AV.length]);
             float nx = side + dp(64) + pad;
-            float nameTop = custom ? y + (status ? (rowH - dp(42)) / 2f : (rowH - dp(20)) / 2f) : y + dp(10);
+            float nameTop = custom ? y + (status ? (rowH - dp(42)) / 2f : (rowH - dp(20)) / 2f) : y + dp(7);
             p.setColor(x.text);
-            p.setTextSize(dp(16));
+            p.setTextSize(dp(15));
+            p.setFakeBoldText(true);
             canvas.drawText(names[i], nx + (custom ? ad - dp(46) : 0), nameTop + dp(15), p);
             if (status) {
                 boolean online = i == 0;
                 String st = seen[i % seen.length];
+                p.setFakeBoldText(false);
                 p.setColor(online ? x.accent : x.text2);
-                p.setTextSize(dp(15));
-                canvas.drawText(st, nx + (custom ? ad - dp(46) : 0), nameTop + dp(22) + dp(15), p);
+                p.setTextSize(dp(13));
+                canvas.drawText(st, nx + (custom ? ad - dp(46) : 0), nameTop + dp(18) + dp(15), p);
             }
+            p.setFakeBoldText(false);
             if (!time && names[i].charAt(0) != lastLetter) {
                 lastLetter = names[i].charAt(0);
                 p.setColor((x.text2 & 0x00FFFFFF) | 0xCC000000);
                 p.setFakeBoldText(true);
-                p.setTextSize(dp(22));
+                p.setTextSize(dp(17));
                 String lt = String.valueOf(lastLetter);
-                canvas.drawText(lt, side + dp(12) + dp(32) - p.measureText(lt) / 2f, cy + dp(8), p);
+                canvas.drawText(lt, side + dp(12) + dp(32) - p.measureText(lt) / 2f, cy + dp(6), p);
                 p.setFakeBoldText(false);
             }
             if (i < names.length - 1) {
@@ -2785,7 +2780,7 @@ public class BuilderPreviewView extends View {
         // Add a post button, just above the floating bar
         if (!skipPins) {
         Canvas pcv = pinCanvas != null ? pinCanvas : canvas;
-        RectF ab = new RectF(x.w / 2f - dp(80), x.h - dp(72) - dp(16) - dp(44), x.w / 2f + dp(80), x.h - dp(72) - dp(16));
+        RectF ab = new RectF(x.w / 2f - dp(80), x.h - dp(64) - dp(16) - dp(44), x.w / 2f + dp(80), x.h - dp(64) - dp(16));
         p.setColor(x.accent);
         pcv.drawRoundRect(ab, dp(22), dp(22), p);
         add("button", ab);
@@ -2807,7 +2802,7 @@ public class BuilderPreviewView extends View {
             p.setColor(sbg);
             canvas.drawRect(rect, p);
         }
-        int bh = dp(session.intValue("components.appBar.heightDp", 52));
+        int bh = dp(session.intValue("components.appBar.heightDp", 56));
         int fillBar = session.colorChain(x.surface, "components.appBar.background");
         int fg = session.colorChain(x.text, "components.appBar.foreground");
         rect.set(0, 0, x.w, bh);
@@ -3135,14 +3130,14 @@ public class BuilderPreviewView extends View {
     }
 
     private void drawChat(Canvas canvas, Ctx x) {
-        int br = session.intValue("chat.bubbleRadiusDp", session.intValue("tokens.shapes.bubbleRadiusDp", 16));
+        int br = session.intValue("chat.bubbleRadiusDp", session.intValue("tokens.shapes.bubbleRadiusDp", 17));
         int bin = session.color("chat.bubbleIn", x.surface), bout = session.color("chat.bubbleOut", x.accent);
         int tin = session.color("chat.bubbleInText", x.text), tout = session.color("chat.bubbleOutText", x.onAccent);
         float fs = dp(session.intValue("chat.fontSizeSp", 16));
         int hbg = session.colorChain(x.surface, "components.appBar.background");
         // floating header: back, title pill, menu
-        float cs = dp(44), m = dp(12);
-        rect.set(m, dp(12), m + cs, dp(12) + cs);
+        float cs = dp(46), m = dp(6), hy = dp(5);
+        rect.set(m, hy, m + cs, hy + cs);
         p.setColor(hbg);
         canvas.drawOval(rect, p);
         add("chatHeader", rect);
@@ -3153,43 +3148,49 @@ public class BuilderPreviewView extends View {
         final boolean channel = "chat.channel".equals(kind), group = "chat.group".equals(kind), bot = "chat.bot".equals(kind);
         // the real header: a call button next to the menu in a private chat, only the menu in a group, channel or bot
         List<String> actions = channel || group || bot ? listOr("layout.chat.header.actions", "more") : listOr("layout.chat.header.actions", "call", "more");
-        float actionsW = actions.size() * (cs + dp(6)) - dp(6);
+        float actionsW = actions.size() * dp(38) + dp(8);
         final boolean avatarLeft = session.bool("layout.chat.header.avatarLeft", true);
-        rect.set(m + cs + dp(8), dp(12), x.w - m - actionsW - dp(8), dp(12) + cs);
-        p.setColor(hbg);
-        canvas.drawRoundRect(rect, hr, hr, p);
+        rect.set(m + cs + dp(8), hy, x.w - m - actionsW - dp(8), hy + cs);
+        if (session.raw("chat.headerRadiusDp") != null) {
+            p.setColor(hbg);
+            canvas.drawRoundRect(rect, hr, hr, p);
+        }
         add("appBar", rect);
         add("chatHeader", rect);
-        final float textX = avatarLeft ? rect.left + dp(50) : rect.left + dp(16);
+        final float textX = avatarLeft ? rect.left + dp(58) : rect.left + dp(16);
         if (avatarLeft) {
-            avatar(canvas, rect.left + dp(24), rect.centerY(), dp(17), channel ? 0xFF222222 : group ? AV[3] : bot ? AV[4] : AV[2]);
+            avatar(canvas, rect.left + dp(28), rect.centerY(), dp(21), channel ? 0xFF222222 : group ? AV[3] : bot ? AV[4] : AV[2]);
         }
         p.setColor(x.text);
         p.setFakeBoldText(true);
-        p.setTextSize(dp(16));
-        canvas.drawText(channel ? "Channel name" : group ? "Group name" : bot ? "Bot name" : "Aye Aye", textX, rect.centerY() - dp(1), p);
+        p.setTextSize(dp(17.5f));
+        canvas.drawText(channel ? "Channel name" : group ? "Group name" : bot ? "Bot name" : "Aye Aye", textX, rect.centerY() - dp(2), p);
         p.setFakeBoldText(false);
         p.setColor(channel || group || bot ? x.text2 : x.accent);
-        p.setTextSize(dp(12));
-        canvas.drawText(channel ? "1K subscribers" : group ? "3 members, 1 online" : bot ? "bot" : "online", textX, rect.centerY() + dp(15), p);
-        for (int ai = 0; ai < actions.size(); ai++) {
-            float ax = x.w - m - cs - (actions.size() - 1 - ai) * (cs + dp(6));
-            rect.set(ax, dp(12), ax + cs, dp(12) + cs);
+        p.setTextSize(dp(13.5f));
+        canvas.drawText(channel ? "1K subscribers" : group ? "3 members, 1 online" : bot ? "bot" : "online", textX, rect.centerY() + dp(16), p);
+        // all the right-hand actions share one glass pill
+        {
+            RectF pill = new RectF(x.w - m - actionsW, hy, x.w - m, hy + cs);
             p.setColor(hbg);
-            canvas.drawOval(rect, p);
+            canvas.drawRoundRect(pill, cs / 2f, cs / 2f, p);
+        }
+        for (int ai = 0; ai < actions.size(); ai++) {
+            float ax = x.w - m - actionsW + dp(4) + ai * dp(38) - dp(4) + dp(3);
+            rect.set(ax, hy, ax + dp(38), hy + cs);
             add("chatHeader", rect);
             String act = actions.get(ai);
-            int rid = "call".equals(act) ? R.drawable.msg_calls : "video".equals(act) ? R.drawable.msg_videocall : "search".equals(act) ? R.drawable.msg_search : 0;
+            int rid = "call".equals(act) ? R.drawable.call : "video".equals(act) ? R.drawable.msg_videocall : "search".equals(act) ? R.drawable.msg_search : 0;
             if (rid == 0 || !res(canvas, rid, rect.centerX(), rect.centerY(), dp(22), x.text)) {
                 icon(canvas, "search".equals(act) ? "search" : "more", rect.centerX(), rect.centerY(), dp(9), x.text);
             }
         }
         if (!channel) {
-            chatBody(canvas, x, kind, bin, bout, tin, tout, fs, br, dp(12) + cs + dp(14));
+            chatBody(canvas, x, kind, bin, bout, tin, tout, fs, br, dp(62));
             return;
         }
         // pinned message with the translate row
-        float py = dp(12) + cs + dp(10);
+        float py = dp(60);
         rect.set(m - dp(2), py, x.w - m + dp(2), py + dp(92));
         p.setColor(x.surface);
         canvas.drawRoundRect(rect, dp(18), dp(18), p);
@@ -3596,7 +3597,7 @@ public class BuilderPreviewView extends View {
         if (inPin(tx, ty)) {
             return ty + (layoutH(vh) - vh);
         }
-        if (ty < dp(session.intValue("components.appBar.heightDp", 52))) {
+        if (ty < dp(session.intValue("components.appBar.heightDp", 56))) {
             return ty;
         }
         return ty + scrollY;
