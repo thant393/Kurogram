@@ -336,7 +336,25 @@ public class ThemeBuilderActivity extends BaseFragment {
                 fitCanvas(false);
             }
         });
-        screenClip = new FrameLayout(context);
+        // The phone is as big as the drawn screen. The real screen is measured to exactly that size, so it can never stretch the phone.
+        screenClip = new FrameLayout(context) {
+            @Override
+            protected void onMeasure(int wSpec, int hSpec) {
+                if (preview != null && preview.getParent() == this) {
+                    measureChild(preview, wSpec, hSpec);
+                    int w = preview.getMeasuredWidth(), h = preview.getMeasuredHeight();
+                    setMeasuredDimension(w, h);
+                    for (int i = 0; i < getChildCount(); i++) {
+                        View c = getChildAt(i);
+                        if (c != preview) {
+                            c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                        }
+                    }
+                } else {
+                    super.onMeasure(wSpec, hSpec);
+                }
+            }
+        };
         screenClip.setBackground(shape(0xFFFFFFFF, 24, 0));
         screenClip.setClipToOutline(true);
         preview = new BuilderPreviewView(context, session);
@@ -437,7 +455,13 @@ public class ThemeBuilderActivity extends BaseFragment {
         liveBtn.setGravity(Gravity.CENTER);
         liveBtn.setElevation(AndroidUtilities.dp(3));
         liveBtn.setPadding(AndroidUtilities.dp(18), 0, AndroidUtilities.dp(18), 0);
-        liveBtn.setOnClickListener(v -> setLive(!live));
+        liveBtn.setOnClickListener(v -> {
+            if (live) {
+                setEditMode(true); // closing the preview lands in the editor, no extra tap on Edit
+            } else {
+                setLive(true);
+            }
+        });
         FrameLayout.LayoutParams hp = LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, wide ? PANEL_DP : 0, 14);
         canvasArea.addView(hint, hp);
         canvasArea.addView(liveBtn, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 42, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, 14));
@@ -1445,7 +1469,8 @@ public class ThemeBuilderActivity extends BaseFragment {
             head.addView(sw);
         }
         if (cur != null) {
-            TextView x = text(context, "↺", 18, false);
+            TextView x = text(context, "\u21BA " + tr("reset"), 13, true);
+            x.setTextColor(BLUE);
             x.setContentDescription(tr("reset"));
             x.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(6), AndroidUtilities.dp(6), AndroidUtilities.dp(6));
             x.setOnClickListener(v -> {
@@ -2229,24 +2254,68 @@ public class ThemeBuilderActivity extends BaseFragment {
         };
         sync[0].run();
         final android.widget.EditText hexInput = new android.widget.EditText(context);
-        hexInput.setHint("#RRGGBB");
+        hexInput.setHint("#RRGGBB  /  #RRGGBBAA");
         hexInput.setSingleLine(true);
         hexInput.setTextSize(14);
-        hexInput.setOnEditorActionListener((tv, action, ev) -> {
-            int c = ColorCodec.parse(tv.getText().toString().trim(), rule.kind);
-            if (c != 0) {
+        hexInput.setText(ColorCodec.format(argb[0], rule.kind));
+        final boolean[] syncing = {false};
+        final Runnable applyTyped = () -> {
+            if (syncing[0]) {
+                return;
+            }
+            String t = hexInput.getText().toString().trim();
+            if (!t.startsWith("#")) {
+                t = "#" + t; // the # is optional when typing
+            }
+            int c = ColorCodec.parse(t, rule.kind);
+            if (c != 0 && c != argb[0]) {
                 argb[0] = c;
-                report(session.setColor(e.path, c, false));
-                first[0] = true;
+                report(session.setColor(e.path, c, !first[0]));
+                first[0] = false;
                 edited[0] = true;
                 scheduleLive();
-                sync[0].run();
+                final Runnable s2 = sync[0];
+                syncing[0] = true;
+                try {
+                    s2.run();
+                } finally {
+                    syncing[0] = false;
+                }
                 preview.invalidate();
             }
+        };
+        hexInput.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence cs, int a, int b, int c) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence cs, int a, int b, int c) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable ed) {
+                applyTyped.run(); // a valid code applies as soon as it is complete
+            }
+        });
+        hexInput.setOnEditorActionListener((tv, action, ev) -> {
+            applyTyped.run();
             return false;
         });
         box.addView(hexInput);
-        new AlertDialog.Builder(context).setTitle(label).setView(box)
+        final Runnable prevSync = sync[0];
+        sync[0] = () -> {
+            prevSync.run();
+            if (!syncing[0]) {
+                syncing[0] = true;
+                String f = ColorCodec.format(argb[0], rule.kind);
+                if (!f.equalsIgnoreCase(hexInput.getText().toString().trim())) {
+                    hexInput.setText(f);
+                }
+                syncing[0] = false;
+            }
+        };
+        final AlertDialog.Builder dlg = new AlertDialog.Builder(context).setTitle(label).setView(box)
                 .setPositiveButton(tr("done"), (d, w) -> changed(true))
                 .setNegativeButton(tr("cancel"), (d, w) -> {
                     if (edited[0]) {
@@ -2254,8 +2323,13 @@ public class ThemeBuilderActivity extends BaseFragment {
                     }
                     changed(true);
                 })
-                .setOnCancelListener(d -> changed(true))
-                .show();
+                .setOnCancelListener(d -> changed(true));
+        // back to what the theme gives without this override
+        dlg.setNeutralButton("\u21BA  " + tr("reset"), (d, w) -> {
+            report(session.unsetValue(e.path));
+            changed(true);
+        });
+        dlg.show();
     }
 
     // ------------------------------------------------------------------ change handling
@@ -2389,6 +2463,13 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     @Override
     public boolean onBackPressed(boolean invoked) {
+        if (!editMode) {
+            // Back from Preview goes to the editor first, never straight out of the Studio
+            if (invoked) {
+                setEditMode(true);
+            }
+            return false;
+        }
         if (invoked && session != null && session.isDirty() && getParentActivity() != null) {
             confirmLeave();
             return false;

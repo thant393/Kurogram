@@ -80,18 +80,18 @@ final class RealScreenHost extends FrameLayout {
         Bundle b = new Bundle();
         switch (scene) {
             case "settings":
-                return new SettingsActivity();
+                // inside the app's own tabs (with its bottom bar), the way the real screen is shown
+                return new org.telegram.ui.MainTabsActivity().startingAt(2);
             case "drawer":
                 b.putBoolean("kuroDrawer", true);
                 return new SettingsActivity(b);
             case "contacts":
-                return new ContactsActivity(null);
+                return new org.telegram.ui.MainTabsActivity().startingAt(1);
             case "chat":
                 b.putLong("user_id", self);
                 return new ChatActivity(b);
             case "profile":
-                b.putLong("user_id", self);
-                return new ProfileActivity(b);
+                return new org.telegram.ui.MainTabsActivity().startingAt(3);
             case "themeStore":
             case "themeStore.stickers":
             case "themeStore.profile":
@@ -123,7 +123,7 @@ final class RealScreenHost extends FrameLayout {
             case "language":
                 return new LanguageSelectActivity();
             default:
-                return new DialogsActivity(null);
+                return new org.telegram.ui.MainTabsActivity().startingAt(0);
         }
     }
 

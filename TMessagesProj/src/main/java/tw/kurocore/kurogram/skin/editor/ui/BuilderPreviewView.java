@@ -632,7 +632,15 @@ public class BuilderPreviewView extends View {
         p.setColor(x.surface);
         canvas.drawRoundRect(rect, cs / 2f, cs / 2f, p);
         for (int i = 0; i < icons.length; i++) {
-            icon(canvas, icons[i], rect.left + dp(4) + dp(19) + i * dp(38), cy, dp(9), fg);
+            float ix = rect.left + dp(4) + dp(19) + i * dp(38);
+            if (icons[i].startsWith("res:")) {
+                // a bitmap icon from the app (e.g. the contacts sort button), drawn inside the pill like the real bar
+                if (!res(canvas, Integer.parseInt(icons[i].substring(4)), ix, cy, dp(24), fg)) {
+                    icon(canvas, "more", ix, cy, dp(9), fg);
+                }
+            } else {
+                icon(canvas, icons[i], ix, cy, dp(9), fg);
+            }
         }
     }
 
@@ -694,6 +702,9 @@ public class BuilderPreviewView extends View {
                 postInvalidateDelayed(150);
             }
             d.setBounds((int) (cx - box / 2f), (int) (cy - box / 2f), (int) (cx + box / 2f), (int) (cy + box / 2f));
+            if (d instanceof android.graphics.drawable.BitmapDrawable) {
+                ((android.graphics.drawable.BitmapDrawable) d).setFilterBitmap(true);
+            }
             d.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
             d.draw(c);
             return true;
@@ -2560,10 +2571,7 @@ public class BuilderPreviewView extends View {
         canvas.drawRect(rect, p);
         add("appBar", rect);
         glassTitle(canvas, x, top, fg, "Contacts");
-        glassPill(canvas, x, top, fg, "search", "");
-        if (!res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(6) - dp(23), top / 2f, dp(24), fg)) {
-            icon(canvas, "more", x.w - dp(6) - dp(23), top / 2f, dp(9), fg);
-        }
+        glassPill(canvas, x, top, fg, "search", "res:" + (time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time));
         String[] all = {"Aye Aye", "Ko Min", "Daw Mya", "Mg Mg", "Su Su", "Thura", "Zaw Zaw", "Hla Hla", "Min Min", "Nandar", "Kyaw Kyaw", "Ei Ei", "Phyo", "Htet Htet"};
         String[] names = all.clone();
         if (!time) {

@@ -804,7 +804,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected int getStartPosition() {
-        return POSITION_CHATS;
+        return previewStartPosition >= 0 ? previewStartPosition : POSITION_CHATS;
+    }
+
+    private int previewStartPosition = -1;
+
+    /** Theme Studio only: the page to open first (0 chats, 1 contacts, 2 settings/calls, 3 profile) when hosting these tabs in its phone. */
+    public MainTabsActivity startingAt(int position) {
+        previewStartPosition = Math.max(0, Math.min(TABS_COUNT - 1, position));
+        return this;
     }
 
     private DialogsActivity dialogsActivity;
