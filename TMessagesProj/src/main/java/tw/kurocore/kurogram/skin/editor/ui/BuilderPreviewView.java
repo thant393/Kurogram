@@ -614,6 +614,36 @@ public class BuilderPreviewView extends View {
     }
 
     /** Top bar: components.appBar.* over the tokens. Returns its height in px. */
+    /** SimpleActionBar look: a 46dp glass circle for back (6dp margin) and ONE glass pill (38dp per icon + 8dp) for the actions. */
+    private void glassBack(Canvas canvas, Ctx x, float bh, int fg) {
+        float cs = dp(46), cy = bh / 2f;
+        rect.set(dp(6), cy - cs / 2f, dp(6) + cs, cy + cs / 2f);
+        p.setColor(x.surface);
+        canvas.drawOval(rect, p);
+        icon(canvas, "back", rect.centerX(), cy, dp(9), fg);
+    }
+
+    private void glassPill(Canvas canvas, Ctx x, float bh, int fg, String... icons) {
+        if (icons.length == 0) {
+            return;
+        }
+        float cs = dp(46), cy = bh / 2f, w = icons.length * dp(38) + dp(8);
+        rect.set(x.w - dp(6) - w, cy - cs / 2f, x.w - dp(6), cy + cs / 2f);
+        p.setColor(x.surface);
+        canvas.drawRoundRect(rect, cs / 2f, cs / 2f, p);
+        for (int i = 0; i < icons.length; i++) {
+            icon(canvas, icons[i], rect.left + dp(4) + dp(19) + i * dp(38), cy, dp(9), fg);
+        }
+    }
+
+    private void glassTitle(Canvas canvas, Ctx x, float bh, int fg, String title) {
+        p.setColor(fg);
+        p.setTextSize(dp(17));
+        p.setFakeBoldText(true);
+        canvas.drawText(title, x.w / 2f - p.measureText(title) / 2f, bh / 2f + dp(6), p);
+        p.setFakeBoldText(false);
+    }
+
     private int bar(Canvas canvas, Ctx x, String title) {
         int bh = dp(session.intValue("components.appBar.heightDp", 56));
         int fill = session.colorChain(x.surface, "components.appBar.background");
@@ -622,14 +652,8 @@ public class BuilderPreviewView extends View {
         p.setColor(fill);
         canvas.drawRect(rect, p);
         add("appBar", rect);
-        p.setColor(fg);
-        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 18)));
-        p.setFakeBoldText(true);
-        canvas.drawText(title, dp(16), bh / 2f + dp(6), p);
-        p.setFakeBoldText(false);
-        p.setColor(fg);
-        icon(canvas, "more", x.w - dp(26), bh / 2f, dp(9), fg);
-        icon(canvas, "search", x.w - dp(60), bh / 2f, dp(9), fg);
+        glassTitle(canvas, x, bh, fg, title);
+        glassPill(canvas, x, bh, fg, "search", "more");
         return bh;
     }
 
@@ -1858,23 +1882,19 @@ public class BuilderPreviewView extends View {
             canvas.drawRect(rect, p);
         }
         add("appBar", new RectF(0, 0, x.w, bh));
-        icon(canvas, "back", dp(28), bh / 2f, dp(9), fg);
-        p.setColor(fg);
-        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 19)));
-        p.setFakeBoldText(true);
-        canvas.drawText(title, dp(72), bh / 2f + dp(6), p);
-        p.setFakeBoldText(false);
-        float ax = x.w - dp(26);
-        if (acts.contains("more")) {
-            icon(canvas, "more", ax, bh / 2f, dp(9), fg);
-            ax -= dp(34);
+        glassBack(canvas, x, bh, fg);
+        glassTitle(canvas, x, bh, fg, title);
+        java.util.ArrayList<String> ai = new java.util.ArrayList<>();
+        if (acts.contains("search")) {
+            ai.add("search");
         }
         if (acts.contains("trash")) {
-            icon(canvas, "trash", ax, bh / 2f, dp(9), fg);
+            ai.add("trash");
         }
-        if (acts.contains("search")) {
-            icon(canvas, "search", ax, bh / 2f, dp(9), fg);
+        if (acts.contains("more")) {
+            ai.add("more");
         }
+        glassPill(canvas, x, bh, fg, ai.toArray(new String[0]));
 
         List<PreviewScreens.Item> items = PreviewScreens.screen(scene);
         String hiddenKey = scene.startsWith("rows.") ? scene.substring(5) : null;
@@ -2539,16 +2559,10 @@ public class BuilderPreviewView extends View {
         p.setColor(session.colorChain(x.surface, "components.appBar.background"));
         canvas.drawRect(rect, p);
         add("appBar", rect);
-        p.setColor(fg);
-        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 17)));
-        p.setFakeBoldText(true);
-        canvas.drawText("Contacts", x.w / 2f - p.measureText("Contacts") / 2f, top / 2f + dp(6), p);
-        p.setFakeBoldText(false);
-        if (!res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(28), top / 2f, dp(24), fg)) {
-            icon(canvas, "more", x.w - dp(28), top / 2f, dp(9), fg);
-        }
-        if (!res(canvas, R.drawable.outline_header_search, x.w - dp(76), top / 2f, dp(24), fg)) {
-            icon(canvas, "search", x.w - dp(76), top / 2f, dp(9), fg);
+        glassTitle(canvas, x, top, fg, "Contacts");
+        glassPill(canvas, x, top, fg, "search", "more");
+        if (res(canvas, time ? R.drawable.msg_contacts_name : R.drawable.msg_contacts_time, x.w - dp(6) - dp(23), top / 2f, dp(24), fg)) {
+            // the sort icon replaces the drawn dots when the app drawable is there
         }
         String[] all = {"Aye Aye", "Ko Min", "Daw Mya", "Mg Mg", "Su Su", "Thura", "Zaw Zaw", "Hla Hla", "Min Min", "Nandar", "Kyaw Kyaw", "Ei Ei", "Phyo", "Htet Htet"};
         String[] names = all.clone();
@@ -2827,16 +2841,12 @@ public class BuilderPreviewView extends View {
         p.setColor(fillBar);
         canvas.drawRect(rect, p);
         add("appBar", new RectF(0, 0, x.w, bh));
-        icon(canvas, "back", dp(28), bh / 2f, dp(9), fg);
-        p.setColor(fg);
-        p.setTextSize(dp(session.intValue("tokens.typography.titleSizeSp", 19)));
-        p.setFakeBoldText(true);
-        canvas.drawText("Kuro Theme", dp(72), bh / 2f + dp(6), p);
-        p.setFakeBoldText(false);
+        glassBack(canvas, x, bh, fg);
+        glassTitle(canvas, x, bh, fg, "Kuro Theme");
         int top = bh;
         if ("on".equals(session.text("layout.themeStore.search", "on"))) {
-            icon(canvas, "search", x.w - dp(26), bh / 2f, dp(9), fg);
-            add("search", new RectF(x.w - dp(46), 0, x.w, bh));
+            glassPill(canvas, x, bh, fg, "search");
+            add("search", new RectF(x.w - dp(52), 0, x.w, bh));
         }
         top += dp(8);
         if ("on".equals(session.text("layout.themeStore.chips", "on"))) {
@@ -3209,29 +3219,37 @@ public class BuilderPreviewView extends View {
         }
         // pinned message with the translate row
         float py = dp(60);
-        rect.set(m - dp(2), py, x.w - m + dp(2), py + dp(92));
+        rect.set(0, py, x.w, py + dp(48));
         p.setColor(x.surface);
-        canvas.drawRoundRect(rect, dp(18), dp(18), p);
+        canvas.drawRect(rect, p);
         add("chatPanel", rect);
         p.setColor(x.accent);
-        canvas.drawRect(m + dp(10), py + dp(10), m + dp(13), py + dp(48), p);
+        canvas.drawRect(dp(13), py + dp(2), dp(16), py + dp(46), p);
         p.setFakeBoldText(true);
         p.setTextSize(dp(14));
-        canvas.drawText("Pinned Message", m + dp(24), py + dp(26), p);
+        canvas.drawText("Pinned Message", dp(23), py + dp(16), p);
         p.setFakeBoldText(false);
         p.setColor(x.text);
-        p.setTextSize(dp(13));
-        canvas.drawText("A pinned message from the channel…", m + dp(24), py + dp(44), p);
+        p.setTextSize(dp(14));
+        canvas.drawText("A pinned message from the channel…", dp(23), py + dp(35), p);
+        RectF pb = new RectF(x.w - dp(14) - dp(28), py + dp(10), x.w - dp(14), py + dp(38));
+        p.setColor((x.accent & 0x00FFFFFF) | 0x22000000);
+        canvas.drawRoundRect(pb, dp(14), dp(14), p);
+        add("button", pb);
+        // translate bar under the pinned bar
+        rect.set(0, py + dp(48), x.w, py + dp(84));
+        p.setColor(x.surface);
+        canvas.drawRect(rect, p);
         p.setColor(x.divider);
-        canvas.drawRect(m - dp(2), py + dp(56), x.w - m + dp(2), py + dp(57), p);
+        canvas.drawRect(0, py + dp(48), x.w, py + dp(49), p);
         p.setColor(x.accent);
         p.setFakeBoldText(true);
         p.setTextSize(dp(14));
         String tr = "Translate to English";
-        canvas.drawText(tr, x.w / 2f - p.measureText(tr) / 2f, py + dp(78), p);
+        canvas.drawText(tr, x.w / 2f - p.measureText(tr) / 2f, py + dp(72), p);
         p.setFakeBoldText(false);
         // posts
-        float y = py + dp(106);
+        float y = py + dp(98);
         float bw = x.w - dp(36);
         p.setTextSize(fs);
         String[] t1 = {"A sample post in the channel with a few", "lines of text to preview your theme."};
@@ -3513,6 +3531,24 @@ public class BuilderPreviewView extends View {
             canvas.drawLine(sd.centerX(), sd.centerY() + dp(4), sd.centerX() + dp(7), sd.centerY() - dp(3), p);
             p.setStyle(Paint.Style.FILL);
             p.setStrokeWidth(0);
+            if (group) {
+                // mention button with its counter, stacked above (20dp gap when a counter shows)
+                RectF mb = new RectF(sd.left, sd.top - dp(20) - dp(44), sd.right, sd.top - dp(20));
+                p.setColor(x.surface);
+                canvas.drawOval(mb, p);
+                add("button", mb);
+                p.setColor(x.icon);
+                p.setFakeBoldText(true);
+                p.setTextSize(dp(20));
+                canvas.drawText("@", mb.centerX() - p.measureText("@") / 2f, mb.centerY() + dp(7), p);
+                p.setFakeBoldText(false);
+                RectF cb = new RectF(mb.centerX() - dp(9), mb.top - dp(9), mb.centerX() + dp(9), mb.top + dp(9));
+                p.setColor(x.accent);
+                canvas.drawRoundRect(cb, dp(9), dp(9), p);
+                p.setColor(x.onAccent);
+                p.setTextSize(dp(11));
+                canvas.drawText("1", cb.centerX() - p.measureText("1") / 2f, cb.centerY() + dp(4), p);
+            }
         }
         rect.set(x.w - dp(10) - ih, iy, x.w - dp(10), iy + ih);
         p.setColor(x.surface);
