@@ -176,6 +176,50 @@ public final class KuroSkinManager {
         });
     }
 
+    /**
+     * The Theme Studio's preview: like preview(), but it only swaps the colour table (Theme.refreshThemeColors) and does NOT
+     * run notifyChanged(): no rebuildAllFragments, no reloadInterface, no kuroSkinChanged, no SkinAware dispatch. The caller
+     * refreshes the screens it hosts itself. Memory only; apply() and reset() still end it.
+     */
+    public void previewQuiet(String json) {
+        final SkinSpec parsed = SkinSpec.parse(json);
+        runOnMain(() -> {
+            preview = parsed;
+            refreshColorsOnly();
+        });
+    }
+
+    /** Ends previewQuiet() with the same guarantees (no rebuild of the app). */
+    public void endPreviewQuiet() {
+        runOnMain(() -> {
+            if (preview != null) {
+                preview = null;
+                refreshColorsOnly();
+            }
+        });
+    }
+
+    private void refreshColorsOnly() {
+        try {
+            Theme.refreshThemeColors(false, true);
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+    }
+
+    /** Colour for a Theme key from the APPLIED skin only (a preview is ignored), else 0. For screens that must not follow a preview. */
+    public int appliedColorOverride(int themeKey) {
+        SkinSpec a = loaded ? active : load();
+        return a.forMode(isDark()).keyOverrides().get(themeKey, 0);
+    }
+
+    /** The applied skin's accent (a preview is ignored), or the theme's own accent when it sets none. */
+    public int appliedAccent() {
+        SkinSpec a = loaded ? active : load();
+        int override = a.forMode(isDark()).accentColor;
+        return override != 0 ? override : org.telegram.ui.ActionBar.Theme.getColorWithoutSkin(org.telegram.ui.ActionBar.Theme.key_featuredStickers_addButton);
+    }
+
     private void refreshAfterPreviewChange() {
         try {
             Theme.refreshThemeColors(false, true);

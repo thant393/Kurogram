@@ -18,8 +18,10 @@ design document; this file is the working reference kept next to the code.
 
 ## Preview safety protocol
 `KuroSkinManager.preview(json)` is in-memory only. Rules the Builder must follow:
+The Studio previews through `PreviewSession` (see `docs/kuro-theme-studio-native-preview-architecture.md`), which uses the quiet
+`previewQuiet/endPreviewQuiet` and `LayoutManager.previewLayout/endPreviewLayout` (no persistence, no app rebuild).
 1. Never call `apply()` for a preview. Apply/publish happen only on an explicit user action.
-2. Call `endPreview()` on: leaving preview, leaving the Builder, cancelling an edit, `onPause` (app to background), and in `finally`/`catch`
+2. End the preview (`PreviewSession.end()`) on: leaving preview, leaving the Builder, cancelling an edit, `onPause` (app to background), and in `finally`/`catch`
    of any preview call that fails or throws.
 3. If the process dies, nothing was persisted, so the original theme is back on the next start (also covered by `SkinSafeMode`).
 

@@ -21,6 +21,25 @@ public class EditorTests {
         return new String(Files.readAllBytes(root.resolve(rel)), StandardCharsets.UTF_8);
     }
 
+    /** The text of the method whose declaration contains {@code sig} (brace matched), or null. */
+    static String body(String src, String sig) {
+        int i = src.indexOf(sig);
+        while (i >= 0) {
+            int open = src.indexOf('{', i), semi = src.indexOf(';', i);
+            if (open >= 0 && (semi < 0 || open < semi)) {
+                int d = 0, j = open;
+                for (; j < src.length(); j++) {
+                    char c = src.charAt(j);
+                    if (c == '{') d++;
+                    else if (c == '}' && --d == 0) break;
+                }
+                return src.substring(open, j + 1);
+            }
+            i = src.indexOf(sig, i + 1);
+        }
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
     public static void main(String[] args) throws Exception {
         root = Paths.get(args.length > 0 ? args[0] : ".").toAbsolutePath();
@@ -464,6 +483,59 @@ public class EditorTests {
             check(cl != null && cl.contains("Mine (copy)") && cl.contains("\"a-copy\"") && cl.contains("zzUnknown") && cl.contains("extra"), "clone keeps everything, renames");
             check(Presets.cloneOf(Presets.cloneOf(cl)).contains("Mine (copy)") && !Presets.cloneOf(cl).contains("(copy) (copy)"), "clone of a clone is not stacked");
             check(Presets.cloneOf("not json") == null, "clone of garbage is null");
+        }
+
+        // ---- preview session (Phase 1 of the native preview): memory only, coordinated, always restorable
+        {
+            final List<String> calls = new ArrayList<>();
+            final boolean[] failSkin = {false}, failLayout = {false};
+            PreviewSession.Backend fake = new PreviewSession.Backend() {
+                public void showSkin(String j) throws Exception { calls.add("skin"); if (failSkin[0]) throw new Exception("bad skin"); }
+                public void showLayout(String j) throws Exception { calls.add("layout"); if (failLayout[0]) throw new Exception("bad layout"); }
+                public void endSkin() { calls.add("endSkin"); }
+                public void endLayout() { calls.add("endLayout"); }
+            };
+            final int[] refreshes = {0};
+            PreviewSession ps = new PreviewSession(fake);
+            ps.setHostRefresher(new Runnable() { public void run() { refreshes[0]++; } });
+            check(ps.show("{}") == null && ps.isActive(), "preview show succeeds and is active");
+            check(calls.equals(Arrays.asList("skin", "layout")) && refreshes[0] == 1, "show calls skin+layout once each and refreshes the host once");
+            ps.show("{}");
+            check(calls.size() == 4 && !calls.contains("endSkin") && ps.isActive(), "repeated show updates without ending");
+            calls.clear(); refreshes[0] = 0;
+            ps.end();
+            check(calls.equals(Arrays.asList("endLayout", "endSkin")) && !ps.isActive() && refreshes[0] == 1, "end restores layout then skin and refreshes once");
+            calls.clear();
+            ps.end();
+            check(calls.isEmpty(), "end is idempotent");
+            failLayout[0] = true; calls.clear();
+            String err = ps.show("{}");
+            check(err != null && err.contains("bad layout") && !ps.isActive() && calls.contains("endSkin") && calls.contains("endLayout"), "layout failure leaves nothing shown");
+            failLayout[0] = false; failSkin[0] = true; calls.clear();
+            err = ps.show("{}");
+            check(err != null && !calls.contains("layout") && !ps.isActive(), "skin failure never shows a layout");
+            failSkin[0] = false; calls.clear();
+            ps.setHostRefresher(new Runnable() { public void run() { throw new RuntimeException("boom"); } });
+            check(ps.show("{}") == null && ps.isActive(), "host refresher exceptions do not break the preview");
+            ps.end();
+            check(!ps.isActive(), "preview ends even when the host refresher throws");
+            boolean persists = false;
+            for (java.lang.reflect.Method m : PreviewSession.Backend.class.getMethods()) {
+                String n = m.getName().toLowerCase();
+                if (n.contains("apply") || n.contains("save") || n.contains("persist") || n.contains("write") || n.contains("reset")) persists = true;
+            }
+            check(!persists, "Backend declares no apply/persist method");
+
+            String lm = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/layout/LayoutManager.java");
+            String km = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/KuroSkinManager.java");
+            String[] guarded = {body(lm, "previewLayout("), body(lm, "endPreviewLayout("), body(km, "previewQuiet("), body(km, "endPreviewQuiet("), body(km, "refreshColorsOnly(")};
+            String[] banned = {"prefs()", "rebuildAllFragments", "notifyChanged", "write(", "SkinNative", "apply("};
+            for (int i = 0; i < guarded.length; i++) {
+                check(guarded[i] != null && !guarded[i].isEmpty(), "preview method found " + i);
+                for (String b : banned) check(guarded[i] == null || !guarded[i].contains(b), "preview method " + i + " does not use " + b);
+            }
+            String pb = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/PreviewBackend.java");
+            check(!pb.contains("apply(") && !pb.contains("endPreview()") && !pb.contains(".preview("), "PreviewBackend only uses quiet memory-only calls");
         }
 
         System.out.println("editor tests: " + passed + " passed, " + failed + " failed");

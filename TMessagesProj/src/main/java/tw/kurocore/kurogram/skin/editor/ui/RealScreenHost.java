@@ -137,6 +137,14 @@ final class RealScreenHost extends FrameLayout {
         layout.onResume();
     }
 
+    /** Rebuilds only this host's own screens (they read the colours and layout when their views are built). */
+    void refresh() {
+        try {
+            layout.rebuildAllFragmentViews(true, true);
+        } catch (Throwable ignored) {
+        }
+    }
+
     void release() {
         try {
             layout.onPause();

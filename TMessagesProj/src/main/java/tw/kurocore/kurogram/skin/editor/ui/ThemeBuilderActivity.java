@@ -49,7 +49,7 @@ import tw.kurocore.kurogram.stickerstore.ThemePublisher;
  * The no-code Theme Builder. A simulated preview at the top (tap a part to select it), the settings of the selected part
  * below, undo/redo, Basic/Advanced, English/Burmese. The draft is the skin JSON itself ({@link ThemeDraft}); the engine's own
  * parser has the last word before anything is applied or uploaded. A real-app preview exists but is always temporary
- * ({@link PreviewGuard}). Phase 1: colours, gradient, light/dark, name.
+ * ({@link tw.kurocore.kurogram.skin.editor.PreviewSession}). Phase 1: colours, gradient, light/dark, name.
  */
 public class ThemeBuilderActivity extends BaseFragment {
     private static final String PREFS = "kuro_theme_builder";
@@ -74,7 +74,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     private final String startJson; // an existing theme to edit, or null
     private final tw.kurocore.kurogram.stickerstore.ThemeInfo editing; // its store entry when editing
     private final String startStyles; // the styles of a theme being edited (JSON list) or null
-    private final PreviewGuard guard = new PreviewGuard();
+    private final tw.kurocore.kurogram.skin.editor.PreviewSession guard = new tw.kurocore.kurogram.skin.editor.PreviewSession(new PreviewBackend());
     private EditorSession session;
     private BuilderPreviewView preview;
     private FrameLayout screenClip;
@@ -135,7 +135,14 @@ public class ThemeBuilderActivity extends BaseFragment {
         this.startJson = existingThemeJson;
         this.editing = editing;
         this.startStyles = stylesJson;
+        // the Studio's own chrome follows the APPLIED skin, never the draft being previewed
+        this.resourceProvider = APPLIED_ONLY;
     }
+
+    private static final Theme.ResourcesProvider APPLIED_ONLY = key -> {
+        int o = KuroSkinManager.get().appliedColorOverride(key);
+        return o != 0 ? o : Theme.getColorWithoutSkin(key);
+    };
 
     // ------------------------------------------------------------------ setup
 
@@ -1964,7 +1971,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 LinearLayout line = new LinearLayout(context);
                 line.setGravity(Gravity.CENTER_VERTICAL);
                 TextView name = text(context, session.catalog.itemLabel(items.get(i), session.lang()), 15, false);
-                name.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+                name.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
                 line.addView(name, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f));
                 for (String[] a : new String[][]{{"▲", "up"}, {"▼", "down"}, {"✕", "del"}}) {
                     TextView b = text(context, a[0], 18, true);
@@ -1985,7 +1992,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             }
             for (String opt : session.listAvailable(e.path)) {
                 TextView add = text(context, "＋ " + session.catalog.itemLabel(opt, session.lang()), 14, false);
-                add.setTextColor(KuroSkinManager.get().accent());
+                add.setTextColor(KuroSkinManager.get().appliedAccent());
                 add.setPadding(0, AndroidUtilities.dp(8), 0, AndroidUtilities.dp(8));
                 add.setOnClickListener(v -> {
                     report(session.active().listAdd(e.path, opt, session.listOrDefault(e.path).size()));
@@ -2062,7 +2069,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                     addLookRow(box, "      ● " + w.name, s.id, w.id, dialog, fill);
                 }
                 TextView addWay = text(context, "      ＋ " + tr("look.newWay"), 13, false);
-                addWay.setTextColor(KuroSkinManager.get().accent());
+                addWay.setTextColor(KuroSkinManager.get().appliedAccent());
                 addWay.setPadding(0, AndroidUtilities.dp(6), 0, AndroidUtilities.dp(6));
                 addWay.setOnClickListener(v -> askName(tr("look.newWay"), "", n -> {
                     String id = session.styles.addColorway(s.id, n);
@@ -2078,7 +2085,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 box.addView(addWay);
             }
             TextView add = text(context, "＋ " + tr("look.newStyle"), 14, true);
-            add.setTextColor(KuroSkinManager.get().accent());
+            add.setTextColor(KuroSkinManager.get().appliedAccent());
             add.setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(8));
             add.setOnClickListener(v -> askName(tr("look.newStyle"), "", n -> {
                 String id = session.styles.addStyle(n);
@@ -2103,7 +2110,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         line.setGravity(Gravity.CENTER_VERTICAL);
         boolean current = java.util.Objects.equals(sid, session.styleId()) && java.util.Objects.equals(wid, session.wayId());
         TextView name = text(context, (current ? "✓ " : "") + label, 15, current);
-        name.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        name.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
         name.setPadding(0, AndroidUtilities.dp(10), 0, AndroidUtilities.dp(10));
         name.setOnClickListener(v -> {
             session.setTarget(sid, wid);
@@ -2310,6 +2317,8 @@ public class ThemeBuilderActivity extends BaseFragment {
                 realHost = new RealScreenHost(getParentActivity(), session.scene());
                 realScene = session.scene();
                 screenClip.addView(realHost, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                final RealScreenHost host = realHost;
+                guard.setHostRefresher(host::refresh);
             } catch (Throwable t) {
                 realHost = null;
                 Toast.makeText(getParentActivity(), "Real screen preview isn't available here.", Toast.LENGTH_SHORT).show();
@@ -2318,6 +2327,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     }
 
     private void dropReal() {
+        guard.setHostRefresher(null);
         if (realHost != null) {
             screenClip.removeView(realHost);
             realHost.release();

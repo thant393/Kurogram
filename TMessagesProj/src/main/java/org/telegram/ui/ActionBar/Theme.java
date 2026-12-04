@@ -9223,6 +9223,11 @@ public class Theme {
         return getColorInternal(key, isDefault, ignoreAnimation);
     }
 
+    /** The theme's own colour for a key, ignoring any Kuro skin (applied or previewed). */
+    public static int getColorWithoutSkin(int key) {
+        return getColorInternal(key, null, false);
+    }
+
     private static int getColorInternal(int key, boolean[] isDefault, boolean ignoreAnimation) {
         if (SharedConfig.compactMode) {
             // compact mode swaps some message colors for its own keys, see getCompactColor
