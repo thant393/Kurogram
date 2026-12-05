@@ -90,7 +90,14 @@ jobs:
         # packaging only the chosen target(s) (see the comment there) instead of all four
         # ABIs plus the universal apk every run - this is what actually makes a
         # dev/testing run fast, not just which outputs get uploaded afterward.
-        run: ./gradlew ${{ inputs.variant == 'release' && 'assembleRelease' || 'assembleDebug' }} -PbuildAbi=${{ inputs.target }}
+        # Maven Central sometimes answers 429 (Too Many Requests) to shared CI runners: wait and retry instead of failing.
+        run: |
+          for attempt in 1 2 3 4; do
+            ./gradlew ${{ inputs.variant == 'release' && 'assembleRelease' || 'assembleDebug' }} -PbuildAbi=${{ inputs.target }} && exit 0
+            echo "::warning::Build attempt $attempt failed, retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Verify APKs are signed
         run: |
           for apk in TMessagesProj_App/build/outputs/apk/${{ inputs.variant }}/*.apk; do
