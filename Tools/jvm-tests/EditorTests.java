@@ -620,7 +620,16 @@ public class EditorTests {
             check(rsh.contains("a == MotionEvent.ACTION_DOWN"), "real screen claims the gesture so taps never reach the drawn picture");
         }
 
-        System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
+                {
+            String host = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/RealScreenHost.java")));
+            check(host.contains("new org.telegram.ui.UserInfoActivity()"), "rows.profile has a real screen");
+            // every scene the Studio lists is hosted for real except the drawn-only Components gallery
+            for (String sc : tw.kurocore.kurogram.skin.editor.BuilderText.SCENES) {
+                if (sc.equals("controls")) continue;
+                check(host.contains("case \"" + sc + "\":"), "scene hosted for real: " + sc);
+            }
+        }
+System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
 }

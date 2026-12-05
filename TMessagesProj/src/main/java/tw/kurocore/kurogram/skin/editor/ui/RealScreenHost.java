@@ -68,6 +68,7 @@ final class RealScreenHost extends FrameLayout {
             case "devices":
             case "powerSaving":
             case "language":
+            case "rows.profile":
                 return true;
             default:
                 return false;
@@ -122,6 +123,9 @@ final class RealScreenHost extends FrameLayout {
                 return new LiteModeSettingsActivity();
             case "language":
                 return new LanguageSelectActivity();
+            case "rows.profile":
+                // the real "Edit profile" screen; its fields are read-only here because taps are picks
+                return new org.telegram.ui.UserInfoActivity();
             default:
                 return new org.telegram.ui.MainTabsActivity().startingAt(0);
         }
