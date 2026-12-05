@@ -344,10 +344,14 @@ public class ThemeBuilderActivity extends BaseFragment {
                     measureChild(preview, wSpec, hSpec);
                     int w = preview.getMeasuredWidth(), h = preview.getMeasuredHeight();
                     setMeasuredDimension(w, h);
+                    // The app's screens reserve room for the system status bar. The phone has none, so the screen is made taller
+                    // by that much and moved up behind the clip, which puts its header where the real app has it.
+                    int sb = AndroidUtilities.statusBarHeight;
                     for (int i = 0; i < getChildCount(); i++) {
                         View c = getChildAt(i);
                         if (c != preview) {
-                            c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                            c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h + sb, View.MeasureSpec.EXACTLY));
+                            c.setTranslationY(-sb);
                         }
                     }
                 } else {
@@ -2434,6 +2438,9 @@ public class ThemeBuilderActivity extends BaseFragment {
         String err = guard.show(session.effectiveJson());
         if (err != null) {
             live = false;
+            if (!editMode) {
+                setEditMode(true); // a preview that cannot be shown puts you back in the editor, never on a dead Preview page
+            }
             refreshToolbar();
             if (getParentActivity() != null) {
                 Toast.makeText(getParentActivity(), tr("invalid") + err, Toast.LENGTH_LONG).show();
