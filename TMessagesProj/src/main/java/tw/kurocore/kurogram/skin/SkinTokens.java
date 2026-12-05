@@ -195,6 +195,11 @@ public final class SkinTokens {
         cellIconSizeDp = s.intValue("components.cell.iconSizeDp", -1);
         cellPressedColor = s.colorValue("components.cell.pressedColor");
         String sectionStyleName = s.stringValue("components.section.style", null);
+        if (sectionStyleName == null) {
+            // the Studio's "Settings groups: flat / card" also drives Telegram's own cards (glass has no native form: left alone)
+            String group = s.stringValue("screens.settings.groupStyle", null);
+            sectionStyleName = "flat".equals(group) || "card".equals(group) ? group : null;
+        }
         sectionStyle = "flat".equals(sectionStyleName) ? 0 : "card".equals(sectionStyleName) ? 1 : -1;
         sectionRadiusDp = s.intValue("components.section.radiusDp", -1);
         sectionGapDp = s.intValue("components.section.gapDp", -1);

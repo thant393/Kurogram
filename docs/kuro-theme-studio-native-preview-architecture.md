@@ -78,3 +78,12 @@ global Theme colour table limits listed above still apply.
   (`rows.profile` → the app's Edit profile screen). A JVM test guards this list.
 - NOT done: sample data for empty accounts (real screens show the account's own data) and retiring the drawn
   fallback. The fallback stays until native parity is verified on a device.
+
+## Engine wiring found while testing Phase 3/4
+
+- Native section cards only read `components.section.style`; the Studio's Settings "flat/card" writes
+  `screens.settings.groupStyle`. SkinTokens now falls back to groupStyle (flat/card) when section.style is unset.
+- `screens.chats.background` was already wired in DialogsActivity; the likely reason it did not show in the preview was
+  Day/Night (the phone's mode vs. the Studio's), fixed by the preview night override. Not device-verified.
+- Bottom bar fill goes through `key_glass_targetMainTabs` (solved against the page colour with glass alpha), so it can
+  look different from the exact colour chosen. Not changed; needs a device check.

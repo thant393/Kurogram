@@ -629,6 +629,10 @@ public class EditorTests {
                 check(host.contains("case \"" + sc + "\":"), "scene hosted for real: " + sc);
             }
         }
+        {
+            String tok = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/SkinTokens.java")));
+            check(tok.contains("screens.settings.groupStyle\", null)"), "groupStyle drives native section cards when section.style is unset");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
