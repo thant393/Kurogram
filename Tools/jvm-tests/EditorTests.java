@@ -490,7 +490,7 @@ public class EditorTests {
             final List<String> calls = new ArrayList<>();
             final boolean[] failSkin = {false}, failLayout = {false};
             PreviewSession.Backend fake = new PreviewSession.Backend() {
-                public void showSkin(String j) throws Exception { calls.add("skin"); if (failSkin[0]) throw new Exception("bad skin"); }
+                public void showSkin(String j, boolean night) throws Exception { calls.add(night ? "skin-night" : "skin"); if (failSkin[0]) throw new Exception("bad skin"); }
                 public void showLayout(String j) throws Exception { calls.add("layout"); if (failLayout[0]) throw new Exception("bad layout"); }
                 public void endSkin() { calls.add("endSkin"); }
                 public void endLayout() { calls.add("endLayout"); }
@@ -498,9 +498,9 @@ public class EditorTests {
             final int[] refreshes = {0};
             PreviewSession ps = new PreviewSession(fake);
             ps.setHostRefresher(new Runnable() { public void run() { refreshes[0]++; } });
-            check(ps.show("{}") == null && ps.isActive(), "preview show succeeds and is active");
+            check(ps.show("{}", false) == null && ps.isActive(), "preview show succeeds and is active");
             check(calls.equals(Arrays.asList("skin", "layout")) && refreshes[0] == 1, "show calls skin+layout once each and refreshes the host once");
-            ps.show("{}");
+            ps.show("{}", false);
             check(calls.size() == 4 && !calls.contains("endSkin") && ps.isActive(), "repeated show updates without ending");
             calls.clear(); refreshes[0] = 0;
             ps.end();
@@ -508,15 +508,19 @@ public class EditorTests {
             calls.clear();
             ps.end();
             check(calls.isEmpty(), "end is idempotent");
+            calls.clear();
+            ps.show("{}", true);
+            check(calls.contains("skin-night") && !calls.contains("skin"), "the preview carries Day / Night to the backend");
+            ps.end(); calls.clear();
             failLayout[0] = true; calls.clear();
-            String err = ps.show("{}");
+            String err = ps.show("{}", false);
             check(err != null && err.contains("bad layout") && !ps.isActive() && calls.contains("endSkin") && calls.contains("endLayout"), "layout failure leaves nothing shown");
             failLayout[0] = false; failSkin[0] = true; calls.clear();
-            err = ps.show("{}");
+            err = ps.show("{}", false);
             check(err != null && !calls.contains("layout") && !ps.isActive(), "skin failure never shows a layout");
             failSkin[0] = false; calls.clear();
             ps.setHostRefresher(new Runnable() { public void run() { throw new RuntimeException("boom"); } });
-            check(ps.show("{}") == null && ps.isActive(), "host refresher exceptions do not break the preview");
+            check(ps.show("{}", false) == null && ps.isActive(), "host refresher exceptions do not break the preview");
             ps.end();
             check(!ps.isActive(), "preview ends even when the host refresher throws");
             boolean persists = false;

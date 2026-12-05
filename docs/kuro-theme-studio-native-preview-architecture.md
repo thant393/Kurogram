@@ -64,3 +64,10 @@ Status: implemented, compile + JVM tests only, NOT verified on a device.
 - The inspector keeps the phone in view using the real component's outline rectangle.
 Limits: Day/Night in the Studio edits the night variant, but the real screens follow the phone's own current mode; the global Theme
 limits of Phase 1 still apply for the whole time the Studio is open on a hosted screen.
+
+## Day / Night in the real preview
+
+`PreviewSession.show(json, night)` passes the Studio's Day/Night choice to `KuroSkinManager.previewQuiet(json, night)`.
+While a preview is active, the skin is resolved with that mode (`dark()`), not the phone's. It is cleared by
+`endPreviewQuiet`. Only skin overrides follow it; Telegram's base theme (light/dark) is unchanged, and the
+global Theme colour table limits listed above still apply.

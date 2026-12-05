@@ -49,7 +49,16 @@ public final class KuroSkinManager {
         if (p == null) {
             p = loaded ? active : load(); // hot path (Theme.getColor): no locking once loaded
         }
-        return p.forMode(isDark());
+        return p.forMode(dark());
+    }
+
+    /** Day/Night the preview was asked to show, or null to follow the phone. Only meaningful while a preview is active. */
+    private volatile Boolean previewNight;
+
+    /** The mode the active look is shown in: the preview's own choice while previewing, else the phone's. */
+    private boolean dark() {
+        Boolean n = preview != null ? previewNight : null;
+        return n != null ? n : isDark();
     }
 
     private static boolean isDark() {
@@ -181,10 +190,11 @@ public final class KuroSkinManager {
      * run notifyChanged(): no rebuildAllFragments, no reloadInterface, no kuroSkinChanged, no SkinAware dispatch. The caller
      * refreshes the screens it hosts itself. Memory only; apply() and reset() still end it.
      */
-    public void previewQuiet(String json) {
+    public void previewQuiet(String json, boolean night) {
         final SkinSpec parsed = SkinSpec.parse(json);
         runOnMain(() -> {
             preview = parsed;
+            previewNight = night;
             refreshColorsOnly();
         });
     }
@@ -194,6 +204,7 @@ public final class KuroSkinManager {
         runOnMain(() -> {
             if (preview != null) {
                 preview = null;
+                previewNight = null;
                 refreshColorsOnly();
             }
         });

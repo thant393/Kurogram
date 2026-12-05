@@ -11,8 +11,8 @@ import tw.kurocore.kurogram.skin.editor.PreviewSession;
  */
 public final class PreviewBackend implements PreviewSession.Backend {
     @Override
-    public void showSkin(String skinJson) {
-        KuroSkinManager.get().previewQuiet(skinJson);
+    public void showSkin(String skinJson, boolean night) {
+        KuroSkinManager.get().previewQuiet(skinJson, night);
     }
 
     @Override

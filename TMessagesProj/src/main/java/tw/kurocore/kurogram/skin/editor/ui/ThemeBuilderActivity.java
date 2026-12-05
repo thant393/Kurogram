@@ -432,6 +432,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             session.setNight(!session.night());
             session.select(keep);
             refreshAll();
+            scheduleLive(); // the real screen follows Day / Night too
         });
         View divider = new View(context);
         divider.setBackgroundColor(LINE);
@@ -2483,7 +2484,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         if (!live) {
             return;
         }
-        String err = guard.show(session.effectiveJson());
+        String err = guard.show(session.effectiveJson(), session.night());
         if (err != null) {
             live = false;
             failedScene = session.scene(); // never leave a half-shown preview or a dead page: this scene is drawn instead

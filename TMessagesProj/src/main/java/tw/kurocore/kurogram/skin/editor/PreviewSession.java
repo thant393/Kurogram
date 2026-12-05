@@ -17,8 +17,8 @@ public final class PreviewSession {
 
     /** What a preview can do to the real app. Deliberately without any apply/persist method. */
     public interface Backend {
-        /** Shows the skin (memory only). Throws for an invalid skin; nothing may change then. */
-        void showSkin(String skinJson) throws Exception;
+        /** Shows the skin in Day or Night (memory only). Throws for an invalid skin; nothing may change then. */
+        void showSkin(String skinJson, boolean night) throws Exception;
 
         /** Shows the layout section of that skin (none = Telegram's own layout), memory only. Throws for an invalid layout. */
         void showLayout(String skinJson) throws Exception;
@@ -46,9 +46,9 @@ public final class PreviewSession {
     }
 
     /** Shows (or updates) the preview. Returns null on success, otherwise why it could not be shown (and nothing is left shown). */
-    public String show(String skinJson) {
+    public String show(String skinJson, boolean night) {
         try {
-            backend.showSkin(skinJson);
+            backend.showSkin(skinJson, night);
             active = true;
             backend.showLayout(skinJson);
         } catch (Throwable t) {
