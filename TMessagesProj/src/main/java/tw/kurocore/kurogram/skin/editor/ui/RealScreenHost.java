@@ -153,8 +153,84 @@ final class RealScreenHost extends FrameLayout {
         }
     }
 
+    /** Where a tap in the phone is reported when the Studio is picking parts on the real screen (host coordinates). */
+    interface TapListener {
+        void onTap(float x, float y);
+    }
+
+    private TapListener tapListener;
+    private boolean swallowed;
+    private final Runnable longPress = () -> {
+        // a long press would start a selection or open a menu in the app: it is a pick like any other tap
+        if (!moved && !swallowed && tapListener != null) {
+            swallowed = true;
+            cancelChildren(downX, downY);
+            tapListener.onTap(downX, downY);
+        }
+    };
+
+    /** Null = view-only like before (taps are cancelled). Set = every tap is a pick; scrolling up and down still works. */
+    void setTapListener(TapListener l) {
+        tapListener = l;
+        removeCallbacks(longPress);
+    }
+
+    private void cancelChildren(float x, float y) {
+        MotionEvent c = MotionEvent.obtain(android.os.SystemClock.uptimeMillis(), android.os.SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, x, y, 0);
+        super.dispatchTouchEvent(c);
+        c.recycle();
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (tapListener == null) {
+            return legacyDispatch(ev);
+        }
+        int a = ev.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN) {
+            swallowed = false;
+            downX = ev.getX();
+            downY = ev.getY();
+            moved = false;
+            removeCallbacks(longPress);
+            postDelayed(longPress, ViewConfiguration.getLongPressTimeout());
+        } else if (swallowed) {
+            return true; // the gesture was already turned into a pick or a cancel
+        }
+        switch (a) {
+            case MotionEvent.ACTION_MOVE: {
+                float dx = ev.getX() - downX, dy = ev.getY() - downY;
+                if (!moved && (Math.abs(dx) > slop || Math.abs(dy) > slop)) {
+                    moved = true;
+                    removeCallbacks(longPress);
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        // sideways would swipe between the app's tabs or open a drawer: not in the phone
+                        swallowed = true;
+                        cancelChildren(ev.getX(), ev.getY());
+                        return true;
+                    }
+                }
+                break;
+            }
+            case MotionEvent.ACTION_UP:
+                removeCallbacks(longPress);
+                if (!moved) {
+                    ev.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(ev);
+                    tapListener.onTap(downX, downY);
+                    return true;
+                }
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                removeCallbacks(longPress);
+                break;
+            default:
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean legacyDispatch(MotionEvent ev) {
+
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX = ev.getX();

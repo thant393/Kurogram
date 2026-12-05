@@ -83,6 +83,7 @@ public final class BuilderText {
         t("live", "Real app preview");
         t("live.on", "Real app preview is ON");
         t("live.off", "Real app preview is off");
+        t("nativeSelect", "Pick parts on the real app (experimental)");
         t("simulated", "Simulated preview: tap a part to edit it");
         t("selected", "Selected");
         t("noSettings", "This part has no settings in the current mode.");

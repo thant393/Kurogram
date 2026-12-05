@@ -538,6 +538,70 @@ public class EditorTests {
             check(!pb.contains("apply(") && !pb.contains("endPreview()") && !pb.contains(".preview("), "PreviewBackend only uses quiet memory-only calls");
         }
 
+        // ---- component registry (Phase 2): what a tap on the real app means, in the Studio's own component ids
+        {
+            Catalog rc = Catalog.fromJson(read("docs/skin-editor.catalog.json"));
+            for (String id : ComponentRegistry.knownIds()) check(rc.hasComponent(id), "registry id exists in the catalog: " + id);
+            check(ComponentRegistry.knownIds().contains(ComponentRegistry.FALLBACK), "registry knows its fallback");
+            float dens = 3f;
+            java.util.List<ComponentRegistry.Node> p = new ArrayList<>();
+            p.add(new ComponentRegistry.Node(Arrays.asList("DialogCell", "FrameLayout"), 1080, 216, 40, 30, false));
+            p.add(new ComponentRegistry.Node("RecyclerListView", 1080, 1800, 40, 330, false));
+            p.add(new ComponentRegistry.Node("RealRoot", 1080, 2000, 40, 330, false));
+            check("chatRow.avatar".equals(ComponentRegistry.resolve("chats", p, dens).id), "tap on a chat avatar");
+            p.set(0, new ComponentRegistry.Node("DialogCell", 1080, 216, 400, 30, false));
+            check("chatRow.title".equals(ComponentRegistry.resolve("chats", p, dens).id), "tap on a chat title");
+            p.set(0, new ComponentRegistry.Node("DialogCell", 1080, 216, 1050, 30, false));
+            check("chatRow.time".equals(ComponentRegistry.resolve("chats", p, dens).id), "tap on the chat time");
+            p.set(0, new ComponentRegistry.Node("DialogCell", 1080, 216, 400, 170, false));
+            check("chatRow.preview".equals(ComponentRegistry.resolve("chats", p, dens).id), "tap on the chat preview");
+            p.set(0, new ComponentRegistry.Node("DialogCell", 1080, 216, 1060, 170, false));
+            check("chatRow.badge".equals(ComponentRegistry.resolve("chats", p, dens).id), "tap on the unread badge");
+            p.set(0, new ComponentRegistry.Node("DialogCell", 1080, 216, 400, 170, true));
+            check("chatList.archiveRow".equals(ComponentRegistry.resolve("chats", p, dens).id), "the archive folder row is not a chat row");
+            ComponentRegistry.Zone z = ComponentRegistry.resolve("chats", p, dens);
+            check(z.anchor == 0 && z.right <= 1080 && z.bottom <= 216, "zone is inside the anchor view");
+            // a view inside the tab bar means an item, the bar itself the bar
+            java.util.List<ComponentRegistry.Node> tabs = new ArrayList<>();
+            tabs.add(new ComponentRegistry.Node("ImageView", 60, 60, 10, 10, false));
+            tabs.add(new ComponentRegistry.Node("TabItemView", 200, 150, 40, 40, false));
+            tabs.add(new ComponentRegistry.Node(Arrays.asList("MainTabsLayout", "AnimatedLinearLayout"), 900, 160, 240, 40, false));
+            tabs.add(new ComponentRegistry.Node("RealRoot", 1080, 2000, 240, 1800, false));
+            ComponentRegistry.Zone item = ComponentRegistry.resolve("chats", tabs, dens);
+            check("bottomTabs.item".equals(item.id) && item.anchor == 1, "tap inside the tab bar picks the item it is on");
+            check("bottomTabs".equals(ComponentRegistry.resolve("chats", tabs.subList(2, 4), dens).id), "tap on the tab bar itself");
+            java.util.List<ComponentRegistry.Node> bar = new ArrayList<>();
+            bar.add(new ComponentRegistry.Node("ActionBar", 1080, 200, 10, 10, false));
+            bar.add(new ComponentRegistry.Node("RealRoot", 1080, 2000, 10, 10, false));
+            check("chatList.header".equals(ComponentRegistry.resolve("chats", bar, dens).id), "chats top bar");
+            check("chatHeader".equals(ComponentRegistry.resolve("chat", bar, dens).id), "chat top bar");
+            check("appBar".equals(ComponentRegistry.resolve("settings", bar, dens).id), "other screens' top bar");
+            java.util.List<ComponentRegistry.Node> rows = new ArrayList<>();
+            rows.add(new ComponentRegistry.Node(Arrays.asList("TextCell", "FrameLayout"), 1000, 130, 10, 10, false));
+            rows.add(new ComponentRegistry.Node("RealRoot", 1080, 2000, 10, 10, false));
+            check("settingsRow".equals(ComponentRegistry.resolve("settings", rows, dens).id), "settings row");
+            check("cell".equals(ComponentRegistry.resolve("contacts", rows, dens).id), "other screens' plain row");
+            java.util.List<ComponentRegistry.Node> bubble = new ArrayList<>();
+            bubble.add(new ComponentRegistry.Node("ChatMessageCell", 800, 200, 10, 10, true));
+            bubble.add(new ComponentRegistry.Node("RealRoot", 1080, 2000, 10, 10, false));
+            check("bubble.out".equals(ComponentRegistry.resolve("chat", bubble, dens).id), "outgoing bubble");
+            bubble.set(0, new ComponentRegistry.Node("ChatMessageCell", 800, 200, 10, 10, false));
+            check("bubble.in".equals(ComponentRegistry.resolve("chat", bubble, dens).id), "incoming bubble");
+            java.util.List<ComponentRegistry.Node> blank = new ArrayList<>();
+            blank.add(new ComponentRegistry.Node("View", 1080, 400, 10, 10, false));
+            blank.add(new ComponentRegistry.Node("RealRoot", 1080, 2000, 10, 10, false));
+            ComponentRegistry.Zone bg = ComponentRegistry.resolve("chats", blank, dens);
+            check("screenBackground".equals(bg.id) && bg.anchor == 1, "nothing known under the tap = screen background");
+            check(ComponentRegistry.resolve("chats", new ArrayList<ComponentRegistry.Node>(), dens).id.equals("screenBackground"), "empty path is the screen background");
+            for (String id : ComponentRegistry.knownIds()) {
+                float[] rr = ComponentRegistry.rectFor(id, new ComponentRegistry.Node("X", 500, 100, 0, 0, false), 2f);
+                check(rr[0] >= 0 && rr[1] >= 0 && rr[2] <= 500 && rr[3] <= 100 && rr[2] >= rr[0] && rr[3] >= rr[1], "rect inside the view for " + id);
+            }
+            check(ComponentRegistry.typesFor("chats", "chatRow.title").contains("DialogCell") && ComponentRegistry.typesFor("chats", "bottomTabs").contains("MainTabsLayout"), "types to find a component again");
+            String reg = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ComponentRegistry.java");
+            check(!reg.contains("import android") && !reg.contains("import org.telegram"), "registry has no Android dependency");
+        }
+
         System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

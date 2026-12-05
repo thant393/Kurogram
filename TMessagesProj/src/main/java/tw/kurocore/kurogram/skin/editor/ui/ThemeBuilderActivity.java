@@ -110,6 +110,9 @@ public class ThemeBuilderActivity extends BaseFragment {
     private boolean inspecting;   // a part (or the global colours) is open in the inspector; otherwise the 3-tab bar shows
     private boolean globalPanel;  // the inspector shows only the quick global colours
     private static final String[] GLOBAL_COLORS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary"};
+    private boolean nativeSelect;            // experimental: tap parts of the real app screen in Preview to open them in the inspector
+    private NativeSelectionLayer nativeLayer;
+    private TextView nativeItem;
     private TextView readItem, liveItem, lookItem; // entries of the three-dots menu whose words change
     private int sheetState; // 0 collapsed, 1 half, 2 full
     private android.animation.ValueAnimator sheetAnim;
@@ -158,12 +161,23 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
+    private static final String KEY_NATIVE_SELECT = "native_select";
+
+    /** The inspector is open for editing, or for a part picked on the real app screen. */
+    private boolean sheetAllowed() {
+        return editMode || (nativeSelect && realHost != null);
+    }
+
     private SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     @Override
     public boolean onFragmentCreate() {
+        try {
+            nativeSelect = prefs().getBoolean(KEY_NATIVE_SELECT, false);
+        } catch (Throwable ignored) {
+        }
         try {
             RuleSet rules = RuleSet.fromManifest(readAsset("kuro/skin-rules.manifest.json"));
             Catalog catalog = Catalog.fromJson(readAsset("kuro/skin-editor.catalog.json"));
@@ -229,6 +243,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         more.addSubItem(12, tr("rename"));
         readItem = more.addSubItem(16, tr("contrast.title"));
         liveItem = more.addSubItem(17, tr("live"));
+        nativeItem = more.addSubItem(25, tr("nativeSelect"));
         more.addSubItem(18, tr("use"));
         more.addSubItem(19, tr("startOver"));
         if (editing != null) {
@@ -268,6 +283,14 @@ public class ThemeBuilderActivity extends BaseFragment {
                         break;
                     case 17:
                         setLive(!live);
+                        break;
+                    case 25:
+                        nativeSelect = !nativeSelect;
+                        prefs().edit().putBoolean(KEY_NATIVE_SELECT, nativeSelect).apply();
+                        dropReal();
+                        syncReal();
+                        applySheet(false);
+                        refreshToolbar();
                         break;
                     case 18:
                         useOnPhone();
@@ -349,9 +372,11 @@ public class ThemeBuilderActivity extends BaseFragment {
                     int sb = AndroidUtilities.statusBarHeight;
                     for (int i = 0; i < getChildCount(); i++) {
                         View c = getChildAt(i);
-                        if (c != preview) {
+                        if (c instanceof RealScreenHost) {
                             c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h + sb, View.MeasureSpec.EXACTLY));
                             c.setTranslationY(-sb);
+                        } else if (c != preview) {
+                            c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
                         }
                     }
                 } else {
@@ -907,7 +932,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         lp.height = px;
         sheet.setLayoutParams(lp);
         LinearLayout.LayoutParams cp = (LinearLayout.LayoutParams) canvasArea.getLayoutParams();
-        cp.bottomMargin = editMode && inspecting ? px : editMode ? AndroidUtilities.dp(IDLE_DP) : 0;
+        cp.bottomMargin = sheetAllowed() && inspecting ? px : editMode ? AndroidUtilities.dp(IDLE_DP) : 0;
         canvasArea.setLayoutParams(cp);
     }
 
@@ -935,7 +960,10 @@ public class ThemeBuilderActivity extends BaseFragment {
         if (sheet == null) {
             return;
         }
-        boolean showSheet = editMode && (inspecting || wide);
+        boolean showSheet = sheetAllowed() && (inspecting || wide);
+        if (nativeLayer != null && !inspecting) {
+            nativeLayer.clear();
+        }
         sheet.setVisibility(showSheet ? View.VISIBLE : View.GONE);
         idleBar.setVisibility(editMode && !inspecting ? View.VISIBLE : View.GONE);
         if (!wide) {
@@ -979,7 +1007,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         float avail = canvasArea.getHeight() - top - AndroidUtilities.dp(10);
         float phoneH = phone.getHeight();
         float a = 0, b = phoneH;
-        android.graphics.RectF sel = wide && editMode && inspecting && !"global".equals(session.selected()) && !"screenBackground".equals(session.selected())
+        android.graphics.RectF sel = wide && sheetAllowed() && inspecting && !"global".equals(session.selected()) && !"screenBackground".equals(session.selected())
                 ? preview.selectedBounds() : null;
         if (sel != null) {
             float pad = AndroidUtilities.dp(6);
@@ -1114,6 +1142,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         if (readItem != null) {
             readItem.setText(tr("contrast.title") + (issues > 0 ? "  \u26A0 " + issues : "  \u2713"));
             liveItem.setText(tr("live") + (live ? "  \u2713" : ""));
+            nativeItem.setText(tr("nativeSelect") + (nativeSelect ? "  \u2713" : ""));
             lookItem.setText(tr("look") + ": " + lookName());
         }
         screensTab.setText("\u25A6   " + tr("scene." + session.scene()) + "  \u25BE");
@@ -1157,6 +1186,9 @@ public class ThemeBuilderActivity extends BaseFragment {
         refreshToolbar();
         preview.invalidate();
         buildComponents();
+        if (nativeLayer != null && !id.equals(nativeLayer.selectedId())) {
+            relocateNative(); // picked from the list: outline it on the real screen too
+        }
         if (phone != null) {
             phone.post(() -> fitCanvas(true));
         }
@@ -2396,7 +2428,16 @@ public class ThemeBuilderActivity extends BaseFragment {
                 realScene = session.scene();
                 screenClip.addView(realHost, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
                 final RealScreenHost host = realHost;
-                guard.setHostRefresher(host::refresh);
+                guard.setHostRefresher(() -> {
+                    host.refresh();
+                    host.post(this::relocateNative);
+                });
+                if (nativeSelect) {
+                    nativeLayer = new NativeSelectionLayer(getParentActivity());
+                    screenClip.addView(nativeLayer, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                    nativeLayer.attachTo(host);
+                    host.setTapListener(this::onNativeTap);
+                }
             } catch (Throwable t) {
                 realHost = null;
                 Toast.makeText(getParentActivity(), "Real screen preview isn't available here.", Toast.LENGTH_SHORT).show();
@@ -2404,9 +2445,38 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
+    /** A tap on the real screen: the registry says which component it was, and the inspector opens on it like on the drawn phone. */
+    private void onNativeTap(float x, float y) {
+        if (realHost == null || nativeLayer == null) {
+            return;
+        }
+        NativeSelectionLayer.Pick pick = NativeSelectionLayer.pick(session.scene(), realHost, x, y);
+        String id = pick.zone.id;
+        if (!session.catalog.hasComponent(id)) {
+            id = tw.kurocore.kurogram.skin.editor.ComponentRegistry.FALLBACK;
+        }
+        nativeLayer.select(pick, session.catalog.componentLabel(id, session.lang()));
+        onPicked(id);
+    }
+
+    /** After the real screen was rebuilt (an edit) or another part was chosen from the list: draw the outline on the same component again. */
+    private void relocateNative() {
+        if (nativeLayer == null || !inspecting || globalPanel || session.selected() == null) {
+            return;
+        }
+        String id = session.selected();
+        nativeLayer.locate(session.scene(), id, session.catalog.componentLabel(id, session.lang()));
+    }
+
     private void dropReal() {
         guard.setHostRefresher(null);
+        if (nativeLayer != null) {
+            nativeLayer.detach();
+            screenClip.removeView(nativeLayer);
+            nativeLayer = null;
+        }
         if (realHost != null) {
+            realHost.setTapListener(null);
             screenClip.removeView(realHost);
             realHost.release();
             realHost = null;

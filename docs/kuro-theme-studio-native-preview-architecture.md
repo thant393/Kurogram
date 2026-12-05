@@ -33,3 +33,20 @@ Not solved (inherent to the engine; needs device verification):
 `Tools/jvm-tests/EditorTests.java` ("preview session"): show/refresh counts, update without end, end restores and is idempotent,
 failure paths leave nothing shown, no apply/persist method in Backend, source guards that the preview methods contain no
 `prefs()`, `rebuildAllFragments`, `notifyChanged`, `write(`, `SkinNative`, `apply(`.
+
+## Phase 2: native component selection (behind a flag)
+Status: implemented, compile + JVM tests only, NOT verified on a device. The old Canvas / Edit / Preview flow is unchanged and stays the fallback.
+
+- Flag: three-dots menu → "Pick parts on the real app (experimental)" (SharedPreferences `native_select`, default off).
+- When on and the real app preview is showing (Preview mode, a hosted scene), every tap in the phone is a pick; up/down scrolling still works.
+  Sideways swipes are swallowed (they would change the app's tabs) and a long press is treated as a pick, never passed to the app.
+- `skin/editor/ComponentRegistry` (pure Java, tested): from the views under the tap (deepest first) to a Catalog component id, with zones
+  inside a view (chat row avatar / title / preview / time / badge, story create vs avatar). No match = `screenBackground`.
+  It only answers with ids the Catalog already has (a test checks this), so the inspector, Catalog, RuleSet and SkinSpec/LayoutSpec are unchanged.
+- `ui/NativeSelectionLayer`: describes the views to the registry, draws the outline above the real screen, never takes a touch, follows the
+  anchor view while the list scrolls. After an edit rebuilds the hosted screen it finds the component again by view type
+  (so it may outline another row of the same kind), and picking from the left list outlines the first matching view.
+- `RealScreenHost.setTapListener` carries the tap; the inspector sheet is allowed in Preview mode only while this flag is on and a screen is hosted.
+Known limits: views the registry has no rule for (search field, floating buttons whose class names are not matched, profile header, most
+Settings sub-screens) resolve to the screen background or their cell kind; fitting the phone above the sheet still uses the drawn
+phone's bounds, not the real view's. Phase 3 (single phone, remove Edit/Preview split) is not started.
