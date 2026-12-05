@@ -92,13 +92,14 @@ public class ThemeBuilderActivity extends BaseFragment {
     private static final int BLUE_SOFT = 0xFFEAF2FF;
 
     private boolean wide;
-    private boolean editMode = true;
+    // The Edit/Preview split is retired: the phone is always the editor. Kept as a constant until the drawn canvas is retired (Phase 5).
+    private final boolean editMode = true;
     private FrameLayout root;
     private LinearLayout col, sheet, sectionRow, list;
     private FrameLayout canvasArea;
     private ScrollView inspScroll;
     private HorizontalScrollView sectionScroll;
-    private TextView dayBtn, editBtn, viewBtn, warnChip, stateChip, liveBtn, hint, sheetTitle, sheetPlace, screensTab;
+    private TextView dayBtn, warnChip, stateChip, simpleChip, hint, sheetTitle, sheetPlace, screensTab;
     private org.telegram.ui.ActionBar.ActionBarMenuItem undoItem, redoItem;
     private LinearLayout idleBar, pill;
     private FrameLayout canvasFrame;
@@ -110,10 +111,11 @@ public class ThemeBuilderActivity extends BaseFragment {
     private boolean inspecting;   // a part (or the global colours) is open in the inspector; otherwise the 3-tab bar shows
     private boolean globalPanel;  // the inspector shows only the quick global colours
     private static final String[] GLOBAL_COLORS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary"};
-    private boolean nativeSelect;            // experimental: tap parts of the real app screen in Preview to open them in the inspector
+    private boolean classic;                 // the drawn preview instead of the real app screen (escape hatch, from the three-dots menu)
+    private String failedScene;              // a scene whose real preview could not be shown; it stays drawn until another scene is opened
     private NativeSelectionLayer nativeLayer;
-    private TextView nativeItem;
-    private TextView readItem, liveItem, lookItem; // entries of the three-dots menu whose words change
+    private TextView classicItem;
+    private TextView readItem, lookItem; // entries of the three-dots menu whose words change
     private int sheetState; // 0 collapsed, 1 half, 2 full
     private android.animation.ValueAnimator sheetAnim;
     private StudioModel.Section section = StudioModel.Section.APPEARANCE;
@@ -123,7 +125,6 @@ public class ThemeBuilderActivity extends BaseFragment {
     private final java.util.Set<String> collapsedLayers = new java.util.HashSet<>();
     private boolean publishing;
     private boolean live;
-    private final Runnable livePush = this::pushLive;
     private final Runnable autosave = this::saveDraft;
 
     public ThemeBuilderActivity() {
@@ -161,11 +162,11 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
-    private static final String KEY_NATIVE_SELECT = "native_select";
+    private static final String KEY_CLASSIC = "classic_preview";
 
     /** The inspector is open for editing, or for a part picked on the real app screen. */
     private boolean sheetAllowed() {
-        return editMode || (nativeSelect && realHost != null);
+        return true; // one phone: the inspector is always available
     }
 
     private SharedPreferences prefs() {
@@ -175,7 +176,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     @Override
     public boolean onFragmentCreate() {
         try {
-            nativeSelect = prefs().getBoolean(KEY_NATIVE_SELECT, false);
+            classic = prefs().getBoolean(KEY_CLASSIC, false);
         } catch (Throwable ignored) {
         }
         try {
@@ -221,11 +222,17 @@ public class ThemeBuilderActivity extends BaseFragment {
     @Override
     public void onPause() {
         // app to background: the real-app preview must not outlive the Builder being on screen
-        if (live) {
-            setLive(false);
-        }
+        endLive();
         saveDraft();
         super.onPause();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (fragmentView != null && session != null) {
+            syncReal(); // the preview comes back with the Studio
+        }
     }
 
     // ------------------------------------------------------------------ the studio shell
@@ -242,8 +249,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         org.telegram.ui.ActionBar.ActionBarMenuItem more = menu.addItem(2, R.drawable.ic_ab_other);
         more.addSubItem(12, tr("rename"));
         readItem = more.addSubItem(16, tr("contrast.title"));
-        liveItem = more.addSubItem(17, tr("live"));
-        nativeItem = more.addSubItem(25, tr("nativeSelect"));
+        classicItem = more.addSubItem(25, tr("classicPreview"));
         more.addSubItem(18, tr("use"));
         more.addSubItem(19, tr("startOver"));
         if (editing != null) {
@@ -281,16 +287,13 @@ public class ThemeBuilderActivity extends BaseFragment {
                     case 16:
                         warningsDialog();
                         break;
-                    case 17:
-                        setLive(!live);
-                        break;
                     case 25:
-                        nativeSelect = !nativeSelect;
-                        prefs().edit().putBoolean(KEY_NATIVE_SELECT, nativeSelect).apply();
-                        dropReal();
-                        syncReal();
+                        classic = !classic;
+                        failedScene = null;
+                        prefs().edit().putBoolean(KEY_CLASSIC, classic).apply();
+                        inspecting = false;
                         applySheet(false);
-                        refreshToolbar();
+                        refreshAll();
                         break;
                     case 18:
                         useOnPhone();
@@ -430,19 +433,18 @@ public class ThemeBuilderActivity extends BaseFragment {
             session.select(keep);
             refreshAll();
         });
-        editBtn = pillButton(context, "\u270E", tr("mode.edit"), v -> setEditMode(true));
-        viewBtn = pillButton(context, "\u25B6", tr("mode.preview"), v -> setEditMode(false));
         View divider = new View(context);
         divider.setBackgroundColor(LINE);
-        // the Day/Night switch lives in the bottom bar; only the way back from Preview floats over the canvas
-        editBtn.setText("\u270E  " + tr("mode.edit"));
-        editBtn.setTextSize(14);
-        editBtn.setTypeface(AndroidUtilities.bold());
-        editBtn.setTextColor(0xFFFFFFFF);
-        editBtn.setBackground(shape(BLUE, 19, 0));
-        editBtn.setElevation(AndroidUtilities.dp(4));
-        editBtn.setPadding(AndroidUtilities.dp(16), 0, AndroidUtilities.dp(16), 0);
-        root.addView(editBtn, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 38, Gravity.TOP | Gravity.END, 0, 8, 12 + (wide ? PANEL_DP : 0), 0));
+        // a small note, top right, while the phone shows the drawn picture instead of the app's own screen
+        simpleChip = new TextView(context);
+        simpleChip.setTextSize(12);
+        simpleChip.setTypeface(AndroidUtilities.bold());
+        simpleChip.setTextColor(0xFF6B7280);
+        simpleChip.setGravity(Gravity.CENTER);
+        simpleChip.setText(tr("simplified"));
+        simpleChip.setBackground(shape(0xFFFFFFFF, 15, 0xFFD5DAE3));
+        simpleChip.setPadding(AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12), 0);
+        root.addView(simpleChip, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 30, Gravity.TOP | Gravity.END, 0, 10, 12 + (wide ? PANEL_DP : 0), 0));
 
         // a small badge instead of a banner: it opens the details only when tapped
         warnChip = new TextView(context);
@@ -478,22 +480,8 @@ public class ThemeBuilderActivity extends BaseFragment {
         hint.setGravity(Gravity.CENTER);
         hint.setBackground(shape(0xE6FFFFFF, 14, 0));
         hint.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(5), AndroidUtilities.dp(12), AndroidUtilities.dp(5));
-        liveBtn = new TextView(context);
-        liveBtn.setTextSize(14);
-        liveBtn.setTypeface(AndroidUtilities.bold());
-        liveBtn.setGravity(Gravity.CENTER);
-        liveBtn.setElevation(AndroidUtilities.dp(3));
-        liveBtn.setPadding(AndroidUtilities.dp(18), 0, AndroidUtilities.dp(18), 0);
-        liveBtn.setOnClickListener(v -> {
-            if (live) {
-                setEditMode(true); // closing the preview lands in the editor, no extra tap on Edit
-            } else {
-                setLive(true);
-            }
-        });
         FrameLayout.LayoutParams hp = LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, wide ? PANEL_DP : 0, 14);
         canvasArea.addView(hint, hp);
-        canvasArea.addView(liveBtn, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 42, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, 14));
 
         buildSheet(context);
         buildIdleBar(context);
@@ -545,16 +533,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         colours.setPadding(AndroidUtilities.dp(14), 0, AndroidUtilities.dp(14), 0);
         colours.setOnClickListener(v -> openGlobalColors());
         idleBar.addView(colours, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 44, 0, 0, 8, 0));
-        TextView run = new TextView(context);
-        run.setText("\u25B6  " + tr("preview"));
-        run.setTextSize(14);
-        run.setTextColor(0xFFFFFFFF);
-        run.setTypeface(AndroidUtilities.bold());
-        run.setGravity(Gravity.CENTER);
-        run.setBackground(shape(BLUE, 22, 0));
-        run.setPadding(AndroidUtilities.dp(16), 0, AndroidUtilities.dp(16), 0);
-        run.setOnClickListener(v -> setEditMode(false));
-        idleBar.addView(run, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 44, 0, 0, 4, 0));
         root.addView(idleBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, IDLE_DP, Gravity.BOTTOM, 0, 0, wide ? PANEL_DP : 0, 0));
     }
 
@@ -980,21 +958,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         fitCanvas(animate);
     }
 
-    private void setEditMode(boolean edit) {
-        if (editMode == edit) {
-            return;
-        }
-        editMode = edit;
-        preview.setEditMode(edit);
-        if (!edit) {
-            sheetState = Math.min(sheetState, 1);
-        }
-        // Preview = the real app wearing this theme (view-only); Edit goes back to the drawn editor.
-        setLive(!edit);
-        applySheet(false);
-        refreshToolbar();
-    }
-
     /**
      * Keeps what matters in view: the whole phone when nothing is selected, or the selected part when the inspector is open.
      * The phone is shifted up first and shrunk only when the part is taller than the room left above the sheet.
@@ -1008,7 +971,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         float phoneH = phone.getHeight();
         float a = 0, b = phoneH;
         android.graphics.RectF sel = wide && sheetAllowed() && inspecting && !"global".equals(session.selected()) && !"screenBackground".equals(session.selected())
-                ? preview.selectedBounds() : null;
+                ? (nativeLayer != null ? nativeLayer.currentRect() : preview.selectedBounds()) : null;
         if (sel != null) {
             float pad = AndroidUtilities.dp(6);
             a = pad + sel.top - AndroidUtilities.dp(8);
@@ -1119,6 +1082,8 @@ public class ThemeBuilderActivity extends BaseFragment {
     }
 
     private void refreshToolbar() {
+        syncReal(); // first: the chips below depend on whether the real screen is shown
+
         actionBar.setTitle(themeName());
         actionBar.setSubtitle(tr(editing != null ? "draft.published" : "draft.saved") + (session.onBase() ? "" : "  \u00B7  " + lookName()));
         dayBtn.setText(session.night() ? "\uD83C\uDF19" : "\u2600");
@@ -1127,13 +1092,13 @@ public class ThemeBuilderActivity extends BaseFragment {
         dayBtn.setTextColor(session.night() ? 0xFFFFFFFF : INK);
         undoItem.setAlpha(session.active().canUndo() ? 1f : 0.35f);
         redoItem.setAlpha(session.active().canRedo() ? 1f : 0.35f);
-        editBtn.setVisibility(editMode ? View.GONE : View.VISIBLE);
         int issues = session.readability().size();
         warnChip.setVisibility(issues > 0 && editMode ? View.VISIBLE : View.GONE);
         warnChip.setText("\u26A0 " + issues);
         warnChip.setContentDescription(tr("contrast.low"));
         final boolean botScene = "chat.bot".equals(session.scene());
-        stateChip.setVisibility(("chats".equals(session.scene()) || botScene) && editMode ? View.VISIBLE : View.GONE);
+        stateChip.setVisibility(("chats".equals(session.scene()) || botScene) && realHost == null ? View.VISIBLE : View.GONE);
+        simpleChip.setVisibility(realHost == null ? View.VISIBLE : View.GONE);
         int st = preview == null ? 0 : preview.chatsState();
         stateChip.setText(botScene ? tr("botState." + (st == 1 ? 1 : 0)) : tr("chatsState." + Math.min(st, 3)));
         FrameLayout.LayoutParams slp = (FrameLayout.LayoutParams) stateChip.getLayoutParams();
@@ -1141,18 +1106,12 @@ public class ThemeBuilderActivity extends BaseFragment {
         stateChip.setLayoutParams(slp);
         if (readItem != null) {
             readItem.setText(tr("contrast.title") + (issues > 0 ? "  \u26A0 " + issues : "  \u2713"));
-            liveItem.setText(tr("live") + (live ? "  \u2713" : ""));
-            nativeItem.setText(tr("nativeSelect") + (nativeSelect ? "  \u2713" : ""));
+            classicItem.setText(tr("classicPreview") + (classic ? "  \u2713" : ""));
             lookItem.setText(tr("look") + ": " + lookName());
         }
         screensTab.setText("\u25A6   " + tr("scene." + session.scene()) + "  \u25BE");
-        hint.setText(live ? tr("live.on") : tr("tapHint"));
-        hint.setVisibility(editMode && !inspecting && !live ? View.VISIBLE : View.GONE);
-        liveBtn.setVisibility(editMode ? View.GONE : View.VISIBLE);
-        syncReal();
-        liveBtn.setText(live ? "\u25A0  " + tr("live.off") : "\u25B6  " + tr("live"));
-        liveBtn.setTextColor(live ? 0xFFFFFFFF : BLUE);
-        liveBtn.setBackground(shape(live ? BLUE : 0xFFFFFFFF, 21, live ? 0 : BLUE));
+        hint.setText(tr("tapHint"));
+        hint.setVisibility(!inspecting ? View.VISIBLE : View.GONE);
     }
 
     private String themeName() {
@@ -1985,7 +1944,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         focusPath = path;
         inspecting = true;
         globalPanel = false;
-        setEditMode(true);
         setSheetState(2, true);
         applySheet(true);
         refreshAll();
@@ -2404,7 +2362,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         new AlertDialog.Builder(getParentActivity()).setMessage(tr("startOver") + "?")
                 .setPositiveButton(tr("done"), (d, w) -> {
                     prefs().edit().remove(KEY_DRAFT).remove(KEY_STYLES).apply();
-                    setLive(false);
+                    endLive();
                     inspecting = false;
                     globalPanel = false;
                     session = new EditorSession(session.rules, session.catalog, ThemeDraft.fromJson(TEMPLATE, session.rules));
@@ -2416,9 +2374,31 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     // ------------------------------------------------------------------ real-app preview (always temporary)
 
-    /** In Preview mode with the real-app preview on, the phone shows the app's own screen where one exists. */
+    /** The phone shows the app's own screen wherever one can be hosted, unless the drawn preview was chosen or this scene failed. */
+    private boolean wantNative() {
+        return !classic && RealScreenHost.supports(session.scene()) && !session.scene().equals(failedScene) && getParentActivity() != null;
+    }
+
+    /**
+     * Single place that decides what the phone shows. The preview (skin + layout, memory only) is on exactly while the real
+     * screen is hosted, so nothing outside the Studio keeps the draft's look when it is not needed.
+     */
     private void syncReal() {
-        boolean want = !editMode && live && RealScreenHost.supports(session.scene()) && getParentActivity() != null;
+        if (screenClip == null || session == null) {
+            return;
+        }
+        if (failedScene != null && !failedScene.equals(session.scene())) {
+            failedScene = null; // another scene gets its own chance at the real screen
+        }
+        boolean want = wantNative();
+        if (want && !live) {
+            live = true;
+            pushLive();
+            want = wantNative(); // a preview that could not be shown marks this scene as failed
+        }
+        if (!want) {
+            endLive();
+        }
         if (!want || (realHost != null && !session.scene().equals(realScene))) {
             dropReal();
         }
@@ -2432,14 +2412,14 @@ public class ThemeBuilderActivity extends BaseFragment {
                     host.refresh();
                     host.post(this::relocateNative);
                 });
-                if (nativeSelect) {
-                    nativeLayer = new NativeSelectionLayer(getParentActivity());
-                    screenClip.addView(nativeLayer, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-                    nativeLayer.attachTo(host);
-                    host.setTapListener(this::onNativeTap);
-                }
+                nativeLayer = new NativeSelectionLayer(getParentActivity());
+                screenClip.addView(nativeLayer, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                nativeLayer.attachTo(host);
+                host.setTapListener(this::onNativeTap);
             } catch (Throwable t) {
-                realHost = null;
+                dropReal();
+                failedScene = session.scene();
+                endLive();
                 Toast.makeText(getParentActivity(), "Real screen preview isn't available here.", Toast.LENGTH_SHORT).show();
             }
         }
@@ -2484,22 +2464,20 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
-    private void setLive(boolean on) {
-        live = on;
-        if (on) {
-            pushLive();
-        } else {
-            endLive();
-        }
-        refreshToolbar();
-    }
-
     private void scheduleLive() {
         if (live) {
             AndroidUtilities.cancelRunOnUIThread(livePush);
             AndroidUtilities.runOnUIThread(livePush, 300);
         }
     }
+
+    private final Runnable livePush = () -> {
+        pushLive();
+        if (!live) {
+            syncReal(); // the push failed: the phone falls back to the drawn picture
+            refreshToolbar();
+        }
+    };
 
     private void pushLive() {
         if (!live) {
@@ -2508,10 +2486,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         String err = guard.show(session.effectiveJson());
         if (err != null) {
             live = false;
-            if (!editMode) {
-                setEditMode(true); // a preview that cannot be shown puts you back in the editor, never on a dead Preview page
-            }
-            refreshToolbar();
+            failedScene = session.scene(); // never leave a half-shown preview or a dead page: this scene is drawn instead
             if (getParentActivity() != null) {
                 Toast.makeText(getParentActivity(), tr("invalid") + err, Toast.LENGTH_LONG).show();
             }
@@ -2540,13 +2515,6 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     @Override
     public boolean onBackPressed(boolean invoked) {
-        if (!editMode) {
-            // Back from Preview goes to the editor first, never straight out of the Studio
-            if (invoked) {
-                setEditMode(true);
-            }
-            return false;
-        }
         if (invoked && session != null && session.isDirty() && getParentActivity() != null) {
             confirmLeave();
             return false;

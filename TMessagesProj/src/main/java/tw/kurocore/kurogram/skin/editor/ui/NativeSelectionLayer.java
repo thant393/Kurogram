@@ -176,24 +176,30 @@ final class NativeSelectionLayer extends View {
         return true;
     }
 
-    @Override
-    protected void onDraw(Canvas canvas) {
+    /** The selected component's rectangle in the phone's coordinates, or null when it is not on screen. */
+    android.graphics.RectF currentRect() {
         View a = anchor == null ? null : anchor.get();
-        if (a == null || id == null || host == null) {
-            return;
-        }
-        if (!a.isAttachedToWindow() || a.getVisibility() != View.VISIBLE) {
-            return;
+        if (a == null || id == null || host == null || !a.isAttachedToWindow() || a.getVisibility() != View.VISIBLE) {
+            return null;
         }
         RectF b = new RectF();
         if (!boundsIn(a, b)) {
-            return;
+            return null;
         }
         ComponentRegistry.Node n = anchorNode;
         float[] z = ComponentRegistry.rectFor(id, new ComponentRegistry.Node(n.types, a.getWidth(), a.getHeight(), 0, 0, n.flag), density);
         // the host is moved up by the status bar height inside the phone; this layer is in phone coordinates
         float dy = host.getTranslationY();
-        rect.set(b.left + z[0], b.top + z[1] + dy, b.left + z[2], b.top + z[3] + dy);
+        return new RectF(b.left + z[0], b.top + z[1] + dy, b.left + z[2], b.top + z[3] + dy);
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        RectF cur = currentRect();
+        if (cur == null) {
+            return;
+        }
+        rect.set(cur);
         if (rect.bottom < 0 || rect.top > getHeight()) {
             return;
         }
@@ -258,12 +264,35 @@ final class NativeSelectionLayer extends View {
         return new ComponentRegistry.Node(classNames(v), v.getWidth(), v.getHeight(), x, y, flagOf(v));
     }
 
+    /**
+     * The registry's names for a view. They come from the classes themselves, not from {@code getSimpleName()}: release builds
+     * rename classes, which would turn every tap into the screen background.
+     */
+    private static final Object[][] KNOWN = {
+            {org.telegram.ui.ActionBar.ActionBar.class, "ActionBar"},
+            {org.telegram.ui.MainTabsLayout.class, "MainTabsLayout"},
+            {org.telegram.ui.Components.FilterTabsView.class, "FilterTabsView"},
+            {org.telegram.ui.Stories.DialogStoriesCell.class, "DialogStoriesCell"},
+            {org.telegram.ui.Cells.DialogCell.class, "DialogCell"},
+            {org.telegram.ui.Cells.UserCell.class, "UserCell"},
+            {org.telegram.ui.Cells.UserCell2.class, "UserCell2"},
+            {org.telegram.ui.Cells.ProfileSearchCell.class, "ProfileSearchCell"},
+            {org.telegram.ui.Cells.TextCell.class, "TextCell"},
+            {org.telegram.ui.Cells.TextSettingsCell.class, "TextSettingsCell"},
+            {org.telegram.ui.Cells.TextDetailSettingsCell.class, "TextDetailSettingsCell"},
+            {org.telegram.ui.Cells.TextCheckCell.class, "TextCheckCell"},
+            {org.telegram.ui.Cells.NotificationsCheckCell.class, "NotificationsCheckCell"},
+            {org.telegram.ui.Cells.HeaderCell.class, "HeaderCell"},
+            {org.telegram.ui.Cells.ChatMessageCell.class, "ChatMessageCell"},
+            {org.telegram.ui.Cells.ChatActionCell.class, "ChatActionCell"},
+            {org.telegram.ui.Components.ChatActivityEnterView.class, "ChatActivityEnterView"},
+    };
+
     private static List<String> classNames(View v) {
         List<String> out = new ArrayList<>();
-        for (Class<?> c = v.getClass(); c != null && c != View.class && c != ViewGroup.class && c != Object.class; c = c.getSuperclass()) {
-            String n = c.getSimpleName();
-            if (!n.isEmpty()) {
-                out.add(n);
+        for (Object[] k : KNOWN) {
+            if (((Class<?>) k[0]).isInstance(v)) {
+                out.add((String) k[1]);
             }
         }
         return out;
@@ -277,9 +306,7 @@ final class NativeSelectionLayer extends View {
                 return m != null && m.isOutOwner();
             }
             if (v instanceof org.telegram.ui.Cells.DialogCell) {
-                java.lang.reflect.Field f = org.telegram.ui.Cells.DialogCell.class.getDeclaredField("currentDialogFolderId");
-                f.setAccessible(true);
-                return f.getInt(v) != 0;
+                return ((org.telegram.ui.Cells.DialogCell) v).isFolderCell();
             }
         } catch (Throwable ignored) {
         }

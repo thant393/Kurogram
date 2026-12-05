@@ -226,7 +226,9 @@ final class RealScreenHost extends FrameLayout {
                 break;
             default:
         }
-        return super.dispatchTouchEvent(ev);
+        boolean handled = super.dispatchTouchEvent(ev);
+        // always claim the gesture: a tap the app ignores must not fall through to the drawn picture underneath
+        return handled || a == MotionEvent.ACTION_DOWN;
     }
 
     private boolean legacyDispatch(MotionEvent ev) {

@@ -602,6 +602,20 @@ public class EditorTests {
             check(!reg.contains("import android") && !reg.contains("import org.telegram"), "registry has no Android dependency");
         }
 
+        // ---- single phone (Phase 3): one editing surface, no Edit/Preview split, preview only while the real screen is hosted
+        {
+            String tb = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java");
+            check(!tb.contains("setEditMode(") && !tb.contains("liveBtn") && !tb.contains("editBtn"), "no Edit/Preview toggle in the Studio");
+            check(tb.contains("new PreviewBackend()") && tb.contains("wantNative()") && tb.contains("failedScene"), "preview goes through PreviewSession with a drawn fallback");
+            check(!tb.contains("KuroSkinManager.get().preview(") && !tb.contains("LayoutManager.get().apply(") && !tb.contains("endPreview()"), "the Studio previews only through PreviewSession (apply is the explicit Use action)");
+            String sr = body(tb, "private void syncReal()");
+            check(sr != null && sr.contains("endLive()") && sr.contains("dropReal()"), "syncReal ends the preview and drops the host when the real screen is not wanted");
+            String pa = body(tb, "public void onPause()");
+            check(pa != null && pa.contains("endLive()"), "pause ends the preview");
+            String rsh = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/RealScreenHost.java");
+            check(rsh.contains("a == MotionEvent.ACTION_DOWN"), "real screen claims the gesture so taps never reach the drawn picture");
+        }
+
         System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

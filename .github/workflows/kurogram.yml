@@ -13,10 +13,10 @@ on:
       variant:
         description: "debug = quick test build (slow app, side-by-side .beta package); release = optimized build (R8 + baseline profile, the real app package)"
         type: choice
-        default: debug
+        default: release
         options:
-          - debug
           - release
+          - debug
 jobs:
   build:
     runs-on: ubuntu-latest

@@ -50,3 +50,17 @@ Status: implemented, compile + JVM tests only, NOT verified on a device. The old
 Known limits: views the registry has no rule for (search field, floating buttons whose class names are not matched, profile header, most
 Settings sub-screens) resolve to the screen background or their cell kind; fitting the phone above the sheet still uses the drawn
 phone's bounds, not the real view's. Phase 3 (single phone, remove Edit/Preview split) is not started.
+
+## Phase 3: single phone (the Edit / Preview split is gone)
+Status: implemented, compile + JVM tests only, NOT verified on a device.
+- The phone shows the app's own screen (RealScreenHost) for every scene `RealScreenHost.supports` hosts, and taps on it pick components
+  (Phase 2 registry/overlay, now always on). The inspector sheet, the left list, the screen strip and the bottom bar stay outside the phone.
+- The Preview and Edit buttons, the "Real app preview" pill and the "Real app preview" menu item are removed. `ThemeBuilderActivity.syncReal()` is the one
+  place that decides what the phone shows: the PreviewSession (skin + layout, memory only) is on exactly while the real screen is hosted.
+- Fallback: scenes that cannot be hosted, a scene whose preview failed (a toast says why; it stays drawn until another scene is opened), or the
+  ⋮ menu item "Use the drawn preview (classic)" show the old drawn phone with a "Simplified preview" chip. The Canvas code is untouched.
+- Lifecycle: the preview ends on pause and comes back on resume; it ends when the Studio is left or the real screen is not wanted.
+- The registry names views from their classes (not `getSimpleName()`), so it still works in release builds, where classes are renamed.
+- The inspector keeps the phone in view using the real component's outline rectangle.
+Limits: Day/Night in the Studio edits the night variant, but the real screens follow the phone's own current mode; the global Theme
+limits of Phase 1 still apply for the whole time the Studio is open on a hosted screen.
