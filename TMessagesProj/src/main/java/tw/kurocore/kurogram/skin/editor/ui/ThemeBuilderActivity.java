@@ -2016,6 +2016,13 @@ public class ThemeBuilderActivity extends BaseFragment {
                 add.setPadding(0, AndroidUtilities.dp(8), 0, AndroidUtilities.dp(8));
                 add.setOnClickListener(v -> {
                     report(session.active().listAdd(e.path, opt, session.listOrDefault(e.path).size()));
+                    if ("layout.bottomTabs.items".equals(e.path)) {
+                        // the real bar has one slot for Profile or Unread, not both
+                        String other = "unread".equals(opt) ? "profile" : "profile".equals(opt) ? "unread" : null;
+                        if (other != null && session.listOrDefault(e.path).contains(other)) {
+                            session.active().listRemove(e.path, other);
+                        }
+                    }
                     fill[0].run();
                     preview.invalidate();
                     refreshToolbar();

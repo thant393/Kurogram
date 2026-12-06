@@ -326,6 +326,7 @@ public final class EditorSession {
             out.add("chats");
             out.add("contacts");
             out.add("settings");
+            out.add("profile"); // what Telegram's own bar shows with no customisation
         } else if (ref != null && ref.rule.min > 0 && ref.rule.sample() instanceof List) {
             for (Object o : (List<?>) ref.rule.sample()) {
                 out.add(String.valueOf(o));

@@ -1170,7 +1170,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private boolean layoutWantsUnreadTab() {
         java.util.List<String> items = tw.kurocore.kurogram.layout.LayoutManager.get().spec().listValue("bottomTabs.items", null);
-        return items != null && items.contains("unread") && !items.contains("profile");
+        return items != null && items.contains("unread"); // Unread takes the last slot (Profile and Unread share it)
     }
 
     /** The active layout pack may limit the bottom tabs (bottomTabs.items); no list = all tabs as usual. */

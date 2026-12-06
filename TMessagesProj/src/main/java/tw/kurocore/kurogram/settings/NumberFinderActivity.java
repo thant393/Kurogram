@@ -104,6 +104,8 @@ public class NumberFinderActivity extends BaseFragment {
         android.widget.FrameLayout pageFrame = new android.widget.FrameLayout(context);
         pageFrame.setBackgroundColor(tw.kurocore.kurogram.skin.KuroUi.screenBackground("numberFinder", Theme.getColor(Theme.key_windowBackgroundGray)));
         pageScroll = new org.telegram.ui.Components.SectionsScrollView(context, rootLayout, null, false);
+        pageScroll.setFillViewport(true);
+        pageScroll.addView(rootLayout, new android.widget.ScrollView.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         pageFrame.addView(pageScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         fragmentView = pageFrame;
 
