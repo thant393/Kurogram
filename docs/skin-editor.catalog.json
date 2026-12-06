@@ -5457,15 +5457,13 @@
   {
    "path": "layout.bottomTabs.items",
    "group": "layout.bottomTabs",
-   "level": "basic",
+   "level": "advanced",
    "phase": 3,
    "built": true,
    "screens": [
     "*"
    ],
-   "targets": [
-    "bottomTabs.item"
-   ],
+   "targets": [],
    "label": {
     "en": "Items"
    },
@@ -6546,6 +6544,30 @@
    "reviewed": [
     "en"
    ]
+  },
+  {
+   "path": "layout.bottomTabs.tabs",
+   "group": "layout.bottomTabs",
+   "level": "basic",
+   "phase": 3,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "bottomTabs",
+    "bottomTabs.item"
+   ],
+   "label": {
+    "en": "Tabs"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
   }
  ],
  "items": {

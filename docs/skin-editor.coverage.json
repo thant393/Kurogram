@@ -1,6 +1,6 @@
 {
  "counts": {
-  "EDITABLE_PREVIEWED": 204,
+  "EDITABLE_PREVIEWED": 205,
   "ENGINE_UNSUPPORTED": 11,
   "EDITABLE_REAL_ONLY": 26
  },
@@ -2138,6 +2138,16 @@
   {
    "path": "layout.bottomTabs.items",
    "kind": "list:chats,contacts,settings,profile,unread:2:5",
+   "section": "layout",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "layout.bottomTabs",
+   "level": "advanced",
+   "phase": 3,
+   "wiring": "unverified"
+  },
+  {
+   "path": "layout.bottomTabs.tabs",
+   "kind": "tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
    "section": "layout",
    "status": "EDITABLE_PREVIEWED",
    "group": "layout.bottomTabs",

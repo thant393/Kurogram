@@ -219,6 +219,7 @@
   "chatList.searchBar|bool",
   "drawer.items|list:profile,settings,contacts,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,account,chatSettings,privacy,notifications,data,folders,devices,power,language,premium,stars,ton,business,gift,askQuestion,faq,features,privacyPolicy:1:40",
   "bottomTabs.items|list:chats,contacts,settings,profile,unread:2:5",
+  "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
   "bottomTabs.labels|bool",
   "bottomTabs.labelSizeSp|int:9:14",
   "bottomTabs.indicator|enum:none,pill",

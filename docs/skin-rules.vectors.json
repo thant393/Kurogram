@@ -741,6 +741,216 @@
    "rule": "themeStore.search|enum:on,off",
    "value": "hidden",
    "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    }
+   ],
+   "valid": true
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "စကားပြော",
+     "target": "chats"
+    },
+    {
+     "label": "Saved",
+     "target": "saved"
+    },
+    {
+     "label": "Cfg",
+     "target": "settings"
+    }
+   ],
+   "valid": true
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "A very long label",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": " Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "nowhere"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Again",
+     "target": "chats"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats",
+     "icon": "x"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    "chats",
+    "settings"
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": "chats",
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "T0",
+     "target": "chats"
+    },
+    {
+     "label": "T1",
+     "target": "contacts"
+    },
+    {
+     "label": "T2",
+     "target": "settings"
+    },
+    {
+     "label": "T3",
+     "target": "profile"
+    },
+    {
+     "label": "T4",
+     "target": "unread"
+    },
+    {
+     "label": "T5",
+     "target": "calls"
+    },
+    {
+     "label": "T6",
+     "target": "saved"
+    },
+    {
+     "label": "T7",
+     "target": "archive"
+    },
+    {
+     "label": "T8",
+     "target": "kuroTheme"
+    },
+    {
+     "label": "T9",
+     "target": "kuroSettings"
+    },
+    {
+     "label": "T10",
+     "target": "numberFinder"
+    },
+    {
+     "label": "T11",
+     "target": "specialContacts"
+    },
+    {
+     "label": "T12",
+     "target": "onlineContacts"
+    }
+   ],
+   "valid": false
   }
  ]
 }

@@ -35,6 +35,7 @@ import tw.kurocore.kurogram.skin.SkinSpec;
 import tw.kurocore.kurogram.skin.editor.BuilderText;
 import tw.kurocore.kurogram.skin.editor.Catalog;
 import tw.kurocore.kurogram.skin.editor.ColorCodec;
+import tw.kurocore.kurogram.skin.editor.CustomTabs;
 import tw.kurocore.kurogram.skin.editor.EditorSession;
 import tw.kurocore.kurogram.skin.editor.Json;
 import tw.kurocore.kurogram.skin.editor.Rule;
@@ -675,7 +676,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 v = "\u2014";
             } else if (rule.kind == Rule.Kind.BOOL) {
                 v = Boolean.TRUE.equals(shown) ? "ON" : "OFF";
-            } else if (rule.kind == Rule.Kind.LIST) {
+            } else if (rule.kind == Rule.Kind.LIST || rule.kind == Rule.Kind.TABS) {
                 v = "\u2630";
             } else {
                 v = shown == null ? "auto" : String.valueOf(shown);
@@ -707,6 +708,8 @@ public class ThemeBuilderActivity extends BaseFragment {
             } else if (rule.kind == Rule.Kind.BOOL) {
                 report(session.setValue(e.path, !Boolean.TRUE.equals(eff)));
                 changed(true);
+            } else if (rule.kind == Rule.Kind.TABS) {
+                tabsDialog(e, rule, label);
             } else if (rule.kind == Rule.Kind.LIST) {
                 listDialog(e, rule, label);
             } else if (rule.kind == Rule.Kind.ENUM && rule.options.size() > 4) {
@@ -1441,6 +1444,20 @@ public class ThemeBuilderActivity extends BaseFragment {
                             changed(true);
                         }).show());
             }
+        } else if (rule.kind == Rule.Kind.TABS) {
+            if (cur instanceof List) {
+                StringBuilder names = new StringBuilder();
+                for (CustomTabs.Tab t : CustomTabs.parse(cur)) {
+                    names.append(names.length() > 0 ? ", " : "").append(t.label);
+                }
+                TextView sum = text(context, names.toString(), 12, false);
+                sum.setSingleLine(true);
+                sum.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                sum.setMaxWidth(AndroidUtilities.dp(130));
+                head.addView(sum);
+            }
+            head.addView(text(context, "  \u203a", 16, false));
+            box.setOnClickListener(v -> tabsDialog(e, rule, label));
         } else if (rule.kind == Rule.Kind.LIST) {
             if (cur instanceof List) {
                 TextView sum = text(context, listSummary(cur), 12, false);
@@ -1962,6 +1979,138 @@ public class ThemeBuilderActivity extends BaseFragment {
      * Ordered list settings (tabs, menu items, header buttons, hidden rows): up/down to reorder, ✕ to remove, + to add from the
      * allowed items. Every change goes through the draft, so the rule's own limits (minimum/maximum count, allowed items) apply.
      */
+    /**
+     * The bottom bar's tabs: each has its own name and the screen it opens. Up to six are drawn in the bar; with
+     * more, the first five are drawn and the rest sit behind a "More" tab.
+     */
+    private void tabsDialog(Catalog.Entry e, Rule rule, String label) {
+        Context context = getParentActivity();
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(8), AndroidUtilities.dp(16), 0);
+        ScrollView sv = new ScrollView(context);
+        sv.addView(box);
+        final AlertDialog dialog = new AlertDialog.Builder(context).setTitle(label).setView(sv)
+                .setPositiveButton(tr("done"), (d, w) -> changed(true)).setOnCancelListener(d -> changed(true)).create();
+        final Runnable[] fill = new Runnable[1];
+        // the tabs being edited; written to the draft after every valid change
+        final java.util.ArrayList<CustomTabs.Tab> tabs = new java.util.ArrayList<>(
+                session.raw(e.path) instanceof List ? CustomTabs.parse(session.raw(e.path)) : CustomTabs.defaults());
+        final Runnable save = () -> {
+            report(session.setValue(e.path, CustomTabs.toJson(tabs), true));
+            preview.invalidate();
+            refreshToolbar();
+            scheduleLive();
+        };
+        fill[0] = () -> {
+            box.removeAllViews();
+            box.addView(text(context, tabs.size() > CustomTabs.BAR_MAX ? tr("tabsMore") : tr("tabsHint"), 12, false));
+            for (int i = 0; i < tabs.size(); i++) {
+                final int at = i;
+                final CustomTabs.Tab tab = tabs.get(i);
+                LinearLayout line = new LinearLayout(context);
+                line.setGravity(Gravity.CENTER_VERTICAL);
+                final android.widget.EditText name = new android.widget.EditText(context);
+                name.setText(tab.label);
+                name.setSingleLine(true);
+                name.setTextSize(15);
+                name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(CustomTabs.LABEL_MAX * 2)});
+                name.addTextChangedListener(new android.text.TextWatcher() {
+                    @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
+                    @Override public void onTextChanged(CharSequence c, int a, int b, int d) { }
+                    @Override public void afterTextChanged(android.text.Editable ed) {
+                        String t = ed.toString().trim();
+                        if (CustomTabs.labelOk(t) && !t.equals(tabs.get(at).label)) {
+                            tabs.set(at, new CustomTabs.Tab(t, tabs.get(at).target));
+                            save.run();
+                        }
+                    }
+                });
+                line.addView(name, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f));
+                TextView target = text(context, CustomTabs.defaultLabel(tab.target) + " \u25be", 13, true);
+                target.setTextColor(KuroSkinManager.get().appliedAccent());
+                target.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
+                target.setOnClickListener(v -> {
+                    final java.util.ArrayList<String> free = new java.util.ArrayList<>();
+                    for (String t : CustomTabs.TARGETS) {
+                        boolean used = false;
+                        for (CustomTabs.Tab other : tabs) {
+                            used |= other.target.equals(t) && !t.equals(tabs.get(at).target);
+                        }
+                        if (!used) free.add(t);
+                    }
+                    String[] names = new String[free.size()];
+                    for (int k = 0; k < names.length; k++) names[k] = CustomTabs.defaultLabel(free.get(k));
+                    new AlertDialog.Builder(getParentActivity()).setTitle(tr("tabsScreen")).setItems(names, (d2, k) -> {
+                        tabs.set(at, new CustomTabs.Tab(tabs.get(at).label, free.get(k)));
+                        save.run();
+                        fill[0].run();
+                    }).show();
+                });
+                line.addView(target);
+                for (String[] a : new String[][]{{"\u25b2", "up"}, {"\u25bc", "down"}, {"\u2715", "del"}}) {
+                    TextView b = text(context, a[0], 18, true);
+                    b.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
+                    b.setOnClickListener(v -> {
+                        if ("up".equals(a[1]) && at > 0) {
+                            java.util.Collections.swap(tabs, at, at - 1);
+                        } else if ("down".equals(a[1]) && at < tabs.size() - 1) {
+                            java.util.Collections.swap(tabs, at, at + 1);
+                        } else if ("del".equals(a[1])) {
+                            if (tabs.size() <= CustomTabs.MIN || "chats".equals(tabs.get(at).target)) {
+                                report(tr("tabsKeep"));
+                                return;
+                            }
+                            tabs.remove(at);
+                        } else {
+                            return;
+                        }
+                        save.run();
+                        fill[0].run();
+                    });
+                    line.addView(b);
+                }
+                box.addView(line);
+            }
+            if (tabs.size() < CustomTabs.MAX) {
+                TextView add = text(context, "\uff0b " + tr("tabsAdd"), 14, true);
+                add.setTextColor(KuroSkinManager.get().appliedAccent());
+                add.setPadding(0, AndroidUtilities.dp(10), 0, AndroidUtilities.dp(8));
+                add.setOnClickListener(v -> {
+                    java.util.ArrayList<String> free = new java.util.ArrayList<>();
+                    for (String t : CustomTabs.TARGETS) {
+                        boolean used = false;
+                        for (CustomTabs.Tab other : tabs) used |= other.target.equals(t);
+                        if (!used) free.add(t);
+                    }
+                    if (free.isEmpty()) return;
+                    String[] names = new String[free.size()];
+                    for (int k = 0; k < names.length; k++) names[k] = CustomTabs.defaultLabel(free.get(k));
+                    new AlertDialog.Builder(getParentActivity()).setTitle(tr("tabsScreen")).setItems(names, (d2, k) -> {
+                        tabs.add(new CustomTabs.Tab(CustomTabs.defaultLabel(free.get(k)), free.get(k)));
+                        save.run();
+                        fill[0].run();
+                    }).show();
+                });
+                box.addView(add);
+            }
+            TextView back = text(context, tr("reset"), 13, true);
+            back.setPadding(0, AndroidUtilities.dp(12), 0, AndroidUtilities.dp(8));
+            back.setOnClickListener(v -> {
+                report(session.unsetValue(e.path));
+                tabs.clear();
+                tabs.addAll(CustomTabs.defaults());
+                fill[0].run();
+                preview.invalidate();
+                refreshToolbar();
+                scheduleLive();
+            });
+            box.addView(back);
+        };
+        fill[0].run();
+        dialog.show();
+    }
+
     private void listDialog(Catalog.Entry e, Rule rule, String label) {
         Context context = getParentActivity();
         LinearLayout box = new LinearLayout(context);

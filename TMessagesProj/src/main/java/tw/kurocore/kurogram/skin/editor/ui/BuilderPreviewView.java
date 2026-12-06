@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import tw.kurocore.kurogram.skin.editor.CustomTabs;
 import tw.kurocore.kurogram.skin.editor.EditorSession;
 import tw.kurocore.kurogram.skin.editor.PreviewScreens;
 
@@ -918,7 +919,23 @@ public class BuilderPreviewView extends View {
             outlineFill(canvas, bar, dp(28), x.divider, 1);
         }
         add("bottomTabs", bar);
-        List<String> tabs = listOr("layout.bottomTabs.items", "chats", "contacts", "settings", "profile");
+        List<String> tabs;
+        List<String> names = null; // the tabs' own names when the theme has custom tabs
+        if (session.raw("layout.bottomTabs.tabs") instanceof List) {
+            List<CustomTabs.Tab> all = CustomTabs.parse(session.raw("layout.bottomTabs.tabs"));
+            tabs = new java.util.ArrayList<>();
+            names = new java.util.ArrayList<>();
+            for (CustomTabs.Tab t : CustomTabs.bar(all)) {
+                tabs.add(t.target);
+                names.add(t.label);
+            }
+            if (!CustomTabs.more(all).isEmpty()) {
+                tabs.add("more");
+                names.add("More");
+            }
+        } else {
+            tabs = listOr("layout.bottomTabs.items", "chats", "contacts", "settings", "profile");
+        }
         int n = tabs.size();
         float cw = bar.width() / n;
         for (int i = 0; i < n; i++) {
@@ -955,7 +972,7 @@ public class BuilderPreviewView extends View {
                 p.setColor(on ? sel : unsel);
                 p.setFakeBoldText(on);
                 p.setTextSize(dp(session.intValue("layout.bottomTabs.labelSizeSp", 12)));
-                String l = item(tabs.get(i));
+                String l = names != null ? names.get(i) : item(tabs.get(i));
                 canvas.drawText(l, cx - p.measureText(l) / 2f, bar.top + dp(41), p);
                 p.setFakeBoldText(false);
             }

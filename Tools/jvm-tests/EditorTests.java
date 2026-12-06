@@ -275,6 +275,18 @@ public class EditorTests {
         check(ls.listAvailable("layout.bottomTabs.items").contains("chats") && ls.listAvailable("layout.bottomTabs.items").contains("contacts") && !ls.listAvailable("layout.bottomTabs.items").contains("settings"), "available items");
         check(ls.draft.listAdd("layout.bottomTabs.items", "bogus", 0) != null, "unknown item refused");
         check(ls.draft.listAdd("layout.bottomTabs.items", "chats", 0) == null && ls.draft.listAdd("layout.bottomTabs.items", "chats", 0) != null, "duplicate refused");
+        {
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> mine = tw.kurocore.kurogram.skin.editor.CustomTabs.defaults();
+            mine.add(new tw.kurocore.kurogram.skin.editor.CustomTabs.Tab("Themes", "kuroTheme"));
+            check(ls.setValue("layout.bottomTabs.tabs", tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(mine)) == null, "custom tabs can be set in a draft");
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.parse(ls.raw("layout.bottomTabs.tabs")).equals(mine), "custom tabs read back");
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> bad = new java.util.ArrayList<>(mine);
+            bad.set(0, new tw.kurocore.kurogram.skin.editor.CustomTabs.Tab("", "chats"));
+            check(ls.setValue("layout.bottomTabs.tabs", tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(bad)) != null, "an empty tab name is refused by the draft");
+            ThemeDraft again = ThemeDraft.fromJson(ls.draft.toJson(), rules);
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.parse(again.get("layout.bottomTabs.tabs")).equals(mine), "custom tabs survive saving and loading");
+            check(ls.unsetValue("layout.bottomTabs.tabs") == null && !(ls.raw("layout.bottomTabs.tabs") instanceof List), "custom tabs can be reset");
+        }
         check(cat.itemLabel("kuroTheme", "en").length() > 0 && cat.itemLabel("zzz", "en").equals("zzz"), "item labels");
         int unsup = 0;
         for (Catalog.Entry e : cat.entries()) if (!ls.isSupported(e)) unsup++;
@@ -643,6 +655,38 @@ public class EditorTests {
             check(nf.contains("pageScroll.addView(rootLayout"), "Number Finder content is inside its scroll view");
             String mt = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java")));
             check(!mt.contains("items.contains(\"unread\") && !items.contains(\"profile\")"), "Unread tab shows even when Profile was listed");
+        }
+        {
+            // custom bottom tabs
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> ctd = tw.kurocore.kurogram.skin.editor.CustomTabs.defaults();
+            check(ctd.size() == 4 && ctd.get(0).target.equals("chats"), "custom tabs: defaults are the four native tabs");
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.validate(tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(ctd), 2, 12, tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) == null, "custom tabs: defaults are valid");
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.parse(tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(ctd)).equals(ctd), "custom tabs: JSON round trip");
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> many = new java.util.ArrayList<>();
+            for (int k = 0; k < 8; k++) many.add(new tw.kurocore.kurogram.skin.editor.CustomTabs.Tab("T" + k, tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS.get(k)));
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.bar(many).size() == 5 && tw.kurocore.kurogram.skin.editor.CustomTabs.more(many).size() == 3, "custom tabs: over six, five in the bar and the rest behind More");
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.bar(ctd).size() == 4 && tw.kurocore.kurogram.skin.editor.CustomTabs.more(ctd).isEmpty(), "custom tabs: up to six all in the bar");
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> six = new java.util.ArrayList<>(many.subList(0, 6));
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.bar(six).size() == 6 && tw.kurocore.kurogram.skin.editor.CustomTabs.more(six).isEmpty(), "custom tabs: exactly six fit");
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.labelOk("စကားပြော") && !tw.kurocore.kurogram.skin.editor.CustomTabs.labelOk("") && !tw.kurocore.kurogram.skin.editor.CustomTabs.labelOk("this is far too long"), "custom tabs: label rules");
+            for (String t : tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) {
+                check(!tw.kurocore.kurogram.skin.editor.CustomTabs.defaultLabel(t).equals(t) || t.equals("chats"), "custom tabs: has a default name for " + t);
+            }
+            String rule = null;
+            String lay = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/layout/LayoutSpec.java")));
+            int at = lay.indexOf("bottomTabs.tabs|tabs:");
+            rule = lay.substring(at, lay.indexOf('"', at));
+            for (String t : tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) {
+                check(rule.contains("," + t + ",") || rule.contains(":" + t + ",") || rule.endsWith("," + t), "tabs rule lists target " + t);
+            }
+            String targets = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/layout/TabTargets.java")));
+            for (String t : tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) {
+                boolean page = t.equals("chats") || t.equals("contacts") || t.equals("settings") || t.equals("profile");
+                check(page ? targets.contains("case \"" + t + "\": return") : targets.contains("case \"" + t + "\":"), "tab target has a screen: " + t);
+            }
+            String mt = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java")));
+            check(mt.contains("resolveCustomTabs()") && mt.contains("buildCustomBar(context)") && mt.contains("pageCount"), "main tabs follow custom tabs");
+            check(!mt.contains("POSITION_PROFILE - animatedPosition"), "main tabs: no fixed profile position left in the animation");
         }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);

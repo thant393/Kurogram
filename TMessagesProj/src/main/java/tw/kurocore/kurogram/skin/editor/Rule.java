@@ -14,7 +14,7 @@ import java.util.Set;
  * value the engine would reject.
  */
 public final class Rule {
-    public enum Kind {COLOR, ARGB, BOOL, NULL, INT, FLOAT, ENUM, LIST}
+    public enum Kind {COLOR, ARGB, BOOL, NULL, INT, FLOAT, ENUM, LIST, TABS}
 
     public final String path;
     public final String raw;
@@ -57,6 +57,10 @@ public final class Rule {
             case "list":
                 return new Rule(path, text, Kind.LIST, Integer.parseInt(p[2]), Integer.parseInt(p[3]),
                         Collections.unmodifiableList(Arrays.asList(p[1].split(","))));
+            case "tabs":
+                // tabs:min:max:target,target,... = a list of {label, target} objects (see CustomTabs)
+                return new Rule(path, text, Kind.TABS, Integer.parseInt(p[1]), Integer.parseInt(p[2]),
+                        Collections.unmodifiableList(Arrays.asList(p[3].split(","))));
             default:
                 throw new IllegalArgumentException("unknown rule kind: " + text);
         }
@@ -99,6 +103,8 @@ public final class Rule {
                     }
                 }
                 return null;
+            case TABS:
+                return CustomTabs.validate(v, (int) min, (int) max, options);
             default:
                 return "unknown rule";
         }
@@ -126,6 +132,8 @@ public final class Rule {
                     out.add(options.get(i));
                 }
                 return out;
+            case TABS:
+                return CustomTabs.toJson(CustomTabs.defaults());
             default:
                 return null;
         }

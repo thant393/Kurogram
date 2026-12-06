@@ -27,7 +27,7 @@ MANIFEST = os.path.join(ROOT, "docs/skin-rules.manifest.json")
 VECTORS = os.path.join(ROOT, "docs/skin-rules.vectors.json")
 RELEASED = os.path.join(ROOT, "docs/skin-rules.released.json")
 
-KIND = re.compile(r"^(col|argb|bool|null|int:-?\d+:-?\d+|float:-?[\d.]+:-?[\d.]+|enum:[\w,.\-]+|list:[\w,.\-]+:\d+:\d+)$")
+KIND = re.compile(r"^(col|argb|bool|null|int:-?\d+:-?\d+|float:-?[\d.]+:-?[\d.]+|enum:[\w,.\-]+|list:[\w,.\-]+:\d+:\d+|tabs:\d+:\d+:[\w,.\-]+)$")
 STRINGS = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 # manifest key -> (Java file, Java array name) / (backend file, Python list name)

@@ -88,6 +88,11 @@ public final class BuilderText {
         t("noSettings", "This part has no settings in the current mode.");
         t("later", "More settings for this part arrive in later updates.");
         t("reset", "Reset");
+        t("tabsHint", "Name each tab and pick the screen it opens. Up to 6 fit in the bar.");
+        t("tabsMore", "More than 6: the first 5 are in the bar, the rest are behind a More tab.");
+        t("tabsScreen", "Opens which screen?");
+        t("tabsAdd", "Add a tab");
+        t("tabsKeep", "The bar keeps Chats and at least 2 tabs");
         t("done", "Done");
         t("cancel", "Cancel");
         t("next", "Publish");
