@@ -94,9 +94,11 @@ final class RealScreenHost extends FrameLayout {
             case "profile":
                 return new org.telegram.ui.MainTabsActivity().startingAt(3);
             case "themeStore":
-            case "themeStore.stickers":
-            case "themeStore.profile":
                 return new KuroThemeActivity();
+            case "themeStore.stickers":
+                return new KuroThemeActivity(1);
+            case "themeStore.profile":
+                return new KuroThemeActivity(2);
             case "rows.privacy":
                 return new PrivacySettingsActivity();
             case "rows.notifications":
@@ -137,6 +139,17 @@ final class RealScreenHost extends FrameLayout {
         layout = new ActionBarLayout((Activity) context, false);
         layout.setFragmentStack(new ArrayList<>());
         addView(layout, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // A screen that is not in a window gets no system-bar insets, so its lists started under the header
+        // (they pad themselves by the status bar). Give the hosted screens the same insets the real app has.
+        try {
+            androidx.core.graphics.Insets bars = androidx.core.graphics.Insets.of(0, org.telegram.messenger.AndroidUtilities.statusBarHeight, 0, org.telegram.messenger.AndroidUtilities.navigationBarHeight);
+            androidx.core.view.WindowInsetsCompat insets = new androidx.core.view.WindowInsetsCompat.Builder()
+                    .setInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars(), bars)
+                    .setInsetsIgnoringVisibility(androidx.core.view.WindowInsetsCompat.Type.systemBars(), bars)
+                    .build();
+            androidx.core.view.ViewCompat.dispatchApplyWindowInsets(layout, insets);
+        } catch (Throwable ignored) {
+        }
         layout.presentFragment(create(scene));
         layout.onResume();
     }

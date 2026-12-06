@@ -73,6 +73,18 @@ public class NumberFinderActivity extends BaseFragment {
      *  whichever country the first matching contact happens to be in. */
     private static final int MIN_MATCH_DIGITS = 7;
 
+    private org.telegram.ui.Components.SectionsScrollView pageScroll;
+
+    @Override
+    protected org.telegram.ui.Components.SectionsScrollView getScrollViewForSimpleGlass() {
+        return pageScroll;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
@@ -88,8 +100,12 @@ public class NumberFinderActivity extends BaseFragment {
 
         LinearLayout rootLayout = new LinearLayout(context);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
-        rootLayout.setBackgroundColor(tw.kurocore.kurogram.skin.KuroUi.screenBackground("numberFinder", Theme.getColor(Theme.key_windowBackgroundGray)));
-        fragmentView = rootLayout;
+        // the page and its scrolling live in a frame, so the floating (glass) header can sit over the content like native screens
+        android.widget.FrameLayout pageFrame = new android.widget.FrameLayout(context);
+        pageFrame.setBackgroundColor(tw.kurocore.kurogram.skin.KuroUi.screenBackground("numberFinder", Theme.getColor(Theme.key_windowBackgroundGray)));
+        pageScroll = new org.telegram.ui.Components.SectionsScrollView(context, rootLayout, null, false);
+        pageFrame.addView(pageScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        fragmentView = pageFrame;
 
         TextView headerText = new TextView(context);
         headerText.setText("Find a contact by their phone number, with their country code.");

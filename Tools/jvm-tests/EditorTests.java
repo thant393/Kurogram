@@ -633,6 +633,11 @@ public class EditorTests {
             String tok = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/SkinTokens.java")));
             check(tok.contains("screens.settings.groupStyle\", null)"), "groupStyle drives native section cards when section.style is unset");
         }
+        {
+            String host = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/RealScreenHost.java")));
+            check(host.contains("new KuroThemeActivity(1)") && host.contains("new KuroThemeActivity(2)"), "Kuro Themes sub-screens open their own tab");
+            check(host.contains("dispatchApplyWindowInsets(layout, insets)"), "hosted screens receive system-bar insets");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
