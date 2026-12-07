@@ -57,8 +57,9 @@ Status: implemented, compile + JVM tests only, NOT verified on a device.
   (Phase 2 registry/overlay, now always on). The inspector sheet, the left list, the screen strip and the bottom bar stay outside the phone.
 - The Preview and Edit buttons, the "Real app preview" pill and the "Real app preview" menu item are removed. `ThemeBuilderActivity.syncReal()` is the one
   place that decides what the phone shows: the PreviewSession (skin + layout, memory only) is on exactly while the real screen is hosted.
-- Fallback: scenes that cannot be hosted, a scene whose preview failed (a toast says why; it stays drawn until another scene is opened), or the
-  ⋮ menu item "Use the drawn preview (classic)" show the old drawn phone with a "Simplified preview" chip. The Canvas code is untouched.
+- Fallback: scenes that cannot be hosted, or a scene whose preview failed (a toast says why; it stays drawn until another scene is opened)
+  show the old drawn phone with a "Simplified preview" chip. The manual "Use the drawn preview (classic)" switch is gone (Phase 5):
+  the drawn phone is only an automatic safety net, never a choice. The Canvas code is kept for exactly that.
 - Lifecycle: the preview ends on pause and comes back on resume; it ends when the Studio is left or the real screen is not wanted.
 - The registry names views from their classes (not `getSimpleName()`), so it still works in release builds, where classes are renamed.
 - The inspector keeps the phone in view using the real component's outline rectangle.
@@ -72,12 +73,14 @@ While a preview is active, the skin is resolved with that mode (`dark()`), not t
 `endPreviewQuiet`. Only skin overrides follow it; Telegram's base theme (light/dark) is unchanged, and the
 global Theme colour table limits listed above still apply.
 
-## Phase 4 (partial) / Phase 5 (not started)
+## Phase 4 (partial) / Phase 5 (done: no manual switch; drawn view kept as safety net)
 
 - Every Studio scene except the drawn-only Components gallery (`controls`) now has a real hosted screen
   (`rows.profile` → the app's Edit profile screen). A JVM test guards this list.
-- NOT done: sample data for empty accounts (real screens show the account's own data) and retiring the drawn
-  fallback. The fallback stays until native parity is verified on a device.
+- NOT done: sample data for empty accounts (real screens show the account's own data).
+- Phase 5: the drawn preview is no longer selectable. It remains only for the drawn-only Components gallery and as the
+  automatic fallback when a real screen cannot be hosted, so a broken screen never leaves the Studio without a preview.
+  Deleting BuilderPreviewView entirely would remove that net and is deliberately not done.
 
 ## Engine wiring found while testing Phase 3/4
 

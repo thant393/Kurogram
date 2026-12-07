@@ -171,7 +171,6 @@ public final class BuilderText {
         t("warn.line", "is hard to read on");
         t("structural", "Not editable");
         t("simplified", "Simplified preview");
-        t("classicPreview", "Use the drawn preview (classic)");
         t("tapHint", "Tap a part of the phone, or pick it from the list on the left");
         t("previewHint", "Preview mode: nothing is selected");
         t("sheet.none", "Nothing to edit here in this mode.");

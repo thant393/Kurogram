@@ -112,10 +112,8 @@ public class ThemeBuilderActivity extends BaseFragment {
     private boolean inspecting;   // a part (or the global colours) is open in the inspector; otherwise the 3-tab bar shows
     private boolean globalPanel;  // the inspector shows only the quick global colours
     private static final String[] GLOBAL_COLORS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary"};
-    private boolean classic;                 // the drawn preview instead of the real app screen (escape hatch, from the three-dots menu)
-    private String failedScene;              // a scene whose real preview could not be shown; it stays drawn until another scene is opened
+    private String failedScene;              // a scene whose real preview could not be shown (or has none); it is drawn instead, only as a safety net
     private NativeSelectionLayer nativeLayer;
-    private TextView classicItem;
     private TextView readItem, lookItem; // entries of the three-dots menu whose words change
     private int sheetState; // 0 collapsed, 1 half, 2 full
     private android.animation.ValueAnimator sheetAnim;
@@ -163,7 +161,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
-    private static final String KEY_CLASSIC = "classic_preview";
 
     /** The inspector is open for editing, or for a part picked on the real app screen. */
     private boolean sheetAllowed() {
@@ -176,10 +173,6 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     @Override
     public boolean onFragmentCreate() {
-        try {
-            classic = prefs().getBoolean(KEY_CLASSIC, false);
-        } catch (Throwable ignored) {
-        }
         try {
             RuleSet rules = RuleSet.fromManifest(readAsset("kuro/skin-rules.manifest.json"));
             Catalog catalog = Catalog.fromJson(readAsset("kuro/skin-editor.catalog.json"));
@@ -250,7 +243,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         org.telegram.ui.ActionBar.ActionBarMenuItem more = menu.addItem(2, R.drawable.ic_ab_other);
         more.addSubItem(12, tr("rename"));
         readItem = more.addSubItem(16, tr("contrast.title"));
-        classicItem = more.addSubItem(25, tr("classicPreview"));
         more.addSubItem(18, tr("use"));
         more.addSubItem(19, tr("startOver"));
         if (editing != null) {
@@ -287,14 +279,6 @@ public class ThemeBuilderActivity extends BaseFragment {
                         break;
                     case 16:
                         warningsDialog();
-                        break;
-                    case 25:
-                        classic = !classic;
-                        failedScene = null;
-                        prefs().edit().putBoolean(KEY_CLASSIC, classic).apply();
-                        inspecting = false;
-                        applySheet(false);
-                        refreshAll();
                         break;
                     case 18:
                         useOnPhone();
@@ -1110,7 +1094,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         stateChip.setLayoutParams(slp);
         if (readItem != null) {
             readItem.setText(tr("contrast.title") + (issues > 0 ? "  \u26A0 " + issues : "  \u2713"));
-            classicItem.setText(tr("classicPreview") + (classic ? "  \u2713" : ""));
             lookItem.setText(tr("look") + ": " + lookName());
         }
         screensTab.setText("\u25A6   " + tr("scene." + session.scene()) + "  \u25BE");
@@ -2555,7 +2538,7 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     /** The phone shows the app's own screen wherever one can be hosted, unless the drawn preview was chosen or this scene failed. */
     private boolean wantNative() {
-        return !classic && RealScreenHost.supports(session.scene()) && !session.scene().equals(failedScene) && getParentActivity() != null;
+        return RealScreenHost.supports(session.scene()) && !session.scene().equals(failedScene) && getParentActivity() != null;
     }
 
     /**
