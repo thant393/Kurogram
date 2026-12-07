@@ -198,6 +198,28 @@ public final class SkinSpec {
             put(o, "sendButton", Theme.key_chat_messagePanelSend);
             put(o, "dateBackground", Theme.key_chat_serviceBackground);
             put(o, "dateText", Theme.key_chat_serviceText);
+            // fine-grained colours: each refines the broader colour above for exactly the Telegram keys named
+            put(o, "appBarIcon", Theme.key_actionBarDefaultIcon);
+            put(o, "appBarTitle", Theme.key_actionBarDefaultTitle);
+            put(o, "appBarSubtitle", Theme.key_actionBarDefaultSubtitle);
+            put(o, "appBarSelector", Theme.key_actionBarDefaultSelector);
+            put(o, "chatDate", Theme.key_chats_date);
+            put(o, "chatBadge", Theme.key_chats_unreadCounter);
+            put(o, "chatBadgeText", Theme.key_chats_unreadCounterText);
+            put(o, "chatOnline", Theme.key_chats_onlineCircle);
+            put(o, "pressed", Theme.key_listSelector);
+            put(o, "linkIn", Theme.key_chat_messageLinkIn);
+            put(o, "linkOut", Theme.key_chat_messageLinkOut);
+            put(o, "timeIn", Theme.key_chat_inTimeText);
+            put(o, "timeOut", Theme.key_chat_outTimeText);
+            put(o, "selectedBg", Theme.key_chat_selectedBackground);
+            put(o, "goDown", Theme.key_chat_goDownButton);
+            put(o, "fabBg", Theme.key_chats_actionBackground);
+            put(o, "fabPressed", Theme.key_chats_actionPressedBackground);
+            put(o, "sliderTrack", Theme.key_player_progressBackground);
+            put(o, "sliderProgress", Theme.key_player_progress);
+            put(o, "cellValue", Theme.key_windowBackgroundWhiteValueText);
+            put(o, "profileActionIcon", Theme.key_profile_actionIcon);
             // The page colour every ordinary screen paints behind its white cards. screens.settings.background,
             // when the skin gives one, wins so all screens share the Settings page colour.
             int pageBg = colorValue("screens.settings.background");
@@ -320,6 +342,7 @@ public final class SkinSpec {
             "screens.themeStore.previewAspect|enum:square,portrait,tall", "screens.themeStore.cardRadiusDp|int:0:32",
             "screens.themeStore.cardGapDp|int:4:20", "screens.themeStore.titleSizeSp|int:12:20", "components.button.style|enum:filled,outlined,text",
             "chat.sendButton|col", "chat.dateBackground|col", "chat.dateText|col",
+            "components.appBar.iconColor|col", "components.appBar.titleColor|col", "components.appBar.subtitleColor|col", "components.appBar.selectorColor|col", "components.chatRow.dateColor|col", "components.chatRow.badgeColor|col", "components.chatRow.badgeTextColor|col", "components.chatRow.onlineColor|col", "tokens.colors.pressed|col", "chat.linkInColor|col", "chat.linkOutColor|col", "chat.timeInColor|col", "chat.timeOutColor|col", "chat.selectedBackground|col", "chat.goDownButton|col", "components.fab.background|col", "components.fab.pressedColor|col", "components.slider.track|col", "components.slider.progress|col", "components.cell.valueColor|col", "screens.profile.actionIconColor|col",
             "chat.headerRadiusDp|int:0:30", "chat.inputRadiusDp|int:0:30", "chat.panelRadiusDp|int:0:30", "chat.buttonRadiusDp|int:0:30", "chat.dateRadiusDp|int:0:30",
             "chat.wallpaperColor|col", "chat.wallpaperColor2|col", "chat.wallpaperAngle|int:0:359",
             "chat.menuRadiusDp|int:0:30", "chat.reactionRadiusDp|int:0:30",
@@ -364,6 +387,7 @@ public final class SkinSpec {
             "components.fab.sizeDp", "components.fab.radiusDp", "ux.ripple", "ux.animationScale", "ux.transition",
             "screens.themeStore.previewAspect", "screens.themeStore.cardRadiusDp", "screens.themeStore.cardGapDp", "screens.themeStore.titleSizeSp", "components.button.style",
             "chat.sendButton", "chat.dateBackground", "chat.dateText",
+            "components.appBar.iconColor", "components.appBar.titleColor", "components.appBar.subtitleColor", "components.appBar.selectorColor", "components.chatRow.dateColor", "components.chatRow.badgeColor", "components.chatRow.badgeTextColor", "components.chatRow.onlineColor", "tokens.colors.pressed", "chat.linkInColor", "chat.linkOutColor", "chat.timeInColor", "chat.timeOutColor", "chat.selectedBackground", "chat.goDownButton", "components.fab.background", "components.fab.pressedColor", "components.slider.track", "components.slider.progress", "components.cell.valueColor", "screens.profile.actionIconColor",
             "chat.headerRadiusDp", "chat.inputRadiusDp", "chat.panelRadiusDp", "chat.buttonRadiusDp", "chat.dateRadiusDp",
             "chat.wallpaperColor", "chat.wallpaperColor2", "chat.wallpaperAngle",
             "chat.menuRadiusDp", "chat.reactionRadiusDp",
@@ -576,6 +600,7 @@ public final class SkinSpec {
                 {"sendButton", "chat.sendButton"}, {"dateBackground", "chat.dateBackground"}, {"dateText", "chat.dateText"},
                 {"navSelected", "components.navigationBar.selected"}, {"navUnselected", "components.navigationBar.unselected"},
                 {"navBackground", "components.bottomNavigation.background"}, {"inputText", "components.input.foreground"},
+                {"appBarIcon", "components.appBar.iconColor"}, {"appBarTitle", "components.appBar.titleColor"}, {"appBarSubtitle", "components.appBar.subtitleColor"}, {"appBarSelector", "components.appBar.selectorColor"}, {"chatDate", "components.chatRow.dateColor"}, {"chatBadge", "components.chatRow.badgeColor"}, {"chatBadgeText", "components.chatRow.badgeTextColor"}, {"chatOnline", "components.chatRow.onlineColor"}, {"pressed", "tokens.colors.pressed"}, {"linkIn", "chat.linkInColor"}, {"linkOut", "chat.linkOutColor"}, {"timeIn", "chat.timeInColor"}, {"timeOut", "chat.timeOutColor"}, {"selectedBg", "chat.selectedBackground"}, {"goDown", "chat.goDownButton"}, {"fabBg", "components.fab.background"}, {"fabPressed", "components.fab.pressedColor"}, {"sliderTrack", "components.slider.track"}, {"sliderProgress", "components.slider.progress"}, {"cellValue", "components.cell.valueColor"}, {"profileActionIcon", "screens.profile.actionIconColor"},
         };
         for (String[] m : map) {
             Object v = get(root, m[1]);

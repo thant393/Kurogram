@@ -79,6 +79,7 @@ GROUPS = {
     "comp.section": ("Sections", "အပိုင်းများ"), "comp.switch": ("Switches", "ဖွင့်ပိတ်ခလုတ်များ"),
     "comp.search": ("Search fields", "ရှာဖွေရန်ကွက်များ"), "comp.fab": ("Compose button", "ရေးသားခလုတ်"),
     "comp.session": ("Device rows", "စက်အတန်းများ"),
+    "comp.chatRow": ("Chat rows", "ချက်တ်အတန်းများ"), "comp.slider": ("Sliders", "ရွေ့ဘားများ"),
     "screen.chats": ("Chats screen", "ချက်တ်စာရင်း screen"), "screen.contacts": ("Contacts screen", "ဆက်သွယ်ရန် screen"),
     "screen.profile": ("Profile screen", "ပရိုဖိုင် screen"), "screen.settings": ("Settings screen", "ဆက်တင် screen"),
     "screen.themeStore": ("Theme store screen", "Theme စတိုး screen"), "screen.privacy": ("Privacy screen", "ကိုယ်ရေးလုံခြုံမှု screen"),
@@ -214,8 +215,12 @@ def classify(doc, kind):
         group = "comp." + name
         targets = {"appBar": ["appBar"], "navigationBar": ["bottomTabs"], "bottomNavigation": ["bottomTabs", "bottomTabs.item"],
                    "card": ["card"], "button": ["button"], "input": ["input"], "dialog": ["dialog"], "cell": ["cell"],
-                   "section": ["section"], "switch": ["switch"], "search": ["search"], "fab": ["fab"], "session": ["session"]}[name]
-        screens = {"fab": ["chats"], "session": ["devices"], "search": ["themeStore"], "button": ["themeStore"]}.get(name, ["*"])
+                   "section": ["section"], "switch": ["switch"], "search": ["search"], "fab": ["fab"], "session": ["session"], "chatRow": ["chatRow.title"], "slider": ["switch"]}[name]
+        leaf_targets = {"dateColor": ["chatRow.time"], "badgeColor": ["chatRow.badge"], "badgeTextColor": ["chatRow.badge"],
+                        "onlineColor": ["chatRow.onlineDot"]}
+        if name == "chatRow" and p[-1] in leaf_targets:
+            targets = leaf_targets[p[-1]]
+        screens = {"fab": ["chats"], "chatRow": ["chats"], "slider": ["settings"], "session": ["devices"], "search": ["themeStore"], "button": ["themeStore"]}.get(name, ["*"])
     elif top == "screens":
         scr = p[1]
         group = "screen." + scr

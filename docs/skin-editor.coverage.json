@@ -1,6 +1,6 @@
 {
  "counts": {
-  "EDITABLE_PREVIEWED": 205,
+  "EDITABLE_PREVIEWED": 226,
   "ENGINE_UNSUPPORTED": 11,
   "EDITABLE_REAL_ONLY": 26
  },
@@ -1431,6 +1431,216 @@
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
    "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.iconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.titleColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.subtitleColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.selectorColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.dateColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.badgeColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.badgeTextColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.onlineColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "tokens.colors.pressed",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.linkInColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.linkOutColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.timeInColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.timeOutColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.selectedBackground",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.goDownButton",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.fab.background",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.fab",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.fab.pressedColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.fab",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.slider.track",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.slider",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.slider.progress",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.slider",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.cell.valueColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.cell",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "screens.profile.actionIconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "screen.profile",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"

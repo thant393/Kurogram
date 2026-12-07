@@ -975,6 +975,22 @@
    "reviewed": [
     "en"
    ]
+  },
+  "comp.chatRow": {
+   "label": {
+    "en": "Chat rows"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "comp.slider": {
+   "label": {
+    "en": "Sliders"
+   },
+   "reviewed": [
+    "en"
+   ]
   }
  },
  "entries": [
@@ -6560,6 +6576,491 @@
    ],
    "label": {
     "en": "Tabs"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.appBar.iconColor",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "appBar"
+   ],
+   "label": {
+    "en": "Icon color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.appBar.titleColor",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "appBar"
+   ],
+   "label": {
+    "en": "Title color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.appBar.subtitleColor",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "appBar"
+   ],
+   "label": {
+    "en": "Subtitle color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.appBar.selectorColor",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "appBar"
+   ],
+   "label": {
+    "en": "Press highlight"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.chatRow.dateColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.time"
+   ],
+   "label": {
+    "en": "Date color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.chatRow.badgeColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.badge"
+   ],
+   "label": {
+    "en": "Badge color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.chatRow.badgeTextColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.badge"
+   ],
+   "label": {
+    "en": "Badge text color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.chatRow.onlineColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.onlineDot"
+   ],
+   "label": {
+    "en": "Online dot color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "tokens.colors.pressed",
+   "group": "colors",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "global"
+   ],
+   "label": {
+    "en": "Press highlight"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "chat.linkInColor",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chat"
+   ],
+   "targets": [
+    "bubble.in"
+   ],
+   "label": {
+    "en": "Link color (received)"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "chat.linkOutColor",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chat"
+   ],
+   "targets": [
+    "bubble.out"
+   ],
+   "label": {
+    "en": "Link color (sent)"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "chat.timeInColor",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chat"
+   ],
+   "targets": [
+    "bubble.in"
+   ],
+   "label": {
+    "en": "Time color (received)"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "chat.timeOutColor",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chat"
+   ],
+   "targets": [
+    "bubble.out"
+   ],
+   "label": {
+    "en": "Time color (sent)"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "chat.selectedBackground",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chat"
+   ],
+   "targets": [
+    "bubble.in",
+    "bubble.out"
+   ],
+   "label": {
+    "en": "Selected message"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "chat.goDownButton",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chat"
+   ],
+   "targets": [
+    "chatPanel"
+   ],
+   "label": {
+    "en": "Scroll-down button"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.fab.background",
+   "group": "comp.fab",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "fab"
+   ],
+   "label": {
+    "en": "Background"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.fab.pressedColor",
+   "group": "comp.fab",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "fab"
+   ],
+   "label": {
+    "en": "Pressed color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.slider.track",
+   "group": "comp.slider",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "settings"
+   ],
+   "targets": [
+    "switch"
+   ],
+   "label": {
+    "en": "Track"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.slider.progress",
+   "group": "comp.slider",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "settings"
+   ],
+   "targets": [
+    "switch"
+   ],
+   "label": {
+    "en": "Progress"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.cell.valueColor",
+   "group": "comp.cell",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "cell"
+   ],
+   "label": {
+    "en": "Value color"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "screens.profile.actionIconColor",
+   "group": "screen.profile",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "profile"
+   ],
+   "targets": [
+    "profileHeader",
+    "infoCard"
+   ],
+   "label": {
+    "en": "Action icon color"
    },
    "description": {
     "en": ""
