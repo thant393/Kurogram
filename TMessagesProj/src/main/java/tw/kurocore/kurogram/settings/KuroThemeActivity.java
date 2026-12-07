@@ -45,6 +45,9 @@ public class KuroThemeActivity extends BaseFragment implements tw.kurocore.kurog
     private TabButton[] tabButtons = new TabButton[3];
     private int selectedTab = TAB_THEMES;
     private final int initialTab;
+    // system bar sizes (edge to edge, with the header on glass): the tabs sit below the header and above the bar
+    private int insetTop;
+    private int insetBottom;
 
     public KuroThemeActivity() {
         this(TAB_THEMES);
@@ -151,12 +154,56 @@ public class KuroThemeActivity extends BaseFragment implements tw.kurocore.kurog
         addTabButton(context, tabBar, TAB_STICKERS, R.drawable.msg_sticker, "Stickers");
         addTabButton(context, tabBar, TAB_PROFILE, R.drawable.msg_contacts, "Profile");
 
+        // The header is the app's glass header like every other native screen. The tab lists keep their own layout below it
+        // (nothing scrolls under it), so there is nothing for the glass to capture.
+        getBaseSimpleGlass().setViews(rootLayout, actionBar, resourceProvider);
+        getBaseSimpleGlass().setCapture((canvas, position) -> { });
+        applyInsets();
+
         selectTab(initialTab);
 
         // Keep the backend's copy of this user's profile current (only sends on change).
         tw.kurocore.kurogram.stickerstore.OwnerProfileSync.sync(currentAccount);
 
         return fragmentView;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
+    @Override
+    public void onInsets(int left, int top, int right, int bottom) {
+        insetTop = top;
+        insetBottom = bottom;
+        applyInsets();
+    }
+
+    private int bottomInsetPx() {
+        return AndroidUtilities.dp(KuroBarStyle.CONTENT_INSET_DP) + insetBottom;
+    }
+
+    /** Places the content under the glass header and the floating bar above the navigation bar. */
+    private void applyInsets() {
+        if (rootLayout == null || contentFrame == null || tabBarView == null) {
+            return;
+        }
+        FrameLayout.LayoutParams content = (FrameLayout.LayoutParams) contentFrame.getLayoutParams();
+        content.topMargin = insetTop + ActionBar.getCurrentActionBarHeight();
+        contentFrame.setLayoutParams(content);
+        FrameLayout.LayoutParams bar = (FrameLayout.LayoutParams) tabBarView.getLayoutParams();
+        bar.bottomMargin = AndroidUtilities.dp(KuroBarStyle.BOTTOM_MARGIN_DP) + insetBottom;
+        tabBarView.setLayoutParams(bar);
+        if (tabContents[TAB_THEMES] instanceof ThemesTabView) {
+            ((ThemesTabView) tabContents[TAB_THEMES]).setBottomInset(bottomInsetPx());
+        }
+        if (tabContents[TAB_STICKERS] instanceof StickersTabView) {
+            ((StickersTabView) tabContents[TAB_STICKERS]).setBottomInset(bottomInsetPx());
+        }
+        if (tabContents[TAB_PROFILE] instanceof ProfileTabView) {
+            ((ProfileTabView) tabContents[TAB_PROFILE]).setBottomInset(bottomInsetPx());
+        }
     }
 
     @Override
@@ -211,7 +258,6 @@ public class KuroThemeActivity extends BaseFragment implements tw.kurocore.kurog
         }
         // The Profile tab restyles itself (it listens for the skin change on its own).
         if (actionBar != null) {
-            actionBar.setBackgroundColor(getThemedColor(Theme.key_actionBarDefault));
             actionBar.setTitleColor(getThemedColor(Theme.key_actionBarDefaultTitle));
             actionBar.setItemsColor(getThemedColor(Theme.key_actionBarDefaultIcon), false);
             actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarDefaultSelector), false);
@@ -275,18 +321,18 @@ public class KuroThemeActivity extends BaseFragment implements tw.kurocore.kurog
         switch (index) {
             case TAB_STICKERS: {
                 StickersTabView stickersTab = new StickersTabView(context, this);
-                stickersTab.setBottomInset(AndroidUtilities.dp(KuroBarStyle.CONTENT_INSET_DP));
+                stickersTab.setBottomInset(bottomInsetPx());
                 return stickersTab;
             }
             case TAB_PROFILE: {
                 ProfileTabView profileTab = new ProfileTabView(context, this, currentAccount);
-                profileTab.setBottomInset(AndroidUtilities.dp(KuroBarStyle.CONTENT_INSET_DP));
+                profileTab.setBottomInset(bottomInsetPx());
                 return profileTab;
             }
             case TAB_THEMES:
             default: {
                 ThemesTabView themesTab = new ThemesTabView(context, this, 0, "No themes in the store yet");
-                themesTab.setBottomInset(AndroidUtilities.dp(KuroBarStyle.CONTENT_INSET_DP));
+                themesTab.setBottomInset(bottomInsetPx());
                 return themesTab;
             }
         }

@@ -736,6 +736,14 @@ public class EditorTests {
                 check(mt3.contains("case \"" + ic + "\": return GlassTabView.TabAnimation."), "tab icons: the bar has an animation for " + ic);
             }
         }
+        {
+            String kt = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/settings/KuroThemeActivity.java")), "UTF-8");
+            check(kt.contains("getBaseSimpleGlass().setViews(rootLayout, actionBar, resourceProvider)"), "Kuro Themes: the header is on glass");
+            check(kt.contains("isSupportEdgeToEdge()") && kt.contains("public void onInsets("), "Kuro Themes: edge to edge with insets");
+            check(kt.contains("content.topMargin = insetTop + ActionBar.getCurrentActionBarHeight()"), "Kuro Themes: tabs sit below the header");
+            check(kt.contains("bar.bottomMargin = AndroidUtilities.dp(KuroBarStyle.BOTTOM_MARGIN_DP) + insetBottom"), "Kuro Themes: the floating bar clears the navigation bar");
+            check(!kt.contains("actionBar.setBackgroundColor("), "Kuro Themes: no solid header colour over the glass");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }
