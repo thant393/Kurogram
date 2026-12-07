@@ -2021,7 +2021,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                     @Override public void afterTextChanged(android.text.Editable ed) {
                         String t = ed.toString().trim();
                         if (CustomTabs.labelOk(t) && !t.equals(tabs.get(at).label)) {
-                            tabs.set(at, new CustomTabs.Tab(t, tabs.get(at).target));
+                            tabs.set(at, tabs.get(at).withLabel(t));
                             save.run();
                         }
                     }
@@ -2042,12 +2042,34 @@ public class ThemeBuilderActivity extends BaseFragment {
                     String[] names = new String[free.size()];
                     for (int k = 0; k < names.length; k++) names[k] = CustomTabs.defaultLabel(free.get(k));
                     new AlertDialog.Builder(getParentActivity()).setTitle(tr("tabsScreen")).setItems(names, (d2, k) -> {
-                        tabs.set(at, new CustomTabs.Tab(tabs.get(at).label, free.get(k)));
+                        tabs.set(at, new CustomTabs.Tab(tabs.get(at).label, free.get(k))); // a new screen starts on its own icon
                         save.run();
                         fill[0].run();
                     }).show();
                 });
                 line.addView(target);
+                if (!tab.isPage()) { // the four swipeable pages keep the app's own animated icons
+                    TextView icon = text(context, "\u25c9 \u25be", 13, true);
+                    icon.setTextColor(KuroSkinManager.get().appliedAccent());
+                    icon.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
+                    icon.setOnClickListener(v -> {
+                        final java.util.ArrayList<String> keys = new java.util.ArrayList<>();
+                        keys.add(null);
+                        keys.addAll(CustomTabs.ICONS);
+                        String[] names = new String[keys.size()];
+                        for (int k = 0; k < names.length; k++) {
+                            String key = keys.get(k) == null ? CustomTabs.defaultIcon(tabs.get(at).target) : keys.get(k);
+                            names[k] = (keys.get(k) == null ? tr("tabsIconDefault") + " (" + key + ")" : key)
+                                    + (java.util.Objects.equals(keys.get(k), tabs.get(at).icon) ? "  \u2713" : "");
+                        }
+                        new AlertDialog.Builder(getParentActivity()).setTitle(tr("tabsIcon")).setItems(names, (d2, k) -> {
+                            tabs.set(at, tabs.get(at).withIcon(keys.get(k)));
+                            save.run();
+                            fill[0].run();
+                        }).show();
+                    });
+                    line.addView(icon);
+                }
                 for (String[] a : new String[][]{{"\u25b2", "up"}, {"\u25bc", "down"}, {"\u2715", "del"}}) {
                     TextView b = text(context, a[0], 18, true);
                     b.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));

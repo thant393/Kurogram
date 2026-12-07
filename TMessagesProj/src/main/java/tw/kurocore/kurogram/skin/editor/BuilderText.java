@@ -92,6 +92,8 @@ public final class BuilderText {
         t("tabsMore", "More than 6: the first 5 are in the bar, the rest are behind a More tab.");
         t("tabsScreen", "Opens which screen?");
         t("tabsAdd", "Add a tab");
+        t("tabsIcon", "Icon");
+        t("tabsIconDefault", "Screen's own");
         t("tabsKeep", "The bar keeps Chats and at least 2 tabs");
         t("done", "Done");
         t("cancel", "Cancel");
