@@ -28,7 +28,7 @@ public class StickersTabView extends FrameLayout {
     private final RecyclerListView listView;
     private final GridLayoutManager layoutManager;
     private final Adapter adapter;
-    private final RadialProgressView progressView;
+    private final SkeletonView progressView;
     private final TextView infoView;
     private final TextView sortPopular;
     private final FrameLayout header;
@@ -61,6 +61,7 @@ public class StickersTabView extends FrameLayout {
         layoutManager = new GridLayoutManager(context, 3);
         listView = new RecyclerListView(context);
         listView.setLayoutManager(layoutManager);
+        StoreLook.autoSpan(listView, layoutManager, () -> 3, 120, null);
         // Top padding = the header's height, so the first row starts right below the header
         // instead of under it; clipToPadding(false) lets rows scroll up *beneath* it.
         listView.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(HEADER_HEIGHT_DP), AndroidUtilities.dp(8), AndroidUtilities.dp(16));
@@ -106,8 +107,8 @@ public class StickersTabView extends FrameLayout {
         sortPopular.setOnClickListener(v -> setSort(StickerStoreApi.SORT_POPULAR));
         sortNewest.setOnClickListener(v -> setSort(StickerStoreApi.SORT_NEWEST));
 
-        progressView = new RadialProgressView(context);
-        addView(progressView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 0, 28, 0, 0));
+        progressView = new SkeletonView(context, 3, 1f, false);
+        addView(progressView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 56, 0, 0));
 
         infoView = new TextView(context);
         infoView.setTextSize(14);

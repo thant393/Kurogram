@@ -1,0 +1,5 @@
+# Paths (prefix match) that the sync never touches: our own folders (docs, tools, CI).
+docs/
+Tools/
+.github/
+.gitmodules

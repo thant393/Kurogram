@@ -24,7 +24,6 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
 
     private final int emojiSetsRow = rowId++;
     private final int predictiveBackAnimationRow = rowId++;
-    private final int appBarShadowRow = rowId++;
     private final int gooeyAvatarAnimationRow = rowId++;
     private final int formatTimeWithSecondsRow = rowId++;
     private final int disableNumberRoundingRow = rowId++;
@@ -47,7 +46,6 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(EmojiSetCellFactory.of(emojiSetsRow, LocaleController.getString(R.string.EmojiSets)).slug("emojiSets"));
         items.add(UItem.asCheck(predictiveBackAnimationRow, LocaleController.getString(R.string.PredictiveBackAnimation)).slug("predictiveBackAnimation").setChecked(KuroConfig.predictiveBackAnimation));
         items.add(UItem.asCheck(gooeyAvatarAnimationRow, LocaleController.getString(R.string.GooeyAvatarAnimation)).slug("gooeyAvatarAnimation").setChecked(KuroConfig.gooeyAvatarAnimation));
-        items.add(UItem.asCheck(appBarShadowRow, LocaleController.getString(R.string.DisableAppBarShadow)).slug("appBarShadow").setChecked(KuroConfig.disableAppBarShadow));
         items.add(UItem.asCheck(formatTimeWithSecondsRow, LocaleController.getString(R.string.FormatWithSeconds)).slug("formatTimeWithSeconds").setChecked(KuroConfig.formatTimeWithSeconds));
         items.add(UItem.asCheck(disableNumberRoundingRow, LocaleController.getString(R.string.DisableNumberRounding), "4.8K -> 4777").slug("disableNumberRounding").setChecked(KuroConfig.disableNumberRounding));
         items.add(UItem.asCheck(hideBottomNavigationBarRow, LocaleController.getString(R.string.HideBottomNavigationBar)).setChecked(KuroConfig.hideBottomNavigationBar).slug("hideBottomNavigationBar"));
@@ -109,13 +107,6 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(KuroConfig.disableNumberRounding);
             }
-        } else if (id == appBarShadowRow) {
-            KuroConfig.toggleDisableAppBarShadow();
-            if (view instanceof TextCheckCell) {
-                ((TextCheckCell) view).setChecked(KuroConfig.disableAppBarShadow);
-            }
-            parentLayout.setHeaderShadow(KuroConfig.disableAppBarShadow ? null : parentLayout.getParentActivity().getDrawable(R.drawable.header_shadow).mutate());
-            parentLayout.rebuildAllFragmentViews(false, false);
         } else if (id == mediaPreviewRow) {
             KuroConfig.toggleMediaPreview();
             if (view instanceof TextCheckCell) {

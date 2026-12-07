@@ -53,7 +53,10 @@ public final class SkinTokens {
     public final int fabSizeDp, fabRadiusDp;
     /** Chat shapes, -1 = keep Telegram's own radius. */
     public final int chatWallpaperColor, chatWallpaperColor2, chatWallpaperAngle;
-    public final int chatHeaderRadiusDp, chatInputRadiusDp, chatPanelRadiusDp, chatButtonRadiusDp, chatDateRadiusDp, chatMenuRadiusDp, chatReactionRadiusDp, chatsTabsRadiusDp;
+    public final int chatHeaderRadiusDp, chatInputRadiusDp, chatPanelRadiusDp, chatButtonRadiusDp, chatDateRadiusDp, chatMenuRadiusDp, chatReactionRadiusDp, chatsTabsRadiusDp, profileAvatarRadiusDp, profileAvatarSizeDp;
+    public final boolean profilePhotoCard; // screens.profile.photoStyle == "card"
+    public final String settingsIconPack; // screens.settings.iconPack: default | outline | solid
+    public final boolean profileActionsRow; // screens.profile.actionsStyle == "row"
     /** Theme Store: screens.themeStore.previewAspect (-1 not set, 0 square, 1 portrait, 2 tall), cardRadiusDp / cardGapDp / titleSizeSp (-1 = not set). */
     /** screens.profile.cardRadiusDp when the skin sets it, else -1 (ProfileActivity then keeps Telegram's own card radius). */
     public final int profileSectionRadiusDp;
@@ -72,6 +75,9 @@ public final class SkinTokens {
     public final int sectionStyle, sectionRadiusDp, sectionGapDp;
     /** screens.<id>.background for the row-list settings screens; 0 = not set (the screen keeps the theme's own background). */
     public final int screenBgPrivacy, screenBgNotifications, screenBgDataStorage, screenBgDevices;
+    /** screens.<id>.background of the other settings screens (kuroSettings, numberFinder, ...), by id. */
+    public final java.util.Map<String, Integer> screenBgOther = new java.util.HashMap<>();
+    public static final String[] OTHER_SCREENS = {"kuroSettings","numberFinder","specialContacts","onlineContacts","contactChanges","chatSettings","folders","powerSaving","language"};
     /** components.session.*; -1 = not set. */
     public final int sessionAvatarRadiusDp, sessionNameSizeSp;
     /** components.switch.*; 0 = not set (the switch keeps the theme's own colours). */
@@ -180,10 +186,20 @@ public final class SkinTokens {
         chatMenuRadiusDp = s.intValue("chat.menuRadiusDp", -1);
         chatReactionRadiusDp = s.intValue("chat.reactionRadiusDp", -1);
         chatsTabsRadiusDp = s.intValue("screens.chats.tabsRadiusDp", -1);
+        profileAvatarSizeDp = s.intValue("screens.profile.avatarSizeDp", -1);
+        profilePhotoCard = "card".equals(s.stringValue("screens.profile.photoStyle", "avatar"));
+        settingsIconPack = s.stringValue("screens.settings.iconPack", "default");
+        profileActionsRow = "row".equals(s.stringValue("screens.profile.actionsStyle", "buttons"));
+        profileAvatarRadiusDp = s.intValue("screens.profile.avatarRadiusDp", -1);
         cellPaddingStartDp = s.intValue("components.cell.paddingStartDp", -1);
         cellIconSizeDp = s.intValue("components.cell.iconSizeDp", -1);
         cellPressedColor = s.colorValue("components.cell.pressedColor");
         String sectionStyleName = s.stringValue("components.section.style", null);
+        if (sectionStyleName == null) {
+            // the Studio's "Settings groups: flat / card" also drives Telegram's own cards (glass has no native form: left alone)
+            String group = s.stringValue("screens.settings.groupStyle", null);
+            sectionStyleName = "flat".equals(group) || "card".equals(group) ? group : null;
+        }
         sectionStyle = "flat".equals(sectionStyleName) ? 0 : "card".equals(sectionStyleName) ? 1 : -1;
         sectionRadiusDp = s.intValue("components.section.radiusDp", -1);
         sectionGapDp = s.intValue("components.section.gapDp", -1);
@@ -191,6 +207,12 @@ public final class SkinTokens {
         screenBgNotifications = s.colorValue("screens.notifications.background");
         screenBgDataStorage = s.colorValue("screens.dataStorage.background");
         screenBgDevices = s.colorValue("screens.devices.background");
+        for (String sid : OTHER_SCREENS) {
+            int bg = s.colorValue("screens." + sid + ".background");
+            if (bg != 0) {
+                screenBgOther.put(sid, bg);
+            }
+        }
         sessionAvatarRadiusDp = s.intValue("components.session.avatarRadiusDp", -1);
         sessionNameSizeSp = s.intValue("components.session.nameSizeSp", -1);
         switchTrackOn = s.colorValue("components.switch.trackOn");

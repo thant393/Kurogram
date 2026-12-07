@@ -40,6 +40,18 @@ public final class KuroUi {
         return v >= 0 ? v : defaultDp;
     }
 
+    /** Profile avatar corner radius in dp (at the 100dp base size; 50 = circle): skin value or the default. */
+    public static int profileAvatarDp(int defaultDp) {
+        int v = t().profileAvatarRadiusDp;
+        return v >= 0 ? v : defaultDp;
+    }
+
+    /** Profile header avatar size in dp: skin screens.profile.avatarSizeDp (64-160) or Telegram's own 96. */
+    public static int profileSizeDp() {
+        int v = t().profileAvatarSizeDp;
+        return v >= 64 ? Math.min(v, 160) : 96;
+    }
+
     /** Chat shape radius in px: the skin value (dp) when the skin gives one, otherwise Telegram's own default (dp). */
     public static float chatRadius(int skinDp, float defaultDp) {
         return org.telegram.messenger.AndroidUtilities.dpf2(skinDp >= 0 ? skinDp : defaultDp);
@@ -323,7 +335,8 @@ public final class KuroUi {
         int c = "privacy".equals(screenId) ? t.screenBgPrivacy
                 : "notifications".equals(screenId) ? t.screenBgNotifications
                 : "dataStorage".equals(screenId) ? t.screenBgDataStorage
-                : "devices".equals(screenId) ? t.screenBgDevices : 0;
+                : "devices".equals(screenId) ? t.screenBgDevices
+                : t.screenBgOther.containsKey(screenId) ? t.screenBgOther.get(screenId) : 0;
         return c != 0 ? c : def;
     }
 }

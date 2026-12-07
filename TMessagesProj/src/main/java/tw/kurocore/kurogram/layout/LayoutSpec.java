@@ -66,7 +66,7 @@ public final class LayoutSpec {
 
     // path | kind: bool, int:lo:hi, enum:a,b,c, list:a,b,c:min:max
     private static final String[] RULES = {
-            "settings.header|enum:centered,cover", "settings.accounts|enum:list,collapsible", "people.storyRail|enum:on,off", "people.chips|enum:on,off", "settings.items|list:profile,settings,contacts,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,account,chatSettings,privacy,notifications,data,folders,devices,power,language,premium,stars,ton,business,gift,askQuestion,faq,features,privacyPolicy:1:40",
+            "settings.header|enum:centered,cover", "settings.accounts|enum:list,collapsible", "settings.items|list:profile,settings,contacts,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,account,chatSettings,privacy,notifications,data,folders,devices,power,language,premium,stars,ton,business,gift,askQuestion,faq,features,privacyPolicy:1:40",
             "contacts.mode|enum:list,grid", "contacts.grid.columns|int:2:5", "contacts.grid.avatarDp|int:48:96", "contacts.row.avatarSizeDp|int:32:64",
             "contacts.row.heightDp|int:48:80", "contacts.row.status|bool", "contacts.sort|enum:name,time",
             "chatList.mode|enum:list,grid", "chatList.grid.columns|int:2:5", "chatList.grid.avatarDp|int:40:96", "chatList.grid.showName|bool", "chatList.grid.showBadge|bool",
@@ -82,14 +82,14 @@ public final class LayoutSpec {
             "chatList.row.preview.unreadColor|enum:textPrimary,textSecondary",
             "chatList.row.meta.time|enum:top-right,bottom-right,hidden",
             "chatList.row.meta.seenAvatar|enum:none,bottom-right", "chatList.row.meta.unreadDot|enum:none,right",
-            "chatList.row.pinned|enum:none,icon-left-of-time", "chatList.row.dividers|bool",
+            "chatList.row.pinned|enum:none,icon-left-of-time", "chatList.row.dividers|bool", "chatList.row.divider.inset|enum:text,full", "chatList.row.meta.checks|bool", "chatList.row.unreadTint|bool", "chatList.row.badge.shape|enum:pill,rounded,square", "chatList.row.badges.mute|bool", "chatList.row.avatar.unreadRing|bool", "chatList.fab.position|enum:right,left", "chatList.fab.camera|bool",
             "chatList.header.collapse|enum:scroll,pinned", "chatList.header.left|list:menu,compose,search:0:2", "chatList.header.right|list:menu,compose,search:0:3",
             "chatList.storyRail.enabled|bool", "chatList.storyRail.avatarSizeDp|int:40:80", "chatList.storyRail.showCreate|bool",
             "chatList.folders.style|enum:chips,tabs,none", "chatList.folders.position|enum:below-header,below-rail",
             "chatList.folders.collapsible|bool",
             "chatList.specialRows.archive|enum:row,hidden",
-            "drawer.content|enum:settings,list", "chatList.searchBar|bool", "drawer.items|list:profile,settings,contacts,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,account,chatSettings,privacy,notifications,data,folders,devices,power,language,premium,stars,ton,business,gift,askQuestion,faq,features,privacyPolicy:1:40",
-            "bottomTabs.items|list:chats,people,settings,profile,unread:2:5", "bottomTabs.peopleSource|enum:contacts,online", "bottomTabs.labels|bool", "bottomTabs.labelSizeSp|int:9:14", "bottomTabs.indicator|enum:none,pill", "bottomTabs.border|bool", "bottomTabs.style|enum:flat,glass",
+            "drawer.content|enum:settings,list", "drawer.enabled|bool", "chatList.searchBar|bool", "drawer.items|list:profile,settings,contacts,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,account,chatSettings,privacy,notifications,data,folders,devices,power,language,premium,stars,ton,business,gift,askQuestion,faq,features,privacyPolicy:1:40",
+            "bottomTabs.items|list:chats,contacts,settings,profile,unread:2:5", "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language", "bottomTabs.labels|bool", "bottomTabs.labelSizeSp|int:9:14", "bottomTabs.indicator|enum:none,pill", "bottomTabs.border|bool", "bottomTabs.style|enum:flat,glass",
             "chat.header.avatarLeft|bool", "chat.header.actions|list:call,video,more,search:0:4",
             "chat.input.style|enum:classic,pill", "chat.input.leading|list:plus,attach,emoji:0:2",
             "chat.input.trailing|list:emoji,mic,attach:0:3",
@@ -166,6 +166,24 @@ public final class LayoutSpec {
             if (tabs != null && !tabs.contains("chats")) {
                 throw new IllegalArgumentException("bottomTabs.items must include chats");
             }
+            List<String> drawerItems = listOr(values, "drawer.items");
+            if (tabs != null && !tabs.contains("settings") && drawerItems != null && !drawerItems.contains("settings")) {
+                throw new IllegalArgumentException("Settings must stay reachable (bottomTabs.items or drawer.items)");
+            }
+            List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> custom = tabsOr(values, "bottomTabs.tabs");
+            if (custom != null) {
+                boolean chats = false, settings = false;
+                for (tw.kurocore.kurogram.skin.editor.CustomTabs.Tab t : custom) {
+                    chats |= "chats".equals(t.target);
+                    settings |= "settings".equals(t.target);
+                }
+                if (!chats) {
+                    throw new IllegalArgumentException("bottomTabs.tabs must include chats");
+                }
+                if (!settings && (drawerItems == null || !drawerItems.contains("settings"))) {
+                    throw new IllegalArgumentException("Settings must stay reachable (bottomTabs.tabs or drawer.items)");
+                }
+            }
             if (get(root, "chatList.header") != null) {
                 List<String> both = new ArrayList<>(listOr(values, "chatList.header.left") == null ? new ArrayList<String>() : listOr(values, "chatList.header.left"));
                 List<String> right = listOr(values, "chatList.header.right");
@@ -186,6 +204,17 @@ public final class LayoutSpec {
         } catch (JSONException e) {
             throw new IllegalArgumentException("Layout file is not valid JSON");
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> tabsOr(Map<String, Object> values, String path) {
+        Object v = values.get(path);
+        return v instanceof List ? (List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab>) v : null;
+    }
+
+    /** The custom bottom tabs (bottomTabs.tabs), or null when the layout has none. */
+    public List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> tabsValue(String path) {
+        return tabsOr(values, path);
     }
 
     @SuppressWarnings("unchecked")
@@ -236,6 +265,30 @@ public final class LayoutSpec {
                         if (ok) out.add((String) item);
                     }
                     if (ok) return out;
+                }
+                break;
+            case "tabs":
+                if (v instanceof JSONArray) {
+                    List<Object> raw = new ArrayList<>();
+                    JSONArray a = (JSONArray) v;
+                    for (int i = 0; i < a.length(); i++) {
+                        Object item = a.opt(i);
+                        if (item instanceof JSONObject) {
+                            JSONObject o = (JSONObject) item;
+                            Map<String, Object> m = new java.util.LinkedHashMap<>();
+                            java.util.Iterator<String> keys = o.keys();
+                            while (keys.hasNext()) {
+                                String key = keys.next();
+                                m.put(key, o.opt(key));
+                            }
+                            raw.add(m);
+                        } else {
+                            raw.add(item);
+                        }
+                    }
+                    if (tw.kurocore.kurogram.skin.editor.CustomTabs.validate(raw, Integer.parseInt(k[1]), Integer.parseInt(k[2]), Arrays.asList(k[3].split(","))) == null) {
+                        return tw.kurocore.kurogram.skin.editor.CustomTabs.parse(raw);
+                    }
                 }
                 break;
             default:

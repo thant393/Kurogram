@@ -76,6 +76,16 @@ public class ContactChangesActivity extends BaseFragment implements Notification
     }
 
     @Override
+    protected RecyclerListView getListViewForSimpleGlass() {
+        return listView;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
+    @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setTitle("Contacts Changes");
@@ -93,7 +103,7 @@ public class ContactChangesActivity extends BaseFragment implements Notification
 
         FrameLayout frameLayout = new FrameLayout(context);
         fragmentView = frameLayout;
-        fragmentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        fragmentView.setBackgroundColor(tw.kurocore.kurogram.skin.KuroUi.screenBackground("contactChanges", Theme.getColor(Theme.key_windowBackgroundGray)));
 
         listAdapter = new ListAdapter(context);
         listView = new RecyclerListView(context);

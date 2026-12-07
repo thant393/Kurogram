@@ -31,6 +31,7 @@ import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Layout;
@@ -64,7 +65,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ChatThemeController;
-import org.telegram.messenger.CodeHighlighting;
+import org.telegram.utils.code.highlight.CodeHighlighting;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DownloadController;
@@ -93,6 +94,7 @@ import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_iv;
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Adapters.DialogsAdapter;
 import org.telegram.ui.AvatarSpan;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
@@ -152,6 +154,7 @@ import tw.kurocore.kurogram.KuroConfig;
 import tw.kurocore.kurogram.accessibility.AccConfig;
 import tw.kurocore.kurogram.helpers.MessageFilterHelper;
 import me.vkryl.android.animator.BoolAnimator;
+import java.util.HashSet;
 
 public class DialogCell extends BaseCell implements StoriesListPlaceProvider.AvatarOverlaysView, Theme.Colorable {
 
@@ -355,6 +358,50 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
     @Override
     public void updateColors() {
+        try {
+            // only bound cells on screen (as the former DialogsActivity delegate did): pooled / unbound cells are rebuilt on bind
+            if (!isAttachedToWindow() || currentDialogId == 0 && customDialog == null) {
+                return;
+            }
+            update(0);
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+    }
+
+    @Override
+    public void addColorKeys(HashSet<Integer> colors) {
+        colors.add(Theme.key_chats_nameArchived);
+        colors.add(Theme.key_chats_message_threeLines);
+        colors.add(Theme.key_chats_message);
+        colors.add(Theme.key_chats_attachMessage);
+        colors.add(Theme.key_chats_name);
+        colors.add(Theme.key_chats_draft);
+        colors.add(Theme.key_chats_actionMessage);
+        colors.add(Theme.key_chats_nameMessage);
+        colors.add(Theme.key_windowBackgroundWhiteGrayText);
+        colors.add(Theme.key_windowBackgroundWhite);
+        colors.add(Theme.key_checkboxCheck);
+        colors.add(Theme.key_chats_archivePinBackground);
+        colors.add(Theme.key_chats_archiveBackground);
+        colors.add(Theme.key_dialogSwipeRemove);
+        colors.add(Theme.key_chats_pinnedOverlay);
+        colors.add(Theme.key_chats_secretName);
+        colors.add(Theme.key_chats_nameMessageArchived_threeLines);
+        colors.add(Theme.key_chats_nameMessage_threeLines);
+        colors.add(Theme.key_chats_nameMessageArchived);
+        colors.add(Theme.key_chats_messageArchived);
+        colors.add(Theme.key_chats_verifiedBackground);
+        colors.add(Theme.key_featuredStickers_addButton);
+        colors.add(Theme.key_featuredStickers_buttonText);
+        colors.add(Theme.key_chats_unreadCounterMuted);
+        colors.add(Theme.key_chats_unreadCounter);
+        colors.add(Theme.key_premiumGradient1);
+        colors.add(Theme.key_premiumGradient2);
+        colors.add(Theme.key_chats_onlineCircle);
+        colors.add(Theme.key_topics_unreadCounterMuted);
+        colors.add(Theme.key_topics_unreadCounter);
+        colors.add(Theme.key_chats_unreadCounterText);
     }
 
     private CommunityArrowDrawable communityArrowDrawable;
@@ -610,6 +657,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     protected float xOffset;
 
     private boolean drawCount;
+    private boolean drawGramTransfer;
+    private int gramTransferLeft;
+    private LayerDrawable gramTransferDrawable;
+    private int gramTransferColor;
     private boolean drawCount2 = true;
     private int countTop;
     private int countLeft;
@@ -688,7 +739,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     // ---- JSON layout config (chatList.*); inactive unless applyLayoutConfig() was called for the main list ----
     private boolean lcOn;
     private int lcAvatarDp, lcRowDp, lcDy;
-    private boolean lcHidePreview, lcHideTime;
+    private boolean lcHidePreview, lcHideTime, lcHideChecks, lcUnreadTint, lcFullDivider, lcHideMute, lcUnreadRing;
+    private int lcBadgeRadiusDp;
+    private final android.graphics.Paint lcTintPaint = new android.graphics.Paint();
     private boolean tile;
     private int tileAvatarDp = 64;
     private boolean tileShowName = true, tileShowBadge = true;
@@ -710,6 +763,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         lcRowDp = spec.intValue("chatList.row.heightDp", 0);
         lcHidePreview = !spec.boolValue("chatList.row.preview.show", true);
         lcHideTime = "hidden".equals(spec.stringValue("chatList.row.meta.time", ""));
+        lcHideMute = !spec.boolValue("chatList.row.badges.mute", true);
+        lcUnreadRing = spec.boolValue("chatList.row.avatar.unreadRing", false);
+        lcHideChecks = !spec.boolValue("chatList.row.meta.checks", true);
+        lcUnreadTint = spec.boolValue("chatList.row.unreadTint", false);
+        lcFullDivider = "full".equals(spec.stringValue("chatList.row.divider.inset", "text"));
+        String badgeShape = spec.stringValue("chatList.row.badge.shape", "pill");
+        lcBadgeRadiusDp = "square".equals(badgeShape) ? 3 : "rounded".equals(badgeShape) ? 7 : 0;
         if (lcAvatarDp > 0) {
             messagePaddingStart = avatarStart + lcAvatarDp + 5;
         }
@@ -718,6 +778,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             heightThreeLines = lcRowDp - 1;
             lcDy = (lcRowDp - 71) / 2;
         }
+    }
+
+    private float lcBadgeR() {
+        return lcOn && lcBadgeRadiusDp > 0 ? dp(lcBadgeRadiusDp) : dp(11.5f);
     }
 
     public boolean isTile() {
@@ -2395,6 +2459,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
         }
 
+        if (lcOn && lcHideChecks) {
+            drawCheck1 = false;
+            drawCheck2 = false;
+        }
         int timeWidth;
         if (drawTime && !lcHideTime) {
             final TextPaint tp = getTimeTextPaint();
@@ -2765,6 +2833,38 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         } else {
             drawCount = false;
             drawMention = false;
+        }
+
+        drawGramTransfer = !drawError && customDialog == null && !isFolderCell() && !isForumCell() && !isDialogFolder()
+            && (unreadCount > 0 || markUnread)
+            && message != null && !message.isOutOwner()
+            && message.messageOwner.action instanceof TLRPC.TL_messageActionGramTransfer;
+        if (drawGramTransfer) {
+            int badgesWidth = 0;
+            if (drawCount && drawCount2) {
+                badgesWidth += countWidth + dp(BADGE_GAP);
+            }
+            if (drawMention && drawCount2) {
+                badgesWidth += mentionWidth + dp(BADGE_GAP);
+            }
+            if (drawReactionMention) {
+                badgesWidth += dp(25);
+            }
+            if (drawPollVotesMention) {
+                badgesWidth += dp(25);
+            }
+            if (openBot) {
+                badgesWidth += (int) openButtonRect.width() + dp(4);
+            }
+            gramTransferLeft = LocaleController.isRTL ? dp(BADGE_MARGIN) + badgesWidth
+                : getMeasuredWidth() - dp(BADGE_MARGIN + 28) - badgesWidth;
+            messageWidth -= dp(32);
+            if (LocaleController.isRTL) {
+                messageLeft += dp(32);
+                typingLeft += dp(32);
+                buttonLeft += dp(32);
+                messageNameLeft += dp(32);
+            }
         }
 
         if (checkMessage) {
@@ -4173,6 +4273,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             Theme.dialogs_pinnedPaint.setColor(AndroidUtilities.getOffsetColor(0, Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider), archiveBackgroundProgress, 1.0f));
             Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
             // canvas.drawRect(-xOffset, 0, getMeasuredWidth(), getMeasuredHeight() - translateY, Theme.dialogs_pinnedPaint);
+        } else if (lcOn && lcUnreadTint && (unreadCount != 0 || markUnread) && !dialogMuted && !(getIsPinned() || drawPinBackground)) {
+            lcTintPaint.setColor(Theme.getColor(Theme.key_chats_unreadCounter, resourcesProvider));
+            lcTintPaint.setAlpha((int) (26 * (1f - rightFragmentOpenedProgress)));
+            canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight() - translateY, lcTintPaint);
         } else if (getIsPinned() || drawPinBackground) {
             Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider));
             Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
@@ -4577,7 +4681,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
             }
             boolean drawMuted = drawUnmute || dialogMuted || isHiddenInCommunity;
-            if (dialogsType != 2 && (drawMuted || dialogMutedProgress > 0) && !drawVerified && drawScam == 0) {
+            if (!(lcOn && lcHideMute) && dialogsType != 2 && (drawMuted || dialogMutedProgress > 0) && !drawVerified && drawScam == 0) {
                 if (drawMuted && dialogMutedProgress != 1f) {
                     dialogMutedProgress += 16 / 150f;
                     if (dialogMutedProgress > 1f) {
@@ -4771,6 +4875,21 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 canvas.restore();
             }
 
+            if (drawGramTransfer) {
+                if (gramTransferDrawable == null) {
+                    gramTransferDrawable = (LayerDrawable) ContextCompat.getDrawable(getContext(), R.drawable.dialog_gram_transfer).mutate();
+                }
+                final int color = Theme.getColor(isCounterMuted()
+                    ? Theme.key_chats_unreadCounterMuted : Theme.key_chats_unreadCounter, resourcesProvider);
+                if (gramTransferColor != color) {
+                    gramTransferDrawable.getDrawable(0).setColorFilter(new PorterDuffColorFilter(gramTransferColor = color, PorterDuff.Mode.SRC_IN));
+                }
+                final int top = countTop + (dp(BADGE_SIZE) - dp(28)) / 2;
+                gramTransferDrawable.setBounds(gramTransferLeft, top, gramTransferLeft + dp(28), top + dp(28));
+                gramTransferDrawable.setAlpha((int) ((1.0f - reorderIconProgress) * 255));
+                gramTransferDrawable.draw(canvas);
+            }
+
             if (thumbsCount > 0 && updateHelper.typingProgres != 1f) {
                 float alpha = 1f;
                 if (updateHelper.typingProgres > 0) {
@@ -4889,6 +5008,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     checkTtl();
                 }
                 storyParams.forceState = s;
+                if (lcOn && lcUnreadRing && (unreadCount != 0 || markUnread) && !dialogMuted && currentDialogFolderId == 0) {
+                    lcTintPaint.setStyle(android.graphics.Paint.Style.STROKE);
+                    lcTintPaint.setStrokeWidth(dp(2));
+                    lcTintPaint.setAntiAlias(true);
+                    lcTintPaint.setColor(Theme.getColor(Theme.key_chats_unreadCounter, resourcesProvider));
+                    canvas.drawCircle(storyParams.originalAvatarRect.centerX(), storyParams.originalAvatarRect.centerY(), storyParams.originalAvatarRect.width() / 2f + dp(2.5f), lcTintPaint);
+                    lcTintPaint.setStyle(android.graphics.Paint.Style.FILL);
+                }
             }
 
             if (!insideCommunityList && (chat != null && chat.linked_community_id != 0 || user != null && user.linked_community_id != 0) && !drawCommunityAvatar && isDialogCell && !isDialogFolder()) {
@@ -4944,7 +5071,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         if (useSeparator && tw.kurocore.kurogram.skin.KuroSkinManager.get().spec().boolValue("screens.chats.showDividers", true)
                 && tw.kurocore.kurogram.layout.LayoutManager.get().spec().boolValue("chatList.row.dividers", true)) {
             int left;
-            if (fullSeparator || currentDialogFolderId != 0 && archiveHidden && !fullSeparator2 || fullSeparator2 && !archiveHidden) {
+            if (lcOn && lcFullDivider || fullSeparator || currentDialogFolderId != 0 && archiveHidden && !fullSeparator2 || fullSeparator2 && !archiveHidden) {
                 left = 0;
             } else {
                 left = dp(messagePaddingStart);
@@ -5467,9 +5594,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         canvas.drawPath(counterPath, counterPaintOutline);
                     }
                 } else {
-                    canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
+                    canvas.drawRoundRect(rect, lcBadgeR(), lcBadgeR(), paint);
                     if (outline) {
-                        canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
+                        canvas.drawRoundRect(rect, lcBadgeR(), lcBadgeR(), counterPaintOutline);
                     }
                 }
                 if (drawLayout != null) {
@@ -5519,9 +5646,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         canvas.drawPath(counterPath, counterPaintOutline);
                     }
                 } else {
-                    canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);
+                    canvas.drawRoundRect(rect, lcBadgeR(), lcBadgeR(), paint);
                     if (outline) {
-                        canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), counterPaintOutline);
+                        canvas.drawRoundRect(rect, lcBadgeR(), lcBadgeR(), counterPaintOutline);
                     }
                 }
                 if (countAnimationStableLayout != null) {

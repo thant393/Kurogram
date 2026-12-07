@@ -73,6 +73,18 @@ public class NumberFinderActivity extends BaseFragment {
      *  whichever country the first matching contact happens to be in. */
     private static final int MIN_MATCH_DIGITS = 7;
 
+    private org.telegram.ui.Components.SectionsScrollView pageScroll;
+
+    @Override
+    protected org.telegram.ui.Components.SectionsScrollView getScrollViewForSimpleGlass() {
+        return pageScroll;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
@@ -88,8 +100,14 @@ public class NumberFinderActivity extends BaseFragment {
 
         LinearLayout rootLayout = new LinearLayout(context);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
-        rootLayout.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
-        fragmentView = rootLayout;
+        // the page and its scrolling live in a frame, so the floating (glass) header can sit over the content like native screens
+        android.widget.FrameLayout pageFrame = new android.widget.FrameLayout(context);
+        pageFrame.setBackgroundColor(tw.kurocore.kurogram.skin.KuroUi.screenBackground("numberFinder", Theme.getColor(Theme.key_windowBackgroundGray)));
+        pageScroll = new org.telegram.ui.Components.SectionsScrollView(context, rootLayout, null, false);
+        pageScroll.setFillViewport(true);
+        pageScroll.addView(rootLayout, new android.widget.ScrollView.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        pageFrame.addView(pageScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        fragmentView = pageFrame;
 
         TextView headerText = new TextView(context);
         headerText.setText("Find a contact by their phone number, with their country code.");
@@ -178,6 +196,24 @@ public class NumberFinderActivity extends BaseFragment {
                     ignoreChange = false;
                 }
                 detectCountry(digits);
+                // Once the code is complete (no longer code could start with it), stop
+                // here: keep the code, push any extra digits to the number box and move on.
+                String done = completeCodePrefix(digits);
+                if (done != null) {
+                    String rest = digits.substring(done.length());
+                    if (!done.equals(s.toString())) {
+                        ignoreChange = true;
+                        s.replace(0, s.length(), done);
+                        ignoreChange = false;
+                        detectCountry(done);
+                    }
+                    phoneInput.requestFocus();
+                    phoneInput.setSelection(phoneInput.length());
+                    if (!rest.isEmpty()) {
+                        phoneInput.setText(rest + phoneInput.getText());
+                        phoneInput.setSelection(phoneInput.length());
+                    }
+                }
             }
         });
         phoneRow.addView(codeInput, LayoutHelper.createLinear(44, LayoutHelper.WRAP_CONTENT));
@@ -229,7 +265,8 @@ public class NumberFinderActivity extends BaseFragment {
         resultContainer = new LinearLayout(context);
         resultContainer.setOrientation(LinearLayout.VERTICAL);
         resultContainer.setGravity(Gravity.CENTER_HORIZONTAL);
-        resultContainer.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(32), AndroidUtilities.dp(24), AndroidUtilities.dp(24));
+        resultContainer.setPadding(AndroidUtilities.dp(24), AndroidUtilities.dp(24), AndroidUtilities.dp(24), AndroidUtilities.dp(24));
+        resultContainer.setBackground(GroupCardHelper.cardBackground(context, GroupCardHelper.POS_SINGLE));
         resultContainer.setVisibility(View.GONE);
 
         avatarImageView = new BackupImageView(context);
@@ -251,11 +288,12 @@ public class NumberFinderActivity extends BaseFragment {
         resultContainer.addView(usernameTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
 
         openChatButton = new FrameLayout(context);
-        openChatButton.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(4), Theme.getColor(Theme.key_featuredStickers_addButton), Theme.getColor(Theme.key_featuredStickers_addButtonPressed)));
+        openChatButton.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(8), Theme.getColor(Theme.key_featuredStickers_addButton), Theme.getColor(Theme.key_featuredStickers_addButtonPressed)));
         TextView openChatText = new TextView(context);
         openChatText.setText("Open Chat");
         openChatText.setTextColor(0xffffffff);
-        openChatText.setTextSize(14);
+        openChatText.setTextSize(15);
+        openChatText.setTypeface(AndroidUtilities.bold());
         openChatText.setGravity(Gravity.CENTER);
         openChatButton.addView(openChatText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         openChatButton.setOnClickListener(v -> {
@@ -265,7 +303,7 @@ public class NumberFinderActivity extends BaseFragment {
                 presentFragment(new ChatActivity(args));
             }
         });
-        LinearLayout.LayoutParams btnParams = LayoutHelper.createLinear(160, 40, Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams btnParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48);
         btnParams.topMargin = AndroidUtilities.dp(16);
         resultContainer.addView(openChatButton, btnParams);
 
@@ -277,7 +315,9 @@ public class NumberFinderActivity extends BaseFragment {
         statusTextView.setVisibility(View.GONE);
         rootLayout.addView(statusTextView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
-        rootLayout.addView(resultContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        LinearLayout.LayoutParams resultParams = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT);
+        resultParams.setMargins(AndroidUtilities.dp(16), AndroidUtilities.dp(24), AndroidUtilities.dp(16), 0);
+        rootLayout.addView(resultContainer, resultParams);
 
         return fragmentView;
     }
@@ -334,6 +374,29 @@ public class NumberFinderActivity extends BaseFragment {
             match = list.contains(currentCountry) ? currentCountry : list.get(0);
         }
         setCountryLabel(match);
+    }
+
+    /** Shortest leading part of {@code digits} that is a real country code and that no
+     *  longer code extends (so "95" completes at once, but "1" waits for e.g. "1242"
+     *  until a 4th digit or a non-matching digit settles it). Null while still open. */
+    private String completeCodePrefix(String digits) {
+        for (int n = 1; n <= Math.min(4, digits.length()); n++) {
+            String p = digits.substring(0, n);
+            if (!codesMap.containsKey(p)) {
+                continue;
+            }
+            boolean extendable = false;
+            for (String k : codesMap.keySet()) {
+                if (k.length() > n && k.startsWith(p) && (digits.length() == n || k.startsWith(digits.substring(0, Math.min(k.length(), digits.length()))))) {
+                    extendable = true;
+                    break;
+                }
+            }
+            if (!extendable) {
+                return p;
+            }
+        }
+        return null;
     }
 
     private void selectCountry(CountrySelectActivity.Country country) {

@@ -19,6 +19,8 @@ public final class LayoutManager {
     private static final LayoutManager INSTANCE = new LayoutManager();
 
     private volatile LayoutSpec active = LayoutSpec.classic();
+    /** A layout shown temporarily by the Theme Studio: memory only, never saved, never rebuilds the app. Null when not previewing. */
+    private volatile LayoutSpec preview;
     private volatile boolean loaded;
 
     private LayoutManager() {
@@ -33,6 +35,10 @@ public final class LayoutManager {
     }
 
     public LayoutSpec spec() {
+        LayoutSpec p = preview;
+        if (p != null) {
+            return p;
+        }
         if (loaded) {
             return active;
         }
@@ -58,9 +64,28 @@ public final class LayoutManager {
         return active;
     }
 
+    public boolean isPreviewing() {
+        return preview != null;
+    }
+
+    /**
+     * Shows a layout temporarily (memory only). Writes no preference, posts no notification and rebuilds nothing: the Theme Studio
+     * refreshes only the screens it hosts itself. Throws IllegalArgumentException for an invalid layout (nothing changes then).
+     * A null json previews Telegram's own layout (what a skin without a layout section means).
+     */
+    public void previewLayout(String json) {
+        preview = json == null ? LayoutSpec.classic() : LayoutSpec.parse(json);
+    }
+
+    /** Ends a preview. Same guarantees as previewLayout: no preference, no notification, no rebuild. */
+    public void endPreviewLayout() {
+        preview = null;
+    }
+
     /** Validates then activates and saves. Throws IllegalArgumentException (reason for the user); nothing changes then. */
     public synchronized void apply(String json) {
         LayoutSpec spec = LayoutSpec.parse(json);
+        preview = null; // applying always ends a preview
         prefs().edit().putString(KEY_JSON, json).apply();
         active = spec;
         loaded = true;
@@ -69,6 +94,7 @@ public final class LayoutManager {
 
     /** Back to Telegram's own layout. */
     public synchronized void reset() {
+        preview = null;
         prefs().edit().remove(KEY_JSON).apply();
         active = LayoutSpec.classic();
         loaded = true;

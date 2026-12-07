@@ -42,8 +42,52 @@ public interface ThemeStore extends KuroFeature {
     /** The theme file: {id, slug, type, version, sha256, content}. Counts as one download. */
     void download(String themeId, long accountId, StickerStoreApi.ResultCallback callback);
 
+    /** Same, for one style / colourway of the theme (null = the theme's default look). */
+    default void download(String themeId, long accountId, String style, String colorway, StickerStoreApi.ResultCallback callback) {
+        download(themeId, accountId, callback);
+    }
+
+    /** One version's file for a given style / colourway, without counting a download. */
+    default void fetchVersionContent(String id, int version, String style, String colorway, ContentCallback callback) {
+        fetchVersionContent(id, version, callback);
+    }
+
     void submitTheme(long accountId, String title, String description, String category, String type,
                      String content, OwnerProfileSync.Profile owner, StickerStoreApi.ResultCallback callback);
+
+    /** Owner edit: any null field stays as it is; a non-null {@code content} publishes a new version. */
+    default void updateTheme(String themeId, long accountId, String title, String description, String category,
+                             String content, StickerStoreApi.ResultCallback callback) {
+        try {
+            org.json.JSONObject body = new org.json.JSONObject();
+            if (title != null) body.put("title", title);
+            if (description != null) body.put("description", description);
+            if (category != null) body.put("category", category);
+            if (content != null) body.put("content", content);
+            StickerStoreApi.send("PUT", "api/v1/themes/" + themeId + "?account_id=" + accountId, body, callback);
+        } catch (Exception e) {
+            callback.onError("Couldn't build the request");
+        }
+    }
+
+    /**
+     * Owner sets the styles and colourways of a theme (a JSON list; "[]" removes them). The store checks that every style and
+     * colourway makes a valid skin over the theme's current file.
+     */
+    default void updateThemeStyles(String themeId, long accountId, String stylesJson, StickerStoreApi.ResultCallback callback) {
+        try {
+            org.json.JSONObject body = new org.json.JSONObject();
+            body.put("styles", new org.json.JSONArray(stylesJson));
+            StickerStoreApi.send("PUT", "api/v1/themes/" + themeId + "?account_id=" + accountId, body, callback);
+        } catch (Exception e) {
+            callback.onError("Couldn't build the request");
+        }
+    }
+
+    /** Owner takes the theme out of the store (hidden, not erased). */
+    default void unpublishTheme(String themeId, long accountId, StickerStoreApi.ResultCallback callback) {
+        StickerStoreApi.send("DELETE", "api/v1/themes/" + themeId + "?account_id=" + accountId, null, callback);
+    }
 
     void setLike(String themeId, long accountId, boolean liked, StickerStoreApi.ResultCallback callback);
 

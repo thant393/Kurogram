@@ -49,7 +49,16 @@ public final class KuroSkinManager {
         if (p == null) {
             p = loaded ? active : load(); // hot path (Theme.getColor): no locking once loaded
         }
-        return p.forMode(isDark());
+        return p.forMode(dark());
+    }
+
+    /** Day/Night the preview was asked to show, or null to follow the phone. Only meaningful while a preview is active. */
+    private volatile Boolean previewNight;
+
+    /** The mode the active look is shown in: the preview's own choice while previewing, else the phone's. */
+    private boolean dark() {
+        Boolean n = preview != null ? previewNight : null;
+        return n != null ? n : isDark();
     }
 
     private static boolean isDark() {
@@ -99,6 +108,15 @@ public final class KuroSkinManager {
             tokens = new SkinTokens(s, ++tokensVersion);
         }
         return tokens;
+    }
+
+    /** The applied skin file as saved, or null while the built-in look is in use (a temporary preview is never in here). */
+    public String activeJson() {
+        try {
+            return prefs().getString(KEY_JSON, null);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private synchronized SkinSpec load() {
@@ -165,6 +183,52 @@ public final class KuroSkinManager {
                 refreshAfterPreviewChange();
             }
         });
+    }
+
+    /**
+     * The Theme Studio's preview: like preview(), but it only swaps the colour table (Theme.refreshThemeColors) and does NOT
+     * run notifyChanged(): no rebuildAllFragments, no reloadInterface, no kuroSkinChanged, no SkinAware dispatch. The caller
+     * refreshes the screens it hosts itself. Memory only; apply() and reset() still end it.
+     */
+    public void previewQuiet(String json, boolean night) {
+        final SkinSpec parsed = SkinSpec.parse(json);
+        runOnMain(() -> {
+            preview = parsed;
+            previewNight = night;
+            refreshColorsOnly();
+        });
+    }
+
+    /** Ends previewQuiet() with the same guarantees (no rebuild of the app). */
+    public void endPreviewQuiet() {
+        runOnMain(() -> {
+            if (preview != null) {
+                preview = null;
+                previewNight = null;
+                refreshColorsOnly();
+            }
+        });
+    }
+
+    private void refreshColorsOnly() {
+        try {
+            Theme.refreshThemeColors(false, true);
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+    }
+
+    /** Colour for a Theme key from the APPLIED skin only (a preview is ignored), else 0. For screens that must not follow a preview. */
+    public int appliedColorOverride(int themeKey) {
+        SkinSpec a = loaded ? active : load();
+        return a.forMode(isDark()).keyOverrides().get(themeKey, 0);
+    }
+
+    /** The applied skin's accent (a preview is ignored), or the theme's own accent when it sets none. */
+    public int appliedAccent() {
+        SkinSpec a = loaded ? active : load();
+        int override = a.forMode(isDark()).accentColor;
+        return override != 0 ? override : org.telegram.ui.ActionBar.Theme.getColorWithoutSkin(org.telegram.ui.ActionBar.Theme.key_featuredStickers_addButton);
     }
 
     private void refreshAfterPreviewChange() {

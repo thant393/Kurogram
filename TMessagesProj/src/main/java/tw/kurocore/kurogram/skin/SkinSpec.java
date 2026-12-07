@@ -300,7 +300,8 @@ public final class SkinSpec {
      * Phase 1 only recognises and validates them: no screen reads them yet, so they change nothing on screen.
      */
     private static final String[] RULES_V2_MINOR1 = {
-            "schemaMinor|int:0:99",
+            "schemaMinor|int:0:99", "screens.settings.iconPack|enum:default,outline,solid",
+            "screens.kuroSettings.background|col", "screens.numberFinder.background|col", "screens.specialContacts.background|col", "screens.onlineContacts.background|col", "screens.contactChanges.background|col", "screens.chatSettings.background|col", "screens.folders.background|col", "screens.powerSaving.background|col", "screens.language.background|col",
             "components.cell.heightDp|int:40:80", "components.cell.twoLineHeightDp|int:56:96", "components.cell.paddingStartDp|int:8:32",
             "components.cell.titleSizeSp|int:12:22", "components.cell.valueSizeSp|int:11:18",
             "components.cell.titleWeight|enum:regular,medium,bold", "components.cell.iconSizeDp|int:16:32",
@@ -323,6 +324,9 @@ public final class SkinSpec {
             "chat.wallpaperColor|col", "chat.wallpaperColor2|col", "chat.wallpaperAngle|int:0:359",
             "chat.menuRadiusDp|int:0:30", "chat.reactionRadiusDp|int:0:30",
             "screens.chats.tabsRadiusDp|int:0:30",
+            "screens.profile.avatarRadiusDp|int:0:50",
+            "screens.profile.actionsStyle|enum:buttons,row",
+            "screens.profile.photoStyle|enum:avatar,card",
     };
 
     /**
@@ -346,6 +350,8 @@ public final class SkinSpec {
      * IMPLEMENTED_MINOR1 in the backend and to the manifest.
      */
     private static final String[] IMPLEMENTED_MINOR1 = {
+            "screens.settings.iconPack",
+            "screens.kuroSettings.background", "screens.numberFinder.background", "screens.specialContacts.background", "screens.onlineContacts.background", "screens.contactChanges.background", "screens.chatSettings.background", "screens.folders.background", "screens.powerSaving.background", "screens.language.background",
             "components.cell.heightDp", "components.cell.twoLineHeightDp", "components.cell.titleSizeSp", "components.cell.valueSizeSp", "components.cell.titleWeight",
             "components.cell.dividerVisible", "components.cell.dividerInsetDp", "components.cell.dividerColor",
             "components.section.headerSizeSp", "components.section.headerWeight", "components.section.headerColor", "components.section.infoSizeSp",
@@ -362,6 +368,9 @@ public final class SkinSpec {
             "chat.wallpaperColor", "chat.wallpaperColor2", "chat.wallpaperAngle",
             "chat.menuRadiusDp", "chat.reactionRadiusDp",
             "screens.chats.tabsRadiusDp",
+            "screens.profile.avatarRadiusDp",
+            "screens.profile.actionsStyle",
+            "screens.profile.photoStyle",
     };
 
     private static SkinGrammar grammar;
