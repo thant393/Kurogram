@@ -761,6 +761,14 @@ public class EditorTests {
             check("Layout & Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Text & Typography".equals(cg.groupLabel("colors.text", "en"))
                     && "Icons & Interactive".equals(cg.groupLabel("colors.icons", "en")), "global colours: the three blocks have the user's names");
         }
+        {
+            String tb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
+            check(tb.contains("final boolean blocks = \"global\".equals(sel);"), "night colours: the three blocks are not limited to day mode");
+            check(tb.contains("final boolean wholeApp = \"global\".equals(sel);"), "night colours: the phone chips are not limited to day mode");
+            check(tb.contains("0xFFE53935") && tb.contains("final int[] palette = {") && tb.indexOf("0xFFE53935") < tb.indexOf("hexInput.setHint"), "colour dialog: twelve colour swatches above the code field");
+            check(!tb.contains("String[] names = {\"R\", \"G\", \"B\", \"A\"}"), "colour dialog: the R/G/B sliders are gone");
+            check(tb.contains("if (rule.kind == Rule.Kind.ARGB) {\n            LinearLayout line = new LinearLayout(context);\n            line.setGravity(Gravity.CENTER_VERTICAL);\n            line.addView(text(context, \"A\""), "colour dialog: the alpha slider stays only for see-through colours");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

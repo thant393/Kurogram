@@ -576,7 +576,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             }
             // the groups, like Sketchware's Basic / Recent / Event: only the ones this part has something in
             List<String> groups = new java.util.ArrayList<>();
-            final boolean wholeApp = "global".equals(sel) && !session.night();
+            final boolean wholeApp = "global".equals(sel); // day and night show the same three blocks
             for (StudioModel.Section sec : StudioModel.sectionsOf(session, all)) {
                 if (wholeApp && sec == StudioModel.Section.APPEARANCE) {
                     for (String block : StudioModel.COLOR_BLOCKS) { // the whole-app colours, one chip per block
@@ -1223,6 +1223,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
 
         final boolean globalRows = "global".equals(sel) && !session.night();
+        final boolean blocks = "global".equals(sel); // the three colour blocks are the same in day and night
         List<Catalog.Entry> entries = new java.util.ArrayList<>();
         for (Catalog.Entry e : session.settings()) {
             if (e.path.equals("appearance") || e.path.equals("meta") || e.path.equals("night") || e.path.equals("layout")) {
@@ -1255,7 +1256,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 addAppearanceRow(context);
                 addNameRow(context);
             }
-            if (globalRows && sec == StudioModel.Section.APPEARANCE) {
+            if (blocks && sec == StudioModel.Section.APPEARANCE) {
                 // the whole-app colours in three blocks: surfaces, text, icons and controls
                 for (String block : StudioModel.COLOR_BLOCKS) {
                     List<Catalog.Entry> inBlock = StudioModel.blockEntries(entries, block);
@@ -1272,7 +1273,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             }
             for (Catalog.Entry e : entries) {
                 RuleSet.Ref ref = session.rules.find(e.path);
-                if (StudioModel.sectionOf(e, ref.rule) == sec && !(globalRows && StudioModel.isColorBlock(e))) {
+                if (StudioModel.sectionOf(e, ref.rule) == sec && !(blocks && StudioModel.isColorBlock(e))) {
                     addRuleRow(context, e, ref.rule);
                 }
             }
@@ -2399,17 +2400,41 @@ public class ThemeBuilderActivity extends BaseFragment {
         box.addView(swatch, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 8));
         final TextView hex = text(context, "", 14, true);
         box.addView(hex);
-        final SeekBar[] bars = new SeekBar[4];
-        String[] names = {"R", "G", "B", "A"};
+        final SeekBar[] bars = new SeekBar[4]; // only the alpha one (index 3) exists, and only for colours that may be see-through
         final Runnable[] sync = new Runnable[1];
-        for (int i = 0; i < 4; i++) {
-            final int ch = i;
+        // twelve ready colours instead of three sliders: tap one, or type a code below
+        final int[] palette = {0xFFE53935, 0xFFFB8C00, 0xFFFDD835, 0xFF43A047, 0xFF00897B, 0xFF1E88E5,
+                0xFF3949AB, 0xFF8E24AA, 0xFFD81B60, 0xFF757575, 0xFF000000, 0xFFFFFFFF};
+        final View[] dots = new View[palette.length];
+        for (int row = 0; row < 2; row++) {
+            LinearLayout line = new LinearLayout(context);
+            line.setGravity(Gravity.CENTER);
+            for (int col = 0; col < 6; col++) {
+                final int idx = row * 6 + col;
+                View dot = new View(context);
+                dots[idx] = dot;
+                dot.setOnClickListener(v -> {
+                    int a = rule.kind == Rule.Kind.ARGB ? Color.alpha(argb[0]) : 0xFF;
+                    argb[0] = Color.argb(a, Color.red(palette[idx]), Color.green(palette[idx]), Color.blue(palette[idx]));
+                    String err = session.setColor(e.path, argb[0], true);
+                    edited[0] = true;
+                    if (err == null) {
+                        scheduleLive();
+                    }
+                    sync[0].run();
+                    preview.invalidate();
+                });
+                line.addView(dot, LayoutHelper.createLinear(36, 36, 0f, 3, 3, 3, 3));
+            }
+            box.addView(line, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 4));
+        }
+        if (rule.kind == Rule.Kind.ARGB) {
             LinearLayout line = new LinearLayout(context);
             line.setGravity(Gravity.CENTER_VERTICAL);
-            line.addView(text(context, names[i], 13, true), LayoutHelper.createLinear(20, LayoutHelper.WRAP_CONTENT));
+            line.addView(text(context, "A", 13, true), LayoutHelper.createLinear(20, LayoutHelper.WRAP_CONTENT));
             SeekBar sb = new SeekBar(context);
             sb.setMax(255);
-            bars[i] = sb;
+            bars[3] = sb;
             line.addView(sb, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f));
             box.addView(line);
             sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -2418,9 +2443,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                     if (!fromUser) {
                         return;
                     }
-                    int a = Color.alpha(argb[0]), r = Color.red(argb[0]), g = Color.green(argb[0]), b = Color.blue(argb[0]);
-                    if (ch == 0) r = v; else if (ch == 1) g = v; else if (ch == 2) b = v; else a = v;
-                    argb[0] = Color.argb(a, r, g, b);
+                    argb[0] = Color.argb(v, Color.red(argb[0]), Color.green(argb[0]), Color.blue(argb[0]));
                     String err = session.setColor(e.path, argb[0], !first[0]);
                     first[0] = false;
                     edited[0] = true;
@@ -2448,10 +2471,17 @@ public class ThemeBuilderActivity extends BaseFragment {
             d.setStroke(AndroidUtilities.dp(1), 0x55888888);
             swatch.setBackground(d);
             hex.setText(ColorCodec.format(argb[0], rule.kind));
-            bars[0].setProgress(Color.red(argb[0]));
-            bars[1].setProgress(Color.green(argb[0]));
-            bars[2].setProgress(Color.blue(argb[0]));
-            bars[3].setProgress(Color.alpha(argb[0]));
+            if (bars[3] != null) {
+                bars[3].setProgress(Color.alpha(argb[0]));
+            }
+            for (int i = 0; i < dots.length; i++) {
+                boolean on = (argb[0] & 0xFFFFFF) == (palette[i] & 0xFFFFFF);
+                GradientDrawable dd = new GradientDrawable();
+                dd.setShape(GradientDrawable.OVAL);
+                dd.setColor(palette[i]);
+                dd.setStroke(AndroidUtilities.dp(on ? 3 : 1), on ? 0xFF3390EC : 0x55888888);
+                dots[i].setBackground(dd);
+            }
         };
         sync[0].run();
         final android.widget.EditText hexInput = new android.widget.EditText(context);
