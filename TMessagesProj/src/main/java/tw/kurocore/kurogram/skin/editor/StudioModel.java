@@ -62,6 +62,25 @@ public final class StudioModel {
         }
     }
 
+    /** The three blocks the whole-app colours are shown in, in order (catalog groups). */
+    public static final String[] COLOR_BLOCKS = {"colors.surfaces", "colors.text", "colors.icons"};
+
+    /** Whether a setting belongs to one of the whole-app colour blocks. */
+    public static boolean isColorBlock(Catalog.Entry e) {
+        return java.util.Arrays.asList(COLOR_BLOCKS).contains(e.group);
+    }
+
+    /** The entries of one block, in the catalog's order. */
+    public static List<Catalog.Entry> blockEntries(List<Catalog.Entry> all, String block) {
+        List<Catalog.Entry> out = new ArrayList<>();
+        for (Catalog.Entry e : all) {
+            if (block.equals(e.group)) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
     /** What a part is made of decides which settings make sense for it: an icon has no font, an avatar has no text weight. */
     public enum Kind {
         TEXT, ICON, AVATAR, BADGE, CONTAINER

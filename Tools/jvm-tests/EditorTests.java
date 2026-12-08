@@ -744,6 +744,23 @@ public class EditorTests {
             check(kt.contains("bar.bottomMargin = AndroidUtilities.dp(KuroBarStyle.BOTTOM_MARGIN_DP) + insetBottom"), "Kuro Themes: the floating bar clears the navigation bar");
             check(!kt.contains("actionBar.setBackgroundColor("), "Kuro Themes: no solid header colour over the glass");
         }
+        {
+            // whole-app colours: three blocks, every one of the user's global colours has a place
+            Catalog cg = Catalog.fromJson(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("docs/skin-editor.catalog.json")), "UTF-8"));
+            String[] wanted = {"tokens.colors.background", "tokens.colors.surface", "components.appBar.background", "components.dialog.background",
+                    "components.input.background", "tokens.colors.divider", "tokens.colors.pressed", "tokens.colors.textPrimary",
+                    "tokens.colors.textSecondary", "components.input.hint", "components.appBar.foreground", "tokens.colors.link",
+                    "tokens.colors.error", "tokens.colors.icon", "tokens.colors.accent", "tokens.colors.onAccent",
+                    "components.navigationBar.selected", "components.navigationBar.unselected", "components.chatRow.badgeColor",
+                    "components.chatRow.badgeTextColor", "components.chatRow.onlineColor", "tokens.colors.typing", "components.switch.trackOn"};
+            for (String w : wanted) {
+                Catalog.Entry ge = cg.entry(w);
+                check(ge != null && StudioModel.isColorBlock(ge) && ge.targets.contains("global"), "global colours: " + w + " is in a block and listed under the whole app");
+            }
+            check(StudioModel.blockEntries(cg.forComponent("global"), "colors.text").size() >= 6, "global colours: the text block is filled");
+            check("Layout & Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Text & Typography".equals(cg.groupLabel("colors.text", "en"))
+                    && "Icons & Interactive".equals(cg.groupLabel("colors.icons", "en")), "global colours: the three blocks have the user's names");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

@@ -576,7 +576,19 @@ public class ThemeBuilderActivity extends BaseFragment {
             }
             // the groups, like Sketchware's Basic / Recent / Event: only the ones this part has something in
             List<String> groups = new java.util.ArrayList<>();
+            final boolean wholeApp = "global".equals(sel) && !session.night();
             for (StudioModel.Section sec : StudioModel.sectionsOf(session, all)) {
+                if (wholeApp && sec == StudioModel.Section.APPEARANCE) {
+                    for (String block : StudioModel.COLOR_BLOCKS) { // the whole-app colours, one chip per block
+                        if (!StudioModel.blockEntries(all, block).isEmpty()) {
+                            groups.add(block);
+                        }
+                    }
+                    if (hasNonBlockAppearance(all)) {
+                        groups.add(sec.name());
+                    }
+                    continue;
+                }
                 groups.add(sec.name());
             }
             List<Catalog.Entry> recent = new java.util.ArrayList<>();
@@ -597,7 +609,8 @@ public class ThemeBuilderActivity extends BaseFragment {
             for (final String g : groups) {
                 boolean on = g.equals(group);
                 TextView chipView = new TextView(context);
-                chipView.setText(g.equals("RECENT") ? tr("section.recent") : tr(StudioModel.sectionKey(StudioModel.Section.valueOf(g))));
+                chipView.setText(g.equals("RECENT") ? tr("section.recent") : g.startsWith("colors.") ? session.catalog.groupLabel(g, session.lang())
+                        : tr(StudioModel.sectionKey(StudioModel.Section.valueOf(g))));
                 chipView.setTextSize(13);
                 chipView.setSingleLine(true);
                 chipView.setGravity(Gravity.CENTER);
@@ -616,7 +629,15 @@ public class ThemeBuilderActivity extends BaseFragment {
                 entries.addAll(recent);
             } else {
                 for (Catalog.Entry e : all) {
-                    if (group != null && StudioModel.sectionOf(e, session.rules.find(e.path).rule).name().equals(group)) {
+                    if (group == null) {
+                        continue;
+                    }
+                    if (group.startsWith("colors.")) {
+                        if (group.equals(e.group)) {
+                            entries.add(e);
+                        }
+                    } else if (StudioModel.sectionOf(e, session.rules.find(e.path).rule).name().equals(group)
+                            && !(wholeApp && StudioModel.isColorBlock(e))) {
                         entries.add(e);
                     }
                 }
@@ -631,6 +652,15 @@ public class ThemeBuilderActivity extends BaseFragment {
             int chip = quick ? java.util.Arrays.asList(CHIP_PATHS).indexOf(e.path) : -1;
             tileRow.addView(tile(context, e, rule, chip), LayoutHelper.createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
         }
+    }
+
+    private boolean hasNonBlockAppearance(List<Catalog.Entry> all) {
+        for (Catalog.Entry e : all) {
+            if (!StudioModel.isColorBlock(e) && StudioModel.sectionOf(e, session.rules.find(e.path).rule) == StudioModel.Section.APPEARANCE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private View tile(final Context context, final Catalog.Entry e, final Rule rule, final int chip) {
@@ -1225,9 +1255,24 @@ public class ThemeBuilderActivity extends BaseFragment {
                 addAppearanceRow(context);
                 addNameRow(context);
             }
+            if (globalRows && sec == StudioModel.Section.APPEARANCE) {
+                // the whole-app colours in three blocks: surfaces, text, icons and controls
+                for (String block : StudioModel.COLOR_BLOCKS) {
+                    List<Catalog.Entry> inBlock = StudioModel.blockEntries(entries, block);
+                    if (inBlock.isEmpty()) {
+                        continue;
+                    }
+                    TextView bh = text(context, session.catalog.groupLabel(block, session.lang()), 13, true);
+                    bh.setTextColor(BLUE);
+                    list.addView(bh, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 18, 10, 18, 2));
+                    for (Catalog.Entry e : inBlock) {
+                        addRuleRow(context, e, session.rules.find(e.path).rule);
+                    }
+                }
+            }
             for (Catalog.Entry e : entries) {
                 RuleSet.Ref ref = session.rules.find(e.path);
-                if (StudioModel.sectionOf(e, ref.rule) == sec) {
+                if (StudioModel.sectionOf(e, ref.rule) == sec && !(globalRows && StudioModel.isColorBlock(e))) {
                     addRuleRow(context, e, ref.rule);
                 }
             }

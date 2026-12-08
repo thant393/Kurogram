@@ -991,12 +991,36 @@
    "reviewed": [
     "en"
    ]
+  },
+  "colors.surfaces": {
+   "label": {
+    "en": "Layout & Surfaces"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "colors.text": {
+   "label": {
+    "en": "Text & Typography"
+   },
+   "reviewed": [
+    "en"
+   ]
+  },
+  "colors.icons": {
+   "label": {
+    "en": "Icons & Interactive"
+   },
+   "reviewed": [
+    "en"
+   ]
   }
  },
  "entries": [
   {
    "path": "tokens.colors.accent",
-   "group": "colors",
+   "group": "colors.icons",
    "level": "basic",
    "phase": 1,
    "built": true,
@@ -1006,7 +1030,8 @@
    "targets": [
     "fab",
     "bottomTabs.item",
-    "button"
+    "button",
+    "global"
    ],
    "label": {
     "en": "Accent"
@@ -1017,11 +1042,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 16
   },
   {
    "path": "tokens.colors.onAccent",
-   "group": "colors",
+   "group": "colors.icons",
    "level": "basic",
    "phase": 1,
    "built": true,
@@ -1030,10 +1056,11 @@
    ],
    "targets": [
     "fab",
-    "button"
+    "button",
+    "global"
    ],
    "label": {
-    "en": "On accent"
+    "en": "Icon on accent"
    },
    "description": {
     "en": ""
@@ -1041,11 +1068,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 17
   },
   {
    "path": "tokens.colors.background",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "basic",
    "phase": 1,
    "built": true,
@@ -1053,10 +1081,11 @@
     "*"
    ],
    "targets": [
-    "screenBackground"
+    "screenBackground",
+    "global"
    ],
    "label": {
-    "en": "Page colour (all screens)"
+    "en": "App background"
    },
    "description": {
     "en": ""
@@ -1064,11 +1093,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 0
   },
   {
    "path": "tokens.colors.surface",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "basic",
    "phase": 1,
    "built": true,
@@ -1077,10 +1107,11 @@
    ],
    "targets": [
     "card",
-    "section"
+    "section",
+    "global"
    ],
    "label": {
-    "en": "Surface"
+    "en": "Cards & surfaces"
    },
    "description": {
     "en": ""
@@ -1088,11 +1119,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 1
   },
   {
    "path": "tokens.colors.surfaceElevated",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 1,
    "built": true,
@@ -1101,10 +1133,11 @@
    ],
    "targets": [
     "card",
-    "dialog"
+    "dialog",
+    "global"
    ],
    "label": {
-    "en": "Surface elevated"
+    "en": "Popups & menus"
    },
    "description": {
     "en": ""
@@ -1112,11 +1145,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 3
   },
   {
    "path": "tokens.colors.textPrimary",
-   "group": "colors",
+   "group": "colors.text",
    "level": "basic",
    "phase": 1,
    "built": true,
@@ -1125,10 +1159,11 @@
    ],
    "targets": [
     "chatRow.title",
-    "cell"
+    "cell",
+    "global"
    ],
    "label": {
-    "en": "Text primary"
+    "en": "Primary text"
    },
    "description": {
     "en": ""
@@ -1136,11 +1171,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 9
   },
   {
    "path": "tokens.colors.textSecondary",
-   "group": "colors",
+   "group": "colors.text",
    "level": "basic",
    "phase": 1,
    "built": true,
@@ -1149,10 +1185,11 @@
    ],
    "targets": [
     "chatRow.preview",
-    "chatRow.time"
+    "chatRow.time",
+    "global"
    ],
    "label": {
-    "en": "Text secondary"
+    "en": "Secondary text"
    },
    "description": {
     "en": ""
@@ -1160,11 +1197,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 10
   },
   {
    "path": "tokens.colors.divider",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 1,
    "built": true,
@@ -1173,10 +1211,11 @@
    ],
    "targets": [
     "chatRow",
-    "cell"
+    "cell",
+    "global"
    ],
    "label": {
-    "en": "Divider"
+    "en": "Dividers (lines)"
    },
    "description": {
     "en": ""
@@ -1184,11 +1223,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 6
   },
   {
    "path": "tokens.colors.icon",
-   "group": "colors",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 1,
    "built": true,
@@ -1197,10 +1237,11 @@
    ],
    "targets": [
     "bottomTabs.item",
-    "appBar"
+    "appBar",
+    "global"
    ],
    "label": {
-    "en": "Icon"
+    "en": "Icons"
    },
    "description": {
     "en": ""
@@ -1208,11 +1249,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 15
   },
   {
    "path": "tokens.colors.error",
-   "group": "colors",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 1,
    "built": true,
@@ -1220,10 +1262,11 @@
     "*"
    ],
    "targets": [
-    "chatRow.badge"
+    "chatRow.badge",
+    "global"
    ],
    "label": {
-    "en": "Error"
+    "en": "Error & delete text"
    },
    "description": {
     "en": ""
@@ -1231,7 +1274,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 14
   },
   {
    "path": "tokens.colors.success",
@@ -1258,7 +1302,7 @@
   },
   {
    "path": "tokens.colors.overlay",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 1,
    "built": true,
@@ -1266,10 +1310,11 @@
     "*"
    ],
    "targets": [
-    "dialog"
+    "dialog",
+    "global"
    ],
    "label": {
-    "en": "Overlay"
+    "en": "Dim behind dialogs"
    },
    "description": {
     "en": ""
@@ -1277,7 +1322,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 8
   },
   {
    "path": "tokens.gradient.top",
@@ -1805,7 +1851,7 @@
   },
   {
    "path": "components.appBar.background",
-   "group": "comp.appBar",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -1813,10 +1859,11 @@
     "*"
    ],
    "targets": [
-    "appBar"
+    "appBar",
+    "global"
    ],
    "label": {
-    "en": "Background"
+    "en": "Top bar background"
    },
    "description": {
     "en": ""
@@ -1824,11 +1871,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 2
   },
   {
    "path": "components.appBar.foreground",
-   "group": "comp.appBar",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -1836,10 +1884,11 @@
     "*"
    ],
    "targets": [
-    "appBar"
+    "appBar",
+    "global"
    ],
    "label": {
-    "en": "Foreground"
+    "en": "Top bar text"
    },
    "description": {
     "en": ""
@@ -1847,7 +1896,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 12
   },
   {
    "path": "components.appBar.heightDp",
@@ -1897,7 +1947,7 @@
   },
   {
    "path": "components.navigationBar.selected",
-   "group": "comp.navigationBar",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -1905,10 +1955,11 @@
     "*"
    ],
    "targets": [
-    "bottomTabs"
+    "bottomTabs",
+    "global"
    ],
    "label": {
-    "en": "Selected"
+    "en": "Bottom bar: selected"
    },
    "description": {
     "en": ""
@@ -1916,11 +1967,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 18
   },
   {
    "path": "components.navigationBar.unselected",
-   "group": "comp.navigationBar",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -1928,10 +1980,11 @@
     "*"
    ],
    "targets": [
-    "bottomTabs"
+    "bottomTabs",
+    "global"
    ],
    "label": {
-    "en": "Unselected"
+    "en": "Bottom bar: not selected"
    },
    "description": {
     "en": ""
@@ -1939,7 +1992,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 19
   },
   {
    "path": "components.bottomNavigation.background",
@@ -2153,7 +2207,7 @@
   },
   {
    "path": "components.input.background",
-   "group": "comp.input",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -2161,10 +2215,11 @@
     "*"
    ],
    "targets": [
-    "input"
+    "input",
+    "global"
    ],
    "label": {
-    "en": "Background"
+    "en": "Input field background"
    },
    "description": {
     "en": ""
@@ -2172,7 +2227,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 5
   },
   {
    "path": "components.input.foreground",
@@ -2199,7 +2255,7 @@
   },
   {
    "path": "components.input.hint",
-   "group": "comp.input",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -2207,10 +2263,11 @@
     "*"
    ],
    "targets": [
-    "input"
+    "input",
+    "global"
    ],
    "label": {
-    "en": "Hint"
+    "en": "Placeholder text"
    },
    "description": {
     "en": ""
@@ -2218,11 +2275,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 11
   },
   {
    "path": "components.dialog.background",
-   "group": "comp.dialog",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -2230,10 +2288,11 @@
     "*"
    ],
    "targets": [
-    "dialog"
+    "dialog",
+    "global"
    ],
    "label": {
-    "en": "Background"
+    "en": "Dialog background"
    },
    "description": {
     "en": ""
@@ -2241,7 +2300,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 4
   },
   {
    "path": "components.dialog.scrim",
@@ -3442,7 +3502,7 @@
   },
   {
    "path": "components.switch.trackOn",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3450,10 +3510,11 @@
     "*"
    ],
    "targets": [
-    "switch"
+    "switch",
+    "global"
    ],
    "label": {
-    "en": "Track on"
+    "en": "Switch track (on)"
    },
    "description": {
     "en": ""
@@ -3461,11 +3522,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 24
   },
   {
    "path": "components.switch.trackOff",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3473,10 +3535,11 @@
     "*"
    ],
    "targets": [
-    "switch"
+    "switch",
+    "global"
    ],
    "label": {
-    "en": "Track off"
+    "en": "Switch track (off)"
    },
    "description": {
     "en": ""
@@ -3484,11 +3547,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 25
   },
   {
    "path": "components.switch.thumbOn",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3496,10 +3560,11 @@
     "*"
    ],
    "targets": [
-    "switch"
+    "switch",
+    "global"
    ],
    "label": {
-    "en": "Thumb on"
+    "en": "Switch thumb (on)"
    },
    "description": {
     "en": ""
@@ -3507,11 +3572,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 26
   },
   {
    "path": "components.switch.thumbOff",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3519,10 +3585,11 @@
     "*"
    ],
    "targets": [
-    "switch"
+    "switch",
+    "global"
    ],
    "label": {
-    "en": "Thumb off"
+    "en": "Switch thumb (off)"
    },
    "description": {
     "en": ""
@@ -3530,7 +3597,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 27
   },
   {
    "path": "components.search.background",
@@ -6702,7 +6770,7 @@
   },
   {
    "path": "components.chatRow.badgeColor",
-   "group": "comp.chatRow",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -6710,10 +6778,11 @@
     "chats"
    ],
    "targets": [
-    "chatRow.badge"
+    "chatRow.badge",
+    "global"
    ],
    "label": {
-    "en": "Badge color"
+    "en": "Unread badge"
    },
    "description": {
     "en": ""
@@ -6721,11 +6790,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 20
   },
   {
    "path": "components.chatRow.badgeTextColor",
-   "group": "comp.chatRow",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -6733,10 +6803,11 @@
     "chats"
    ],
    "targets": [
-    "chatRow.badge"
+    "chatRow.badge",
+    "global"
    ],
    "label": {
-    "en": "Badge text color"
+    "en": "Unread badge text"
    },
    "description": {
     "en": ""
@@ -6744,11 +6815,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 21
   },
   {
    "path": "components.chatRow.onlineColor",
-   "group": "comp.chatRow",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -6756,10 +6828,11 @@
     "chats"
    ],
    "targets": [
-    "chatRow.onlineDot"
+    "chatRow.onlineDot",
+    "global"
    ],
    "label": {
-    "en": "Online dot color"
+    "en": "Online dot"
    },
    "description": {
     "en": ""
@@ -6767,11 +6840,12 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 22
   },
   {
    "path": "tokens.colors.pressed",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -6782,7 +6856,7 @@
     "global"
    ],
    "label": {
-    "en": "Press highlight"
+    "en": "Pressed highlight"
    },
    "description": {
     "en": ""
@@ -6790,7 +6864,8 @@
    "reviewed": [
     "en"
    ],
-   "previewed": true
+   "previewed": true,
+   "order": 7
   },
   {
    "path": "chat.linkInColor",
@@ -7068,6 +7143,54 @@
    "reviewed": [
     "en"
    ],
+   "previewed": true
+  },
+  {
+   "path": "tokens.colors.link",
+   "group": "colors.text",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "global"
+   ],
+   "label": {
+    "en": "Link & mention text"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "order": 13,
+   "previewed": true
+  },
+  {
+   "path": "tokens.colors.typing",
+   "group": "colors.icons",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "global"
+   ],
+   "label": {
+    "en": "Typing status"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "order": 23,
    "previewed": true
   }
  ],

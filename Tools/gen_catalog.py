@@ -79,6 +79,9 @@ GROUPS = {
     "comp.section": ("Sections", "အပိုင်းများ"), "comp.switch": ("Switches", "ဖွင့်ပိတ်ခလုတ်များ"),
     "comp.search": ("Search fields", "ရှာဖွေရန်ကွက်များ"), "comp.fab": ("Compose button", "ရေးသားခလုတ်"),
     "comp.session": ("Device rows", "စက်အတန်းများ"),
+    "colors.surfaces": ("Layout & Surfaces", "အောက်ခံနှင့် မျက်နှာပြင်များ"),
+    "colors.text": ("Text & Typography", "စာသားအရောင်များ"),
+    "colors.icons": ("Icons & Interactive", "အိုင်ကွန်နှင့် ခလုတ်များ"),
     "comp.chatRow": ("Chat rows", "ချက်တ်အတန်းများ"), "comp.slider": ("Sliders", "ရွေ့ဘားများ"),
     "screen.chats": ("Chats screen", "ချက်တ်စာရင်း screen"), "screen.contacts": ("Contacts screen", "ဆက်သွယ်ရန် screen"),
     "screen.profile": ("Profile screen", "ပရိုဖိုင် screen"), "screen.settings": ("Settings screen", "ဆက်တင် screen"),
@@ -320,6 +323,39 @@ STRUCTURE = [
 ]
 
 
+# Global colours, as the Studio shows them: three blocks under "Whole app". An entry keeps its own targets (tapping the part
+# still finds it) and also lists under the whole app. Order here is the order shown.
+GLOBAL_COLOR_BLOCKS = {
+    "colors.surfaces": ["tokens.colors.background", "tokens.colors.surface", "components.appBar.background", "tokens.colors.surfaceElevated",
+                        "components.dialog.background", "components.input.background", "tokens.colors.divider", "tokens.colors.pressed",
+                        "tokens.colors.overlay"],
+    "colors.text": ["tokens.colors.textPrimary", "tokens.colors.textSecondary", "components.input.hint", "components.appBar.foreground",
+                    "tokens.colors.link", "tokens.colors.error"],
+    "colors.icons": ["tokens.colors.icon", "tokens.colors.accent", "tokens.colors.onAccent", "components.navigationBar.selected",
+                     "components.navigationBar.unselected", "components.chatRow.badgeColor", "components.chatRow.badgeTextColor",
+                     "components.chatRow.onlineColor", "tokens.colors.typing", "components.switch.trackOn", "components.switch.trackOff",
+                     "components.switch.thumbOn", "components.switch.thumbOff"],
+}
+
+# Names that make sense in a list of whole-app colours (the same entry is also listed under its own part, where the
+# short name is clear enough, so this only lengthens it).
+GLOBAL_COLOR_LABELS = {
+    "tokens.colors.background": "App background", "tokens.colors.surface": "Cards & surfaces",
+    "components.appBar.background": "Top bar background", "tokens.colors.surfaceElevated": "Popups & menus",
+    "components.dialog.background": "Dialog background", "components.input.background": "Input field background",
+    "tokens.colors.divider": "Dividers (lines)", "tokens.colors.pressed": "Pressed highlight",
+    "tokens.colors.overlay": "Dim behind dialogs", "tokens.colors.textPrimary": "Primary text",
+    "tokens.colors.textSecondary": "Secondary text", "components.input.hint": "Placeholder text",
+    "components.appBar.foreground": "Top bar text", "tokens.colors.link": "Link & mention text",
+    "tokens.colors.error": "Error & delete text", "tokens.colors.icon": "Icons", "tokens.colors.accent": "Accent",
+    "tokens.colors.onAccent": "Icon on accent", "components.navigationBar.selected": "Bottom bar: selected",
+    "components.navigationBar.unselected": "Bottom bar: not selected", "components.chatRow.badgeColor": "Unread badge",
+    "components.chatRow.badgeTextColor": "Unread badge text", "components.chatRow.onlineColor": "Online dot",
+    "tokens.colors.typing": "Typing status", "components.switch.trackOn": "Switch track (on)",
+    "components.switch.trackOff": "Switch track (off)", "components.switch.thumbOn": "Switch thumb (on)",
+    "components.switch.thumbOff": "Switch thumb (off)",
+}
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--init", action="store_true")
@@ -357,6 +393,18 @@ def main():
                                    "targets": targets, "label": {"en": en, "my": my}, "description": {"en": "", "my": ""},
                                    "reviewed": ["en"], "note": "structure"})
             added += 1
+    by_path = {e["path"]: e for e in cat["entries"]}
+    for grp, paths in GLOBAL_COLOR_BLOCKS.items():
+        for path in paths:
+            e = by_path.get(path)
+            if e is None:
+                raise SystemExit("global colour block names an unknown entry: " + path)
+            e["group"] = grp
+            if not e.get("built"):
+                e["built"], e["previewed"], e["phase"] = True, True, 2
+            e["label"]["en"] = GLOBAL_COLOR_LABELS[path]
+            if "global" not in e["targets"]:
+                e["targets"].append("global")
     # schemaMinor is informational (the engine ignores its value); it gets an entry so nothing is unaccounted for
     if "schemaMinor" not in have:
         cat["entries"].append({"path": "schemaMinor", "group": "structure", "level": "advanced", "phase": 1, "built": False, "screens": ["*"],
