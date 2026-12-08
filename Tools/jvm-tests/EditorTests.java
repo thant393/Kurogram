@@ -769,6 +769,12 @@ public class EditorTests {
             check(!tb.contains("String[] names = {\"R\", \"G\", \"B\", \"A\"}"), "colour dialog: the R/G/B sliders are gone");
             check(tb.contains("if (rule.kind == Rule.Kind.ARGB) {\n            LinearLayout line = new LinearLayout(context);\n            line.setGravity(Gravity.CENTER_VERTICAL);\n            line.addView(text(context, \"A\""), "colour dialog: the alpha slider stays only for see-through colours");
         }
+        {
+            String tq = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
+            check(tq.contains("(!quick || StudioModel.isColorBlock(e))"), "Colours button: lists the whole-app colours in their blocks");
+            check(!tq.contains("for (String path : CHIP_PATHS) {\n                Catalog.Entry e = session.catalog.entry(path);\n                if (e != null && session.rules.find(path) != null) {\n                    entries.add(e);"), "Colours button: the old five-tile list is gone");
+            check(tq.contains("buildTiles(quick);"), "Colours button: the block chips stay in the Colours panel");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

@@ -552,17 +552,11 @@ public class ThemeBuilderActivity extends BaseFragment {
         final Context context = tileRow.getContext();
         String sel = session.selected();
         List<Catalog.Entry> entries = new java.util.ArrayList<>();
-        if (quick) {
-            sectionScroll.setVisibility(View.GONE);
-            sheetTitle.setText(tr("globalColors"));
-            sheetPlace.setText(tr("chipHelp"));
-            for (String path : CHIP_PATHS) {
-                Catalog.Entry e = session.catalog.entry(path);
-                if (e != null && session.rules.find(path) != null) {
-                    entries.add(e);
-                }
+        {
+            if (quick) {
+                sheetTitle.setText(tr("globalColors"));
+                sheetPlace.setText(tr("chipHelp"));
             }
-        } else {
             List<Catalog.Entry> all = new java.util.ArrayList<>();
             StudioModel.Kind kind = StudioModel.kindOf(sel);
             for (Catalog.Entry e : session.settings()) {
@@ -570,8 +564,8 @@ public class ThemeBuilderActivity extends BaseFragment {
                     continue;
                 }
                 RuleSet.Ref ref = session.rules.find(e.path);
-                if (ref != null && StudioModel.allowed(kind, e, ref.rule)) {
-                    all.add(e);
+                if (ref != null && StudioModel.allowed(kind, e, ref.rule) && (!quick || StudioModel.isColorBlock(e))) {
+                    all.add(e); // the Colours button lists only the whole-app colours, in their three blocks
                 }
             }
             // the groups, like Sketchware's Basic / Recent / Event: only the ones this part has something in
@@ -620,7 +614,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 chipView.setPadding(AndroidUtilities.dp(14), 0, AndroidUtilities.dp(14), 0);
                 chipView.setOnClickListener(v -> {
                     group = g;
-                    buildTiles(false);
+                    buildTiles(quick);
                 });
                 sectionRow.addView(chipView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0, 0, 8, 0));
             }
@@ -664,7 +658,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     }
 
     private View tile(final Context context, final Catalog.Entry e, final Rule rule, final int chip) {
-        final String label = chip >= 0 ? tr("chip." + chip) : e.label.get(session.lang(), e.path);
+        final String label = e.label.get(session.lang(), e.path);
         final boolean supported = session.isSupported(e);
         final Object cur = session.ownValue(e.path);
         final Object eff = session.raw(e.path);
