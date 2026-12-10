@@ -29,6 +29,14 @@ public final class CustomTabs {
             "kuroTheme", "kuroSettings", "numberFinder", "specialContacts", "onlineContacts", "contactChanges",
             "chatSettings", "privacy", "notifications", "data", "folders", "devices", "power", "language");
 
+    /**
+     * Icons a tab may name (layout key "icon", optional). Only tabs that open a screen on top can change their icon: the four
+     * swipeable pages keep the app's own animated icons. Must stay equal to the backend's list (layout_rules.py).
+     */
+    public static final List<String> ICONS = Arrays.asList(
+            "chats", "contacts", "calls", "settings", "checklist", "colors", "files", "gallery", "gift", "location",
+            "sticker", "emoji", "models", "music", "poll", "symbols", "replies", "wallet", "link", "article");
+
     /** Targets that are swipeable pages of the main tabs; every other target opens on top of them. */
     private static final Set<String> PAGES = new LinkedHashSet<>(Arrays.asList(
             "chats", "contacts", "settings", "profile"));
@@ -36,10 +44,25 @@ public final class CustomTabs {
     public static final class Tab {
         public final String label;
         public final String target;
+        /** One of {@link #ICONS}, or null for the screen's own icon. */
+        public final String icon;
 
         public Tab(String label, String target) {
+            this(label, target, null);
+        }
+
+        public Tab(String label, String target, String icon) {
             this.label = label;
             this.target = target;
+            this.icon = icon;
+        }
+
+        public Tab withLabel(String l) {
+            return new Tab(l, target, icon);
+        }
+
+        public Tab withIcon(String i) {
+            return new Tab(label, target, i);
         }
 
         public boolean isPage() {
@@ -48,12 +71,13 @@ public final class CustomTabs {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Tab && ((Tab) o).label.equals(label) && ((Tab) o).target.equals(target);
+            return o instanceof Tab && ((Tab) o).label.equals(label) && ((Tab) o).target.equals(target)
+                    && java.util.Objects.equals(((Tab) o).icon, icon);
         }
 
         @Override
         public int hashCode() {
-            return label.hashCode() * 31 + target.hashCode();
+            return (label.hashCode() * 31 + target.hashCode()) * 31 + java.util.Objects.hashCode(icon);
         }
     }
 
@@ -97,8 +121,12 @@ public final class CustomTabs {
                 return "contains a tab that is not an object";
             }
             Map<?, ?> m = (Map<?, ?>) o;
-            if (m.size() != 2 || !m.containsKey("label") || !m.containsKey("target")) {
-                return "a tab has exactly a label and a target";
+            boolean hasIcon = m.containsKey("icon");
+            if (m.size() != (hasIcon ? 3 : 2) || !m.containsKey("label") || !m.containsKey("target")) {
+                return "a tab has a label, a target and optionally an icon";
+            }
+            if (hasIcon && (!(m.get("icon") instanceof String) || !ICONS.contains(m.get("icon")))) {
+                return "a tab names an icon that does not exist";
             }
             if (!labelOk(m.get("label"))) {
                 return "a tab name must be 1-" + LABEL_MAX + " characters";
@@ -120,7 +148,7 @@ public final class CustomTabs {
         if (v instanceof List) {
             for (Object o : (List<?>) v) {
                 Map<?, ?> m = (Map<?, ?>) o;
-                out.add(new Tab((String) m.get("label"), (String) m.get("target")));
+                out.add(new Tab((String) m.get("label"), (String) m.get("target"), (String) m.get("icon")));
             }
         }
         return out;
@@ -133,6 +161,9 @@ public final class CustomTabs {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("label", t.label);
             m.put("target", t.target);
+            if (t.icon != null) {
+                m.put("icon", t.icon);
+            }
             out.add(m);
         }
         return out;
@@ -153,6 +184,31 @@ public final class CustomTabs {
     /** The tabs behind the "More" tab (empty when everything fits). */
     public static List<Tab> more(List<Tab> all) {
         return all.size() <= BAR_MAX ? new ArrayList<Tab>() : new ArrayList<>(all.subList(BAR_MAX - 1, all.size()));
+    }
+
+    /** The icon a screen has when the theme names none (what the bar draws and the picker starts on). */
+    public static String defaultIcon(String target) {
+        switch (target) {
+            case "calls": return "calls";
+            case "unread": return "replies";
+            case "saved": return "link";
+            case "archive": return "files";
+            case "kuroTheme": return "colors";
+            case "kuroSettings": return "settings";
+            case "numberFinder": return "location";
+            case "specialContacts": return "gift";
+            case "onlineContacts": return "contacts";
+            case "contactChanges": return "checklist";
+            case "chatSettings": return "chats";
+            case "privacy": return "symbols";
+            case "notifications": return "poll";
+            case "data": return "gallery";
+            case "folders": return "article";
+            case "devices": return "models";
+            case "power": return "wallet";
+            case "language": return "emoji";
+            default: return "music";
+        }
     }
 
     /** A short English name to start from when a screen is picked. */

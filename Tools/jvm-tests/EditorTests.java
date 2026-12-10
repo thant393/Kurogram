@@ -688,6 +688,93 @@ public class EditorTests {
             check(mt.contains("resolveCustomTabs()") && mt.contains("buildCustomBar(context)") && mt.contains("pageCount"), "main tabs follow custom tabs");
             check(!mt.contains("POSITION_PROFILE - animatedPosition"), "main tabs: no fixed profile position left in the animation");
         }
+        {
+            // reopening a published theme with Edit: the stored file becomes the draft again, nothing lost
+            RuleSet rr = RuleSet.fromManifest(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("docs/skin-rules.manifest.json")), "UTF-8"));
+            ThemeDraft first = ThemeDraft.fromJson("{\"meta\":{\"name\":\"Mine\"},\"tokens\":{\"colors\":{\"accent\":\"#112233\"}}}", rr);
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> mt2 = new java.util.ArrayList<>();
+            mt2.add(new tw.kurocore.kurogram.skin.editor.CustomTabs.Tab("စကားပြော", "chats"));
+            mt2.add(new tw.kurocore.kurogram.skin.editor.CustomTabs.Tab("Themes", "kuroTheme"));
+            mt2.add(new tw.kurocore.kurogram.skin.editor.CustomTabs.Tab("Settings", "settings"));
+            check(first.set("layout.bottomTabs.tabs", tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(mt2)) == null, "edit reopen: custom tabs set before publishing");
+            Map<String, Object> published = SkinCompleter.complete(first.toMap());
+            String stored = Json.writePretty(published);
+            ThemeDraft again2 = ThemeDraft.fromJson(stored, rr);
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.parse(again2.get("layout.bottomTabs.tabs")).equals(mt2), "edit reopen: custom tabs come back with names, screens and order");
+            check("#112233".equals(again2.get("tokens.colors.accent")), "edit reopen: colours come back as published");
+            check(Json.semanticEquals(Json.parse(again2.toJson()), Json.parse(stored)), "edit reopen: opening changes nothing in the file");
+            check(Json.semanticEquals(Json.parse(SkinCompleter.complete(again2.toMap()).toString().isEmpty() ? "{}" : Json.writePretty(SkinCompleter.complete(again2.toMap()))), Json.parse(stored)), "edit reopen: publishing again without edits gives the same file");
+            Map<String, Object> baseM = Json.parseObject(stored);
+            Map<String, Object> stylePatch = Json.parseObject("{\"tokens\":{\"colors\":{\"accent\":\"#AA0000\"}}}");
+            Map<String, Object> mergedM = tw.kurocore.kurogram.skin.editor.StyleDiff.merge(baseM, stylePatch);
+            Map<String, Object> recovered = tw.kurocore.kurogram.skin.editor.StyleDiff.patch(baseM, mergedM);
+            check(Json.semanticEquals(recovered, stylePatch), "edit reopen: a style is recovered as the difference to its base");
+            Map<String, Object> wayPatch = Json.parseObject("{\"tokens\":{\"colors\":{\"accent\":\"#00AA00\"}}}");
+            Map<String, Object> fullM = tw.kurocore.kurogram.skin.editor.StyleDiff.merge(mergedM, wayPatch);
+            check(Json.semanticEquals(tw.kurocore.kurogram.skin.editor.StyleDiff.patch(mergedM, fullM), wayPatch), "edit reopen: a colourway is recovered as the difference to its style");
+            ThemeDraft old = ThemeDraft.fromJson(Json.writePretty(SkinCompleter.complete(Json.parseObject("{\"meta\":{\"name\":\"Old\"}}"))), rr);
+            check(old.get("layout.bottomTabs.tabs") == null, "edit reopen: an older theme without custom tabs opens without them");
+        }
+        {
+            // tab icons
+            java.util.List<Object> withIcon = new java.util.ArrayList<>();
+            withIcon.add(Json.parseObject("{\"label\":\"Chats\",\"target\":\"chats\"}"));
+            withIcon.add(Json.parseObject("{\"label\":\"Cfg\",\"target\":\"settings\"}"));
+            withIcon.add(Json.parseObject("{\"label\":\"Themes\",\"target\":\"kuroTheme\",\"icon\":\"gift\"}"));
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.validate(withIcon, 2, 12, tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) == null, "tab icons: a known icon is accepted");
+            java.util.List<tw.kurocore.kurogram.skin.editor.CustomTabs.Tab> parsedIcons = tw.kurocore.kurogram.skin.editor.CustomTabs.parse(withIcon);
+            check("gift".equals(parsedIcons.get(2).icon) && parsedIcons.get(0).icon == null, "tab icons: read back, absent stays null");
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.parse(tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(parsedIcons)).equals(parsedIcons), "tab icons: survive JSON round trip");
+            check(!Json.writePretty(tw.kurocore.kurogram.skin.editor.CustomTabs.toJson(parsedIcons.subList(0, 2))).contains("icon"), "tab icons: no icon key when none is chosen");
+            withIcon.set(2, Json.parseObject("{\"label\":\"Themes\",\"target\":\"kuroTheme\",\"icon\":\"nope\"}"));
+            check(tw.kurocore.kurogram.skin.editor.CustomTabs.validate(withIcon, 2, 12, tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) != null, "tab icons: an unknown icon is refused");
+            for (String t : tw.kurocore.kurogram.skin.editor.CustomTabs.TARGETS) {
+                check(tw.kurocore.kurogram.skin.editor.CustomTabs.ICONS.contains(tw.kurocore.kurogram.skin.editor.CustomTabs.defaultIcon(t)) || t.equals("kuroSettings") || t.equals("chats"), "tab icons: default icon is a known one for " + t);
+            }
+            String mt3 = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java")), "UTF-8");
+            for (String ic : tw.kurocore.kurogram.skin.editor.CustomTabs.ICONS) {
+                check(mt3.contains("case \"" + ic + "\": return GlassTabView.TabAnimation."), "tab icons: the bar has an animation for " + ic);
+            }
+        }
+        {
+            String kt = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/settings/KuroThemeActivity.java")), "UTF-8");
+            check(kt.contains("getBaseSimpleGlass().setViews(rootLayout, actionBar, resourceProvider)"), "Kuro Themes: the header is on glass");
+            check(kt.contains("isSupportEdgeToEdge()") && kt.contains("public void onInsets("), "Kuro Themes: edge to edge with insets");
+            check(kt.contains("content.topMargin = insetTop + ActionBar.getCurrentActionBarHeight()"), "Kuro Themes: tabs sit below the header");
+            check(kt.contains("bar.bottomMargin = AndroidUtilities.dp(KuroBarStyle.BOTTOM_MARGIN_DP) + insetBottom"), "Kuro Themes: the floating bar clears the navigation bar");
+            check(!kt.contains("actionBar.setBackgroundColor("), "Kuro Themes: no solid header colour over the glass");
+        }
+        {
+            // whole-app colours: three blocks, every one of the user's global colours has a place
+            Catalog cg = Catalog.fromJson(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("docs/skin-editor.catalog.json")), "UTF-8"));
+            String[] wanted = {"tokens.colors.background", "tokens.colors.surface", "components.appBar.background", "components.dialog.background",
+                    "components.input.background", "tokens.colors.divider", "tokens.colors.pressed", "tokens.colors.textPrimary",
+                    "tokens.colors.textSecondary", "components.input.hint", "components.appBar.foreground", "tokens.colors.link",
+                    "tokens.colors.error", "tokens.colors.icon", "tokens.colors.accent", "tokens.colors.onAccent",
+                    "components.navigationBar.selected", "components.navigationBar.unselected", "components.chatRow.badgeColor",
+                    "components.chatRow.badgeTextColor", "components.chatRow.onlineColor", "tokens.colors.typing", "components.switch.trackOn"};
+            for (String w : wanted) {
+                Catalog.Entry ge = cg.entry(w);
+                check(ge != null && StudioModel.isColorBlock(ge) && ge.targets.contains("global"), "global colours: " + w + " is in a block and listed under the whole app");
+            }
+            check(StudioModel.blockEntries(cg.forComponent("global"), "colors.text").size() >= 6, "global colours: the text block is filled");
+            check("Layout & Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Text & Typography".equals(cg.groupLabel("colors.text", "en"))
+                    && "Icons & Interactive".equals(cg.groupLabel("colors.icons", "en")), "global colours: the three blocks have the user's names");
+        }
+        {
+            String tb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
+            check(tb.contains("final boolean blocks = \"global\".equals(sel);"), "night colours: the three blocks are not limited to day mode");
+            check(tb.contains("final boolean wholeApp = \"global\".equals(sel);"), "night colours: the phone chips are not limited to day mode");
+            check(tb.contains("0xFFE53935") && tb.contains("final int[] palette = {") && tb.indexOf("0xFFE53935") < tb.indexOf("hexInput.setHint"), "colour dialog: twelve colour swatches above the code field");
+            check(!tb.contains("String[] names = {\"R\", \"G\", \"B\", \"A\"}"), "colour dialog: the R/G/B sliders are gone");
+            check(tb.contains("if (rule.kind == Rule.Kind.ARGB) {\n            LinearLayout line = new LinearLayout(context);\n            line.setGravity(Gravity.CENTER_VERTICAL);\n            line.addView(text(context, \"A\""), "colour dialog: the alpha slider stays only for see-through colours");
+        }
+        {
+            String tq = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
+            check(tq.contains("(!quick || StudioModel.isColorBlock(e))"), "Colours button: lists the whole-app colours in their blocks");
+            check(!tq.contains("for (String path : CHIP_PATHS) {\n                Catalog.Entry e = session.catalog.entry(path);\n                if (e != null && session.rules.find(path) != null) {\n                    entries.add(e);"), "Colours button: the old five-tile list is gone");
+            check(tq.contains("buildTiles(quick);"), "Colours button: the block chips stay in the Colours panel");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

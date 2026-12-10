@@ -1277,26 +1277,29 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         };
     }
 
-    private static GlassTabView.TabAnimation animationFor(String target) {
-        switch (target) {
+    private static GlassTabView.TabAnimation animationFor(tw.kurocore.kurogram.skin.editor.CustomTabs.Tab tab) {
+        final String icon = tab.icon != null ? tab.icon : tw.kurocore.kurogram.skin.editor.CustomTabs.defaultIcon(tab.target);
+        switch (icon) {
+            case "chats": return GlassTabView.TabAnimation.CHATS;
+            case "contacts": return GlassTabView.TabAnimation.CONTACTS;
             case "calls": return GlassTabView.TabAnimation.CALLS;
-            case "unread": return GlassTabView.TabAnimation.REPLIES;
-            case "saved": return GlassTabView.TabAnimation.LINK;
-            case "archive": return GlassTabView.TabAnimation.FILES;
-            case "kuroTheme": return GlassTabView.TabAnimation.COLORS;
-            case "kuroSettings": return GlassTabView.TabAnimation.SETTINGS;
-            case "numberFinder": return GlassTabView.TabAnimation.LOCATION;
-            case "specialContacts": return GlassTabView.TabAnimation.GIFT;
-            case "onlineContacts": return GlassTabView.TabAnimation.CONTACTS;
-            case "contactChanges": return GlassTabView.TabAnimation.CHECKLIST;
-            case "chatSettings": return GlassTabView.TabAnimation.CHATS;
-            case "privacy": return GlassTabView.TabAnimation.SYMBOLS;
-            case "notifications": return GlassTabView.TabAnimation.POLL;
-            case "data": return GlassTabView.TabAnimation.GALLERY;
-            case "folders": return GlassTabView.TabAnimation.ARTICLE;
-            case "devices": return GlassTabView.TabAnimation.MODELS;
-            case "power": return GlassTabView.TabAnimation.WALLET;
-            case "language": return GlassTabView.TabAnimation.EMOJI;
+            case "settings": return GlassTabView.TabAnimation.SETTINGS;
+            case "checklist": return GlassTabView.TabAnimation.CHECKLIST;
+            case "colors": return GlassTabView.TabAnimation.COLORS;
+            case "files": return GlassTabView.TabAnimation.FILES;
+            case "gallery": return GlassTabView.TabAnimation.GALLERY;
+            case "gift": return GlassTabView.TabAnimation.GIFT;
+            case "location": return GlassTabView.TabAnimation.LOCATION;
+            case "sticker": return GlassTabView.TabAnimation.STICKER;
+            case "emoji": return GlassTabView.TabAnimation.EMOJI;
+            case "models": return GlassTabView.TabAnimation.MODELS;
+            case "music": return GlassTabView.TabAnimation.MUSIC;
+            case "poll": return GlassTabView.TabAnimation.POLL;
+            case "symbols": return GlassTabView.TabAnimation.SYMBOLS;
+            case "replies": return GlassTabView.TabAnimation.REPLIES;
+            case "wallet": return GlassTabView.TabAnimation.WALLET;
+            case "link": return GlassTabView.TabAnimation.LINK;
+            case "article": return GlassTabView.TabAnimation.ARTICLE;
             default: return GlassTabView.TabAnimation.MUSIC;
         }
     }
@@ -1329,7 +1332,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             else if (page == 2) view = tabs[INDEX_SETTINGS];
             else if (page == 3) view = tabs[INDEX_PROFILE];
             else {
-                view = GlassTabView.createMainTab(context, resourceProvider, animationFor(t.target), R.string.MainTabsChats);
+                view = GlassTabView.createMainTab(context, resourceProvider, animationFor(t), R.string.MainTabsChats);
                 customExtraTabs.add(view);
                 if ("unread".equals(t.target)) unreadPushTab = view;
             }

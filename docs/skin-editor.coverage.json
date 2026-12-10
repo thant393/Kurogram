@@ -1,6 +1,6 @@
 {
  "counts": {
-  "EDITABLE_PREVIEWED": 205,
+  "EDITABLE_PREVIEWED": 228,
   "ENGINE_UNSUPPORTED": 11,
   "EDITABLE_REAL_ONLY": 26
  },
@@ -10,7 +10,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.icons",
    "level": "basic",
    "phase": 1,
    "wiring": "unverified"
@@ -20,7 +20,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.icons",
    "level": "basic",
    "phase": 1,
    "wiring": "unverified"
@@ -30,7 +30,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "basic",
    "phase": 1,
    "wiring": "unverified"
@@ -40,7 +40,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "basic",
    "phase": 1,
    "wiring": "unverified"
@@ -50,7 +50,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 1,
    "wiring": "unverified"
@@ -60,7 +60,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.text",
    "level": "basic",
    "phase": 1,
    "wiring": "unverified"
@@ -70,7 +70,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.text",
    "level": "basic",
    "phase": 1,
    "wiring": "unverified"
@@ -80,7 +80,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 1,
    "wiring": "unverified"
@@ -90,7 +90,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 1,
    "wiring": "unverified"
@@ -100,7 +100,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 1,
    "wiring": "unverified"
@@ -120,7 +120,7 @@
    "kind": "argb",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 1,
    "wiring": "unverified"
@@ -350,7 +350,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.appBar",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -360,7 +360,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.appBar",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -390,7 +390,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.navigationBar",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -400,7 +400,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.navigationBar",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -500,7 +500,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.input",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -520,7 +520,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.input",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -530,7 +530,7 @@
    "kind": "col",
    "section": "skin",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.dialog",
+   "group": "colors.surfaces",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1170,7 +1170,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1180,7 +1180,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1190,7 +1190,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1200,7 +1200,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "comp.switch",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1431,6 +1431,236 @@
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
    "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.iconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.titleColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.subtitleColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.appBar.selectorColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.appBar",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.dateColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.badgeColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.icons",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.badgeTextColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.icons",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.onlineColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.icons",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "tokens.colors.pressed",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.surfaces",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.linkInColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.linkOutColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.timeInColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.timeOutColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.selectedBackground",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "chat.goDownButton",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "chat",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.fab.background",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.fab",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.fab.pressedColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.fab",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.slider.track",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.slider",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.slider.progress",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.slider",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.cell.valueColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "comp.cell",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "screens.profile.actionIconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "screen.profile",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "tokens.colors.link",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.text",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "tokens.colors.typing",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.icons",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"

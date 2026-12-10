@@ -112,10 +112,8 @@ public class ThemeBuilderActivity extends BaseFragment {
     private boolean inspecting;   // a part (or the global colours) is open in the inspector; otherwise the 3-tab bar shows
     private boolean globalPanel;  // the inspector shows only the quick global colours
     private static final String[] GLOBAL_COLORS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary"};
-    private boolean classic;                 // the drawn preview instead of the real app screen (escape hatch, from the three-dots menu)
-    private String failedScene;              // a scene whose real preview could not be shown; it stays drawn until another scene is opened
+    private String failedScene;              // a scene whose real preview could not be shown (or has none); it is drawn instead, only as a safety net
     private NativeSelectionLayer nativeLayer;
-    private TextView classicItem;
     private TextView readItem, lookItem; // entries of the three-dots menu whose words change
     private int sheetState; // 0 collapsed, 1 half, 2 full
     private android.animation.ValueAnimator sheetAnim;
@@ -163,7 +161,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
-    private static final String KEY_CLASSIC = "classic_preview";
 
     /** The inspector is open for editing, or for a part picked on the real app screen. */
     private boolean sheetAllowed() {
@@ -176,10 +173,6 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     @Override
     public boolean onFragmentCreate() {
-        try {
-            classic = prefs().getBoolean(KEY_CLASSIC, false);
-        } catch (Throwable ignored) {
-        }
         try {
             RuleSet rules = RuleSet.fromManifest(readAsset("kuro/skin-rules.manifest.json"));
             Catalog catalog = Catalog.fromJson(readAsset("kuro/skin-editor.catalog.json"));
@@ -250,7 +243,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         org.telegram.ui.ActionBar.ActionBarMenuItem more = menu.addItem(2, R.drawable.ic_ab_other);
         more.addSubItem(12, tr("rename"));
         readItem = more.addSubItem(16, tr("contrast.title"));
-        classicItem = more.addSubItem(25, tr("classicPreview"));
         more.addSubItem(18, tr("use"));
         more.addSubItem(19, tr("startOver"));
         if (editing != null) {
@@ -287,14 +279,6 @@ public class ThemeBuilderActivity extends BaseFragment {
                         break;
                     case 16:
                         warningsDialog();
-                        break;
-                    case 25:
-                        classic = !classic;
-                        failedScene = null;
-                        prefs().edit().putBoolean(KEY_CLASSIC, classic).apply();
-                        inspecting = false;
-                        applySheet(false);
-                        refreshAll();
                         break;
                     case 18:
                         useOnPhone();
@@ -568,17 +552,11 @@ public class ThemeBuilderActivity extends BaseFragment {
         final Context context = tileRow.getContext();
         String sel = session.selected();
         List<Catalog.Entry> entries = new java.util.ArrayList<>();
-        if (quick) {
-            sectionScroll.setVisibility(View.GONE);
-            sheetTitle.setText(tr("globalColors"));
-            sheetPlace.setText(tr("chipHelp"));
-            for (String path : CHIP_PATHS) {
-                Catalog.Entry e = session.catalog.entry(path);
-                if (e != null && session.rules.find(path) != null) {
-                    entries.add(e);
-                }
+        {
+            if (quick) {
+                sheetTitle.setText(tr("globalColors"));
+                sheetPlace.setText(tr("chipHelp"));
             }
-        } else {
             List<Catalog.Entry> all = new java.util.ArrayList<>();
             StudioModel.Kind kind = StudioModel.kindOf(sel);
             for (Catalog.Entry e : session.settings()) {
@@ -586,13 +564,25 @@ public class ThemeBuilderActivity extends BaseFragment {
                     continue;
                 }
                 RuleSet.Ref ref = session.rules.find(e.path);
-                if (ref != null && StudioModel.allowed(kind, e, ref.rule)) {
-                    all.add(e);
+                if (ref != null && StudioModel.allowed(kind, e, ref.rule) && (!quick || StudioModel.isColorBlock(e))) {
+                    all.add(e); // the Colours button lists only the whole-app colours, in their three blocks
                 }
             }
             // the groups, like Sketchware's Basic / Recent / Event: only the ones this part has something in
             List<String> groups = new java.util.ArrayList<>();
+            final boolean wholeApp = "global".equals(sel); // day and night show the same three blocks
             for (StudioModel.Section sec : StudioModel.sectionsOf(session, all)) {
+                if (wholeApp && sec == StudioModel.Section.APPEARANCE) {
+                    for (String block : StudioModel.COLOR_BLOCKS) { // the whole-app colours, one chip per block
+                        if (!StudioModel.blockEntries(all, block).isEmpty()) {
+                            groups.add(block);
+                        }
+                    }
+                    if (hasNonBlockAppearance(all)) {
+                        groups.add(sec.name());
+                    }
+                    continue;
+                }
                 groups.add(sec.name());
             }
             List<Catalog.Entry> recent = new java.util.ArrayList<>();
@@ -613,7 +603,8 @@ public class ThemeBuilderActivity extends BaseFragment {
             for (final String g : groups) {
                 boolean on = g.equals(group);
                 TextView chipView = new TextView(context);
-                chipView.setText(g.equals("RECENT") ? tr("section.recent") : tr(StudioModel.sectionKey(StudioModel.Section.valueOf(g))));
+                chipView.setText(g.equals("RECENT") ? tr("section.recent") : g.startsWith("colors.") ? session.catalog.groupLabel(g, session.lang())
+                        : tr(StudioModel.sectionKey(StudioModel.Section.valueOf(g))));
                 chipView.setTextSize(13);
                 chipView.setSingleLine(true);
                 chipView.setGravity(Gravity.CENTER);
@@ -623,7 +614,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 chipView.setPadding(AndroidUtilities.dp(14), 0, AndroidUtilities.dp(14), 0);
                 chipView.setOnClickListener(v -> {
                     group = g;
-                    buildTiles(false);
+                    buildTiles(quick);
                 });
                 sectionRow.addView(chipView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0, 0, 8, 0));
             }
@@ -632,7 +623,15 @@ public class ThemeBuilderActivity extends BaseFragment {
                 entries.addAll(recent);
             } else {
                 for (Catalog.Entry e : all) {
-                    if (group != null && StudioModel.sectionOf(e, session.rules.find(e.path).rule).name().equals(group)) {
+                    if (group == null) {
+                        continue;
+                    }
+                    if (group.startsWith("colors.")) {
+                        if (group.equals(e.group)) {
+                            entries.add(e);
+                        }
+                    } else if (StudioModel.sectionOf(e, session.rules.find(e.path).rule).name().equals(group)
+                            && !(wholeApp && StudioModel.isColorBlock(e))) {
                         entries.add(e);
                     }
                 }
@@ -649,8 +648,17 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
     }
 
+    private boolean hasNonBlockAppearance(List<Catalog.Entry> all) {
+        for (Catalog.Entry e : all) {
+            if (!StudioModel.isColorBlock(e) && StudioModel.sectionOf(e, session.rules.find(e.path).rule) == StudioModel.Section.APPEARANCE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private View tile(final Context context, final Catalog.Entry e, final Rule rule, final int chip) {
-        final String label = chip >= 0 ? tr("chip." + chip) : e.label.get(session.lang(), e.path);
+        final String label = e.label.get(session.lang(), e.path);
         final boolean supported = session.isSupported(e);
         final Object cur = session.ownValue(e.path);
         final Object eff = session.raw(e.path);
@@ -1110,7 +1118,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         stateChip.setLayoutParams(slp);
         if (readItem != null) {
             readItem.setText(tr("contrast.title") + (issues > 0 ? "  \u26A0 " + issues : "  \u2713"));
-            classicItem.setText(tr("classicPreview") + (classic ? "  \u2713" : ""));
             lookItem.setText(tr("look") + ": " + lookName());
         }
         screensTab.setText("\u25A6   " + tr("scene." + session.scene()) + "  \u25BE");
@@ -1210,6 +1217,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
 
         final boolean globalRows = "global".equals(sel) && !session.night();
+        final boolean blocks = "global".equals(sel); // the three colour blocks are the same in day and night
         List<Catalog.Entry> entries = new java.util.ArrayList<>();
         for (Catalog.Entry e : session.settings()) {
             if (e.path.equals("appearance") || e.path.equals("meta") || e.path.equals("night") || e.path.equals("layout")) {
@@ -1242,9 +1250,24 @@ public class ThemeBuilderActivity extends BaseFragment {
                 addAppearanceRow(context);
                 addNameRow(context);
             }
+            if (blocks && sec == StudioModel.Section.APPEARANCE) {
+                // the whole-app colours in three blocks: surfaces, text, icons and controls
+                for (String block : StudioModel.COLOR_BLOCKS) {
+                    List<Catalog.Entry> inBlock = StudioModel.blockEntries(entries, block);
+                    if (inBlock.isEmpty()) {
+                        continue;
+                    }
+                    TextView bh = text(context, session.catalog.groupLabel(block, session.lang()), 13, true);
+                    bh.setTextColor(BLUE);
+                    list.addView(bh, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 18, 10, 18, 2));
+                    for (Catalog.Entry e : inBlock) {
+                        addRuleRow(context, e, session.rules.find(e.path).rule);
+                    }
+                }
+            }
             for (Catalog.Entry e : entries) {
                 RuleSet.Ref ref = session.rules.find(e.path);
-                if (StudioModel.sectionOf(e, ref.rule) == sec) {
+                if (StudioModel.sectionOf(e, ref.rule) == sec && !(blocks && StudioModel.isColorBlock(e))) {
                     addRuleRow(context, e, ref.rule);
                 }
             }
@@ -2021,7 +2044,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                     @Override public void afterTextChanged(android.text.Editable ed) {
                         String t = ed.toString().trim();
                         if (CustomTabs.labelOk(t) && !t.equals(tabs.get(at).label)) {
-                            tabs.set(at, new CustomTabs.Tab(t, tabs.get(at).target));
+                            tabs.set(at, tabs.get(at).withLabel(t));
                             save.run();
                         }
                     }
@@ -2042,12 +2065,34 @@ public class ThemeBuilderActivity extends BaseFragment {
                     String[] names = new String[free.size()];
                     for (int k = 0; k < names.length; k++) names[k] = CustomTabs.defaultLabel(free.get(k));
                     new AlertDialog.Builder(getParentActivity()).setTitle(tr("tabsScreen")).setItems(names, (d2, k) -> {
-                        tabs.set(at, new CustomTabs.Tab(tabs.get(at).label, free.get(k)));
+                        tabs.set(at, new CustomTabs.Tab(tabs.get(at).label, free.get(k))); // a new screen starts on its own icon
                         save.run();
                         fill[0].run();
                     }).show();
                 });
                 line.addView(target);
+                if (!tab.isPage()) { // the four swipeable pages keep the app's own animated icons
+                    TextView icon = text(context, "\u25c9 \u25be", 13, true);
+                    icon.setTextColor(KuroSkinManager.get().appliedAccent());
+                    icon.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
+                    icon.setOnClickListener(v -> {
+                        final java.util.ArrayList<String> keys = new java.util.ArrayList<>();
+                        keys.add(null);
+                        keys.addAll(CustomTabs.ICONS);
+                        String[] names = new String[keys.size()];
+                        for (int k = 0; k < names.length; k++) {
+                            String key = keys.get(k) == null ? CustomTabs.defaultIcon(tabs.get(at).target) : keys.get(k);
+                            names[k] = (keys.get(k) == null ? tr("tabsIconDefault") + " (" + key + ")" : key)
+                                    + (java.util.Objects.equals(keys.get(k), tabs.get(at).icon) ? "  \u2713" : "");
+                        }
+                        new AlertDialog.Builder(getParentActivity()).setTitle(tr("tabsIcon")).setItems(names, (d2, k) -> {
+                            tabs.set(at, tabs.get(at).withIcon(keys.get(k)));
+                            save.run();
+                            fill[0].run();
+                        }).show();
+                    });
+                    line.addView(icon);
+                }
                 for (String[] a : new String[][]{{"\u25b2", "up"}, {"\u25bc", "down"}, {"\u2715", "del"}}) {
                     TextView b = text(context, a[0], 18, true);
                     b.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
@@ -2349,17 +2394,41 @@ public class ThemeBuilderActivity extends BaseFragment {
         box.addView(swatch, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 8));
         final TextView hex = text(context, "", 14, true);
         box.addView(hex);
-        final SeekBar[] bars = new SeekBar[4];
-        String[] names = {"R", "G", "B", "A"};
+        final SeekBar[] bars = new SeekBar[4]; // only the alpha one (index 3) exists, and only for colours that may be see-through
         final Runnable[] sync = new Runnable[1];
-        for (int i = 0; i < 4; i++) {
-            final int ch = i;
+        // twelve ready colours instead of three sliders: tap one, or type a code below
+        final int[] palette = {0xFFE53935, 0xFFFB8C00, 0xFFFDD835, 0xFF43A047, 0xFF00897B, 0xFF1E88E5,
+                0xFF3949AB, 0xFF8E24AA, 0xFFD81B60, 0xFF757575, 0xFF000000, 0xFFFFFFFF};
+        final View[] dots = new View[palette.length];
+        for (int row = 0; row < 2; row++) {
+            LinearLayout line = new LinearLayout(context);
+            line.setGravity(Gravity.CENTER);
+            for (int col = 0; col < 6; col++) {
+                final int idx = row * 6 + col;
+                View dot = new View(context);
+                dots[idx] = dot;
+                dot.setOnClickListener(v -> {
+                    int a = rule.kind == Rule.Kind.ARGB ? Color.alpha(argb[0]) : 0xFF;
+                    argb[0] = Color.argb(a, Color.red(palette[idx]), Color.green(palette[idx]), Color.blue(palette[idx]));
+                    String err = session.setColor(e.path, argb[0], true);
+                    edited[0] = true;
+                    if (err == null) {
+                        scheduleLive();
+                    }
+                    sync[0].run();
+                    preview.invalidate();
+                });
+                line.addView(dot, LayoutHelper.createLinear(36, 36, 0f, 3, 3, 3, 3));
+            }
+            box.addView(line, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 4));
+        }
+        if (rule.kind == Rule.Kind.ARGB) {
             LinearLayout line = new LinearLayout(context);
             line.setGravity(Gravity.CENTER_VERTICAL);
-            line.addView(text(context, names[i], 13, true), LayoutHelper.createLinear(20, LayoutHelper.WRAP_CONTENT));
+            line.addView(text(context, "A", 13, true), LayoutHelper.createLinear(20, LayoutHelper.WRAP_CONTENT));
             SeekBar sb = new SeekBar(context);
             sb.setMax(255);
-            bars[i] = sb;
+            bars[3] = sb;
             line.addView(sb, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f));
             box.addView(line);
             sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -2368,9 +2437,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                     if (!fromUser) {
                         return;
                     }
-                    int a = Color.alpha(argb[0]), r = Color.red(argb[0]), g = Color.green(argb[0]), b = Color.blue(argb[0]);
-                    if (ch == 0) r = v; else if (ch == 1) g = v; else if (ch == 2) b = v; else a = v;
-                    argb[0] = Color.argb(a, r, g, b);
+                    argb[0] = Color.argb(v, Color.red(argb[0]), Color.green(argb[0]), Color.blue(argb[0]));
                     String err = session.setColor(e.path, argb[0], !first[0]);
                     first[0] = false;
                     edited[0] = true;
@@ -2398,10 +2465,17 @@ public class ThemeBuilderActivity extends BaseFragment {
             d.setStroke(AndroidUtilities.dp(1), 0x55888888);
             swatch.setBackground(d);
             hex.setText(ColorCodec.format(argb[0], rule.kind));
-            bars[0].setProgress(Color.red(argb[0]));
-            bars[1].setProgress(Color.green(argb[0]));
-            bars[2].setProgress(Color.blue(argb[0]));
-            bars[3].setProgress(Color.alpha(argb[0]));
+            if (bars[3] != null) {
+                bars[3].setProgress(Color.alpha(argb[0]));
+            }
+            for (int i = 0; i < dots.length; i++) {
+                boolean on = (argb[0] & 0xFFFFFF) == (palette[i] & 0xFFFFFF);
+                GradientDrawable dd = new GradientDrawable();
+                dd.setShape(GradientDrawable.OVAL);
+                dd.setColor(palette[i]);
+                dd.setStroke(AndroidUtilities.dp(on ? 3 : 1), on ? 0xFF3390EC : 0x55888888);
+                dots[i].setBackground(dd);
+            }
         };
         sync[0].run();
         final android.widget.EditText hexInput = new android.widget.EditText(context);
@@ -2533,7 +2607,7 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     /** The phone shows the app's own screen wherever one can be hosted, unless the drawn preview was chosen or this scene failed. */
     private boolean wantNative() {
-        return !classic && RealScreenHost.supports(session.scene()) && !session.scene().equals(failedScene) && getParentActivity() != null;
+        return RealScreenHost.supports(session.scene()) && !session.scene().equals(failedScene) && getParentActivity() != null;
     }
 
     /**

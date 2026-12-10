@@ -951,6 +951,87 @@
     }
    ],
    "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    },
+    {
+     "label": "Themes",
+     "target": "kuroTheme",
+     "icon": "gift"
+    }
+   ],
+   "valid": true
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    },
+    {
+     "label": "Themes",
+     "target": "kuroTheme",
+     "icon": "nope"
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    },
+    {
+     "label": "Themes",
+     "target": "kuroTheme",
+     "icon": 7
+    }
+   ],
+   "valid": false
+  },
+  {
+   "checker": "layout",
+   "rule": "bottomTabs.tabs|tabs:2:12:chats,contacts,settings,profile,unread,calls,saved,archive,kuroTheme,kuroSettings,numberFinder,specialContacts,onlineContacts,contactChanges,chatSettings,privacy,notifications,data,folders,devices,power,language",
+   "value": [
+    {
+     "label": "Chats",
+     "target": "chats"
+    },
+    {
+     "label": "Settings",
+     "target": "settings"
+    },
+    {
+     "label": "Themes",
+     "target": "kuroTheme",
+     "icon": "gift",
+     "extra": 1
+    }
+   ],
+   "valid": false
   }
  ]
 }

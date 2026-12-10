@@ -92,6 +92,8 @@ public final class BuilderText {
         t("tabsMore", "More than 6: the first 5 are in the bar, the rest are behind a More tab.");
         t("tabsScreen", "Opens which screen?");
         t("tabsAdd", "Add a tab");
+        t("tabsIcon", "Icon");
+        t("tabsIconDefault", "Screen's own");
         t("tabsKeep", "The bar keeps Chats and at least 2 tabs");
         t("done", "Done");
         t("cancel", "Cancel");
@@ -169,7 +171,6 @@ public final class BuilderText {
         t("warn.line", "is hard to read on");
         t("structural", "Not editable");
         t("simplified", "Simplified preview");
-        t("classicPreview", "Use the drawn preview (classic)");
         t("tapHint", "Tap a part of the phone, or pick it from the list on the left");
         t("previewHint", "Preview mode: nothing is selected");
         t("sheet.none", "Nothing to edit here in this mode.");
