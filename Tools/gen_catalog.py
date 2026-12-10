@@ -326,10 +326,10 @@ STRUCTURE = [
 # Global colours, as the Studio shows them: three blocks under "Whole app". An entry keeps its own targets (tapping the part
 # still finds it) and also lists under the whole app. Order here is the order shown.
 GLOBAL_COLOR_BLOCKS = {
-    "colors.surfaces": ["tokens.colors.background", "tokens.colors.surface", "components.appBar.background", "tokens.colors.surfaceElevated",
-                        "components.dialog.background", "components.input.background", "tokens.colors.divider", "tokens.colors.pressed",
+    "colors.surfaces": ["tokens.colors.background", "components.appBar.background", "tokens.colors.surface", "components.input.background",
+                        "tokens.colors.divider", "components.dialog.background", "tokens.colors.surfaceElevated", "tokens.colors.pressed",
                         "tokens.colors.overlay"],
-    "colors.text": ["tokens.colors.textPrimary", "tokens.colors.textSecondary", "components.input.hint", "components.appBar.foreground",
+    "colors.text": ["tokens.colors.textPrimary", "tokens.colors.textSecondary", "components.appBar.foreground", "components.input.hint",
                     "tokens.colors.link", "tokens.colors.error"],
     "colors.icons": ["tokens.colors.icon", "tokens.colors.accent", "tokens.colors.onAccent", "components.navigationBar.selected",
                      "components.navigationBar.unselected", "components.chatRow.badgeColor", "components.chatRow.badgeTextColor",
@@ -343,13 +343,13 @@ GLOBAL_COLOR_LABELS = {
     "tokens.colors.background": "App background", "tokens.colors.surface": "Cards & surfaces",
     "components.appBar.background": "Top bar background", "tokens.colors.surfaceElevated": "Popups & menus",
     "components.dialog.background": "Dialog background", "components.input.background": "Input field background",
-    "tokens.colors.divider": "Dividers (lines)", "tokens.colors.pressed": "Pressed highlight",
-    "tokens.colors.overlay": "Dim behind dialogs", "tokens.colors.textPrimary": "Primary text",
+    "tokens.colors.divider": "Dividers (lines)", "tokens.colors.pressed": "Press Effect",
+    "tokens.colors.overlay": "Dialog Overlay", "tokens.colors.textPrimary": "Primary text",
     "tokens.colors.textSecondary": "Secondary text", "components.input.hint": "Placeholder text",
     "components.appBar.foreground": "Top bar text", "tokens.colors.link": "Link & mention text",
-    "tokens.colors.error": "Error & delete text", "tokens.colors.icon": "Icons", "tokens.colors.accent": "Accent",
-    "tokens.colors.onAccent": "Icon on accent", "components.navigationBar.selected": "Bottom bar: selected",
-    "components.navigationBar.unselected": "Bottom bar: not selected", "components.chatRow.badgeColor": "Unread badge",
+    "tokens.colors.error": "Error & delete text", "tokens.colors.icon": "General Icons", "tokens.colors.accent": "Accent",
+    "tokens.colors.onAccent": "Icon on accent", "components.navigationBar.selected": "Bottom Nav: Active",
+    "components.navigationBar.unselected": "Bottom Nav: Inactive", "components.chatRow.badgeColor": "Unread badge",
     "components.chatRow.badgeTextColor": "Unread badge text", "components.chatRow.onlineColor": "Online dot",
     "tokens.colors.typing": "Typing status", "components.switch.trackOn": "Switch track (on)",
     "components.switch.trackOff": "Switch track (off)", "components.switch.thumbOn": "Switch thumb (on)",
@@ -394,6 +394,8 @@ def main():
                                    "reviewed": ["en"], "note": "structure"})
             added += 1
     by_path = {e["path"]: e for e in cat["entries"]}
+    for grp, paths in GLOBAL_COLOR_BLOCKS.items():
+        cat["groups"][grp]["order"] = list(paths)  # the order the Studio lists a block in
     for grp, paths in GLOBAL_COLOR_BLOCKS.items():
         for path in paths:
             e = by_path.get(path)

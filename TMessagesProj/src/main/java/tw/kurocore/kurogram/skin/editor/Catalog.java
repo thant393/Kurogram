@@ -75,6 +75,7 @@ public final class Catalog {
     public final List<String> languages;
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Map<String, Text> groups = new LinkedHashMap<>();
+    private final Map<String, List<String>> groupOrder = new LinkedHashMap<>(); // optional: the order a group is listed in
     private final Map<String, Text> components = new LinkedHashMap<>();
     private final Map<String, Text> screens = new LinkedHashMap<>();
     private final Map<String, Text> items = new LinkedHashMap<>();
@@ -95,6 +96,12 @@ public final class Catalog {
         }
         languages = Collections.unmodifiableList(langs);
         readTexts((Map<String, Object>) m.get("groups"), groups);
+        for (Map.Entry<String, Object> g : ((Map<String, Object>) m.get("groups")).entrySet()) {
+            Object ord = ((Map<String, Object>) g.getValue()).get("order");
+            if (ord != null) {
+                groupOrder.put(g.getKey(), strings(ord));
+            }
+        }
         readTexts((Map<String, Object>) m.get("components"), components);
         readTexts((Map<String, Object>) m.get("screens"), screens);
         if (m.get("items") != null) {
@@ -179,6 +186,12 @@ public final class Catalog {
 
     public boolean hasItem(String id) {
         return items.containsKey(id);
+    }
+
+    /** The paths of a group in the order the Studio lists them, or an empty list when it has no set order. */
+    public List<String> groupOrder(String groupId) {
+        List<String> o = groupOrder.get(groupId);
+        return o == null ? Collections.<String>emptyList() : o;
     }
 
     public boolean hasGroup(String id) {

@@ -574,7 +574,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             for (StudioModel.Section sec : StudioModel.sectionsOf(session, all)) {
                 if (wholeApp && sec == StudioModel.Section.APPEARANCE) {
                     for (String block : StudioModel.COLOR_BLOCKS) { // the whole-app colours, one chip per block
-                        if (!StudioModel.blockEntries(all, block).isEmpty()) {
+                        if (!StudioModel.blockEntries(session.catalog, all, block).isEmpty()) {
                             groups.add(block);
                         }
                     }
@@ -600,6 +600,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                 group = groups.isEmpty() ? null : groups.get(0);
             }
             sectionRow.removeAllViews();
+            final List<TextView> chipViews = new java.util.ArrayList<>();
             for (final String g : groups) {
                 boolean on = g.equals(group);
                 TextView chipView = new TextView(context);
@@ -607,6 +608,7 @@ public class ThemeBuilderActivity extends BaseFragment {
                         : tr(StudioModel.sectionKey(StudioModel.Section.valueOf(g))));
                 chipView.setTextSize(13);
                 chipView.setSingleLine(true);
+                chipView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 chipView.setGravity(Gravity.CENTER);
                 chipView.setTextColor(on ? BLUE : INK);
                 chipView.setTypeface(on ? AndroidUtilities.bold() : android.graphics.Typeface.DEFAULT);
@@ -616,7 +618,32 @@ public class ThemeBuilderActivity extends BaseFragment {
                     group = g;
                     buildTiles(quick);
                 });
-                sectionRow.addView(chipView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0, 0, 8, 0));
+                chipViews.add(chipView);
+            }
+            // two rows when the width allows (chips stay at least CHIP_MIN_DP wide), the single scrolling row otherwise
+            int widthPx = sectionScroll.getWidth() > 0 ? sectionScroll.getWidth() : AndroidUtilities.displaySize.x - AndroidUtilities.dp(28);
+            int columns = StudioModel.chipColumns(chipViews.size(), Math.round(widthPx / AndroidUtilities.density));
+            sectionScroll.setFillViewport(columns > 0);
+            if (columns > 0) {
+                LinearLayout grid = new LinearLayout(context);
+                grid.setOrientation(LinearLayout.VERTICAL);
+                for (int r = 0; r < 2; r++) {
+                    LinearLayout line = new LinearLayout(context);
+                    for (int c = 0; c < columns; c++) {
+                        int idx = r * columns + c;
+                        if (idx < chipViews.size()) {
+                            line.addView(chipViews.get(idx), LayoutHelper.createLinear(0, 36, 1f, 0, 0, c == columns - 1 ? 0 : 8, 0));
+                        } else {
+                            line.addView(new View(context), LayoutHelper.createLinear(0, 36, 1f, 0, 0, 0, 0)); // keeps the columns aligned
+                        }
+                    }
+                    grid.addView(line, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, r == 0 ? 0 : 8, 0, 0));
+                }
+                sectionRow.addView(grid, new LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+            } else {
+                for (TextView cv : chipViews) {
+                    sectionRow.addView(cv, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0, 0, 8, 0));
+                }
             }
             sectionScroll.setVisibility(groups.size() > 1 ? View.VISIBLE : View.GONE);
             if ("RECENT".equals(group)) {
@@ -642,10 +669,106 @@ public class ThemeBuilderActivity extends BaseFragment {
             return;
         }
         for (final Catalog.Entry e : entries) {
+            if (switchPartnerShown(e, entries)) {
+                continue; // a switch thumb is edited inside its Switch (On / Off) tile
+            }
             final Rule rule = session.rules.find(e.path).rule;
             int chip = quick ? java.util.Arrays.asList(CHIP_PATHS).indexOf(e.path) : -1;
-            tileRow.addView(tile(context, e, rule, chip), LayoutHelper.createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
+            Catalog.Entry thumb = switchThumb(e, entries);
+            View tile = thumb != null ? switchTile(context, e, thumb) : tile(context, e, rule, chip);
+            tileRow.addView(tile, LayoutHelper.createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
         }
+    }
+
+    /** The thumb entry of a switch track when both are listed, else null (then the track is an ordinary colour). */
+    private Catalog.Entry switchThumb(Catalog.Entry track, List<Catalog.Entry> listed) {
+        String thumb = StudioModel.switchThumbOf(track.path);
+        if (thumb == null) {
+            return null;
+        }
+        for (Catalog.Entry e : listed) {
+            if (e.path.equals(thumb) && session.rules.find(thumb) != null) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    /** Whether this entry is a switch thumb that is shown inside its track's tile. */
+    private boolean switchPartnerShown(Catalog.Entry e, List<Catalog.Entry> listed) {
+        if (!StudioModel.isSwitchThumb(e.path)) {
+            return false;
+        }
+        for (Catalog.Entry t : listed) {
+            if (e.path.equals(StudioModel.switchThumbOf(t.path))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int switchColor(Catalog.Entry e) {
+        Object shown = session.ownValue(e.path) != null ? session.ownValue(e.path) : session.raw(e.path);
+        return shown instanceof String ? ColorCodec.parse((String) shown, session.rules.find(e.path).rule.kind) : 0;
+    }
+
+    /**
+     * Switch (On) / Switch (Off): the track and the thumb colour as one control. Only the way they are shown is joined; each
+     * colour is still its own setting and is edited on its own in the panel this opens.
+     */
+    private View switchTile(final Context context, final Catalog.Entry track, final Catalog.Entry thumb) {
+        final boolean on = track.path.endsWith("trackOn");
+        final String label = tr(on ? "switchOn" : "switchOff");
+        final boolean edited = session.ownValue(track.path) != null || session.ownValue(thumb.path) != null;
+        LinearLayout t = new LinearLayout(context);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(6), AndroidUtilities.dp(4), AndroidUtilities.dp(6));
+        t.setBackground(shape(edited ? BLUE_SOFT : 0xFFF3F4F6, 14, edited ? BLUE : 0));
+        FrameLayout pic = new FrameLayout(context);
+        View pill = new View(context);
+        GradientDrawable pd = new GradientDrawable();
+        pd.setCornerRadius(AndroidUtilities.dp(12));
+        pd.setColor(switchColor(track));
+        pd.setStroke(AndroidUtilities.dp(1.5f), 0xFFD5D8DD);
+        pill.setBackground(pd);
+        pic.addView(pill, LayoutHelper.createFrame(44, 24, Gravity.CENTER));
+        View knob = new View(context);
+        GradientDrawable kd = new GradientDrawable();
+        kd.setShape(GradientDrawable.OVAL);
+        kd.setColor(switchColor(thumb));
+        kd.setStroke(AndroidUtilities.dp(1), 0xFFD5D8DD);
+        knob.setBackground(kd);
+        pic.addView(knob, LayoutHelper.createFrame(18, 18, Gravity.CENTER_VERTICAL | (on ? Gravity.END : Gravity.START), on ? 0 : 8, 0, on ? 8 : 0, 0));
+        t.addView(pic, LayoutHelper.createLinear(54, 34));
+        TextView lab = text(context, label, 11, false);
+        lab.setGravity(Gravity.CENTER);
+        lab.setMaxLines(2);
+        lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.addView(lab, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 0));
+        if (!session.isSupported(track) && !session.isSupported(thumb)) {
+            t.setAlpha(0.45f);
+            return t;
+        }
+        t.setOnClickListener(v -> {
+            final LinearLayout tmp = new LinearLayout(context);
+            tmp.setOrientation(LinearLayout.VERTICAL);
+            final Runnable fill = () -> {
+                tmp.removeAllViews();
+                TextView head = text(context, label, 15, true);
+                tmp.addView(head, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 20, 8, 20, 4));
+                rowTarget = tmp;
+                addRuleRow(context, track, session.rules.find(track.path).rule); // each colour stays its own setting
+                addRuleRow(context, thumb, session.rules.find(thumb.path).rule);
+                rowTarget = null;
+            };
+            fill.run();
+            pickerRefresh = fill;
+            Dialog pdlg = panel(tmp, 0f);
+            pdlg.setOnDismissListener(di -> pickerRefresh = null);
+            pdlg.show();
+        });
+        return t;
     }
 
     private boolean hasNonBlockAppearance(List<Catalog.Entry> all) {
@@ -1253,7 +1376,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             if (blocks && sec == StudioModel.Section.APPEARANCE) {
                 // the whole-app colours in three blocks: surfaces, text, icons and controls
                 for (String block : StudioModel.COLOR_BLOCKS) {
-                    List<Catalog.Entry> inBlock = StudioModel.blockEntries(entries, block);
+                    List<Catalog.Entry> inBlock = StudioModel.blockEntries(session.catalog, entries, block);
                     if (inBlock.isEmpty()) {
                         continue;
                     }
@@ -1261,6 +1384,17 @@ public class ThemeBuilderActivity extends BaseFragment {
                     bh.setTextColor(BLUE);
                     list.addView(bh, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 18, 10, 18, 2));
                     for (Catalog.Entry e : inBlock) {
+                        Catalog.Entry thumbOf = switchThumb(e, inBlock);
+                        if (switchPartnerShown(e, inBlock)) {
+                            continue; // listed under its Switch (On / Off) heading
+                        }
+                        if (thumbOf != null) { // Switch (On) / Switch (Off): the track and the thumb together, each still its own setting
+                            TextView sh = text(context, tr(e.path.endsWith("trackOn") ? "switchOn" : "switchOff"), 14, true);
+                            list.addView(sh, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 18, 8, 18, 0));
+                            addRuleRow(context, e, session.rules.find(e.path).rule);
+                            addRuleRow(context, thumbOf, session.rules.find(thumbOf.path).rule);
+                            continue;
+                        }
                         addRuleRow(context, e, session.rules.find(e.path).rule);
                     }
                 }

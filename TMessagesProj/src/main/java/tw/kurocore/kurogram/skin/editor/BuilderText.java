@@ -93,6 +93,8 @@ public final class BuilderText {
         t("tabsScreen", "Opens which screen?");
         t("tabsAdd", "Add a tab");
         t("tabsIcon", "Icon");
+        t("switchOn", "Switch (On)");
+        t("switchOff", "Switch (Off)");
         t("tabsIconDefault", "Screen's own");
         t("tabsKeep", "The bar keeps Chats and at least 2 tabs");
         t("done", "Done");

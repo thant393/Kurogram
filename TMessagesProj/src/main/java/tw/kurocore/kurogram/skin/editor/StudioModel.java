@@ -70,15 +70,54 @@ public final class StudioModel {
         return java.util.Arrays.asList(COLOR_BLOCKS).contains(e.group);
     }
 
-    /** The entries of one block, in the catalog's order. */
-    public static List<Catalog.Entry> blockEntries(List<Catalog.Entry> all, String block) {
+    /** The entries of one block, in the order the catalog sets for it (entries it does not name come last). */
+    public static List<Catalog.Entry> blockEntries(Catalog cat, List<Catalog.Entry> all, String block) {
+        final List<String> order = cat.groupOrder(block);
         List<Catalog.Entry> out = new ArrayList<>();
         for (Catalog.Entry e : all) {
             if (block.equals(e.group)) {
                 out.add(e);
             }
         }
+        java.util.Collections.sort(out, (a, b) -> {
+            int ia = order.indexOf(a.path), ib = order.indexOf(b.path);
+            return Integer.compare(ia < 0 ? Integer.MAX_VALUE : ia, ib < 0 ? Integer.MAX_VALUE : ib);
+        });
         return out;
+    }
+
+    /**
+     * The Switch colours are four settings but two things to a person: the switch when it is on and when it is off. This only
+     * groups them for display: each stays its own setting. Returns the partner of a switch track (its thumb), or null.
+     */
+    public static String switchThumbOf(String path) {
+        if ("components.switch.trackOn".equals(path)) {
+            return "components.switch.thumbOn";
+        }
+        if ("components.switch.trackOff".equals(path)) {
+            return "components.switch.thumbOff";
+        }
+        return null;
+    }
+
+    /** Whether a setting is a switch thumb, shown inside its Switch (On/Off) control instead of by itself. */
+    public static boolean isSwitchThumb(String path) {
+        return "components.switch.thumbOn".equals(path) || "components.switch.thumbOff".equals(path);
+    }
+
+    /** Minimum comfortable width of a chip, in dp. */
+    public static final int CHIP_MIN_DP = 96;
+
+    /**
+     * How many columns a two-row chip grid has for this many chips in this much width, or 0 when the chips would be too narrow
+     * (the caller then keeps the single scrolling row). Fewer than three chips stay on one row.
+     */
+    public static int chipColumns(int chips, int availableDp) {
+        if (chips < 3) {
+            return 0;
+        }
+        int columns = (chips + 1) / 2;
+        return columns * CHIP_MIN_DP <= availableDp ? columns : 0;
     }
 
     /** What a part is made of decides which settings make sense for it: an icon has no font, an avatar has no text weight. */

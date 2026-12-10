@@ -998,6 +998,17 @@
    },
    "reviewed": [
     "en"
+   ],
+   "order": [
+    "tokens.colors.background",
+    "components.appBar.background",
+    "tokens.colors.surface",
+    "components.input.background",
+    "tokens.colors.divider",
+    "components.dialog.background",
+    "tokens.colors.surfaceElevated",
+    "tokens.colors.pressed",
+    "tokens.colors.overlay"
    ]
   },
   "colors.text": {
@@ -1006,6 +1017,14 @@
    },
    "reviewed": [
     "en"
+   ],
+   "order": [
+    "tokens.colors.textPrimary",
+    "tokens.colors.textSecondary",
+    "components.appBar.foreground",
+    "components.input.hint",
+    "tokens.colors.link",
+    "tokens.colors.error"
    ]
   },
   "colors.icons": {
@@ -1014,6 +1033,21 @@
    },
    "reviewed": [
     "en"
+   ],
+   "order": [
+    "tokens.colors.icon",
+    "tokens.colors.accent",
+    "tokens.colors.onAccent",
+    "components.navigationBar.selected",
+    "components.navigationBar.unselected",
+    "components.chatRow.badgeColor",
+    "components.chatRow.badgeTextColor",
+    "components.chatRow.onlineColor",
+    "tokens.colors.typing",
+    "components.switch.trackOn",
+    "components.switch.trackOff",
+    "components.switch.thumbOn",
+    "components.switch.thumbOff"
    ]
   }
  },
@@ -1241,7 +1275,7 @@
     "global"
    ],
    "label": {
-    "en": "Icons"
+    "en": "General Icons"
    },
    "description": {
     "en": ""
@@ -1314,7 +1348,7 @@
     "global"
    ],
    "label": {
-    "en": "Dim behind dialogs"
+    "en": "Dialog Overlay"
    },
    "description": {
     "en": ""
@@ -1959,7 +1993,7 @@
     "global"
    ],
    "label": {
-    "en": "Bottom bar: selected"
+    "en": "Bottom Nav: Active"
    },
    "description": {
     "en": ""
@@ -1984,7 +2018,7 @@
     "global"
    ],
    "label": {
-    "en": "Bottom bar: not selected"
+    "en": "Bottom Nav: Inactive"
    },
    "description": {
     "en": ""
@@ -6856,7 +6890,7 @@
     "global"
    ],
    "label": {
-    "en": "Pressed highlight"
+    "en": "Press Effect"
    },
    "description": {
     "en": ""

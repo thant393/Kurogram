@@ -757,12 +757,35 @@ public class EditorTests {
                 Catalog.Entry ge = cg.entry(w);
                 check(ge != null && StudioModel.isColorBlock(ge) && ge.targets.contains("global"), "global colours: " + w + " is in a block and listed under the whole app");
             }
-            check(StudioModel.blockEntries(cg.forComponent("global"), "colors.text").size() >= 6, "global colours: the text block is filled");
+            check(StudioModel.blockEntries(cg, cg.forComponent("global"), "colors.text").size() >= 6, "global colours: the text block is filled");
+            String[][] orders = {{"colors.surfaces", "Layout & Surfaces", "tokens.colors.background,components.appBar.background,tokens.colors.surface,components.input.background,tokens.colors.divider,components.dialog.background"},
+                    {"colors.text", "Text & Typography", "tokens.colors.textPrimary,tokens.colors.textSecondary,components.appBar.foreground,components.input.hint,tokens.colors.link,tokens.colors.error"}};
+            for (String[] o : orders) {
+                java.util.List<String> got = new java.util.ArrayList<>();
+                for (Catalog.Entry be : StudioModel.blockEntries(cg, cg.forComponent("global"), o[0])) {
+                    got.add(be.path);
+                }
+                String joined = String.join(",", got);
+                check(joined.startsWith(o[2]), "global colours: " + o[1] + " follows the requested order");
+            }
+            
+            String cj = read("docs/skin-editor.catalog.json");
+            for (String nm : new String[] {"Press Effect", "Dialog Overlay", "General Icons", "Bottom Nav: Active", "Bottom Nav: Inactive"}) {
+                check(cj.contains("\"" + nm + "\""), "global colours: label " + nm);
+            }
+            check("components.switch.thumbOn".equals(StudioModel.switchThumbOf("components.switch.trackOn"))
+                    && "components.switch.thumbOff".equals(StudioModel.switchThumbOf("components.switch.trackOff"))
+                    && StudioModel.switchThumbOf("tokens.colors.icon") == null
+                    && StudioModel.isSwitchThumb("components.switch.thumbOn") && !StudioModel.isSwitchThumb("components.switch.trackOn"),
+                    "switch: track and thumb pair up for display only");
+            check(StudioModel.chipColumns(2, 400) == 0 && StudioModel.chipColumns(6, 400) == 3 && StudioModel.chipColumns(6, 200) == 0
+                    && StudioModel.chipColumns(5, 400) == 3, "chips: two rows where the width allows, scrolling row otherwise");
             check("Layout & Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Text & Typography".equals(cg.groupLabel("colors.text", "en"))
                     && "Icons & Interactive".equals(cg.groupLabel("colors.icons", "en")), "global colours: the three blocks have the user's names");
         }
         {
             String tb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
+            check(tb.contains("switchTile(context") && tb.contains("StudioModel.chipColumns(") && tb.contains("sectionScroll.setFillViewport(columns > 0)"), "studio: switch tile and the chip grid are wired");
             check(tb.contains("final boolean blocks = \"global\".equals(sel);"), "night colours: the three blocks are not limited to day mode");
             check(tb.contains("final boolean wholeApp = \"global\".equals(sel);"), "night colours: the phone chips are not limited to day mode");
             check(tb.contains("0xFFE53935") && tb.contains("final int[] palette = {") && tb.indexOf("0xFFE53935") < tb.indexOf("hexInput.setHint"), "colour dialog: twelve colour swatches above the code field");
