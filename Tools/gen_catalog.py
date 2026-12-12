@@ -40,31 +40,31 @@ SCREENS = {
 }
 
 COMPONENTS = {
-    "global": ("Whole app", "app တစ်ခုလုံး"), "screenBackground": ("Screen background", "မျက်နှာပြင်နောက်ခံ"),
+    "global": ("Whole app", "app တစ်ခုလုံး"), "screenBackground": ("Background", "မျက်နှာပြင်နောက်ခံ"),
     "appBar": ("Top bar", "အပေါ်ဘား"), "bottomTabs": ("Bottom tabs", "အောက်ခြေ tab များ"),
-    "bottomTabs.item": ("Bottom tab item", "အောက်ခြေ tab တစ်ခု"), "fab": ("Compose button", "ရေးသားခလုတ်"),
+    "bottomTabs.item": ("Bottom tab item", "အောက်ခြေ tab တစ်ခု"), "fab": ("New message button", "ရေးသားခလုတ်"),
     "drawer": ("Side menu", "ဘေးမီနူး"), "card": ("Card", "ကတ်"), "section": ("Section", "အပိုင်း"),
     "cell": ("List row", "စာရင်းအတန်း"), "switch": ("Switch", "ခလုတ်ဖွင့်ပိတ်"), "button": ("Button", "ခလုတ်"),
     "input": ("Input field", "ရိုက်ထည့်ရန်ကွက်"), "dialog": ("Dialog", "ဒိုင်ယာလော့"), "search": ("Search field", "ရှာဖွေရန်ကွက်"),
     "session": ("Device row", "စက်အတန်း"),
-    "chatRow": ("Chat row", "ချက်တ်အတန်း"), "chatRow.avatar": ("Chat avatar", "ချက်တ်ပရိုဖိုင်ပုံ"),
-    "chatRow.title": ("Chat title", "ချက်တ်အမည်"), "chatRow.preview": ("Message preview", "မက်ဆေ့ချ်အကျဉ်း"),
-    "chatRow.pin": ("Pin icon", "ပင်အိုင်ကွန်"), "chatRow.mute": ("Mute icon", "အသံပိတ်အိုင်ကွန်"),
-    "chatRow.checks": ("Sent / read ticks", "ပို့ပြီး/ဖတ်ပြီး အမှန်ခြစ်"), "chatRow.onlineDot": ("Online dot", "အွန်လိုင်းအစက်"),
-    "fab.camera": ("Story camera button", "Story ကင်မရာခလုတ်"),
-    "chatList.storyAvatar": ("Story avatar and ring", "Story ပုံနှင့် ring"), "chatList.storyCreate": ("My Story button", "My Story ခလုတ်"),
-    "chatRow.time": ("Time and status", "အချိန်နှင့် အခြေအနေ"), "chatRow.badge": ("Unread badge", "မဖတ်ရသေးသော အရေအတွက်"),
-    "chatList.archiveRow": ("Archived chats row", "Archive ရှိ ချက်တ်များ row"),
-    "chatList.header": ("Chat list header", "ချက်တ်စာရင်း ခေါင်းပိုင်း"), "chatList.storyRail": ("Story row", "Story တန်း"),
-    "chatList.folders": ("Folders bar", "Folder ဘား"), "chatList.search": ("Chat search", "ချက်တ်ရှာဖွေခြင်း"),
+    "chatRow": ("Chat item", "ချက်တ်အတန်း"), "chatRow.avatar": ("Profile photo", "ချက်တ်ပရိုဖိုင်ပုံ"),
+    "chatRow.title": ("Chat name", "ချက်တ်အမည်"), "chatRow.preview": ("Last message", "မက်ဆေ့ချ်အကျဉ်း"),
+    "chatRow.pin": ("Pin", "ပင်အိုင်ကွန်"), "chatRow.mute": ("Mute", "အသံပိတ်အိုင်ကွန်"),
+    "chatRow.checks": ("Read ticks", "ပို့ပြီး/ဖတ်ပြီး အမှန်ခြစ်"), "chatRow.onlineDot": ("Online dot", "အွန်လိုင်းအစက်"),
+    "fab.camera": ("Camera button", "Story ကင်မရာခလုတ်"),
+    "chatList.storyAvatar": ("Story photos", "Story ပုံနှင့် ring"), "chatList.storyCreate": ("Add story", "My Story ခလုတ်"),
+    "chatRow.time": ("Time", "အချိန်နှင့် အခြေအနေ"), "chatRow.badge": ("Unread count", "မဖတ်ရသေးသော အရေအတွက်"),
+    "chatList.archiveRow": ("Archived chats", "Archive ရှိ ချက်တ်များ row"),
+    "chatList.header": ("Chats header", "ချက်တ်စာရင်း ခေါင်းပိုင်း"), "chatList.storyRail": ("Stories", "Story တန်း"),
+    "chatList.folders": ("Folder tabs", "Folder ဘား"), "chatList.search": ("Search bar", "ချက်တ်ရှာဖွေခြင်း"),
     "chatList.grid": ("Chat grid", "ချက်တ်ဇယားကွက်"),
     "settingsRow": ("Settings row", "ဆက်တင်အတန်း"), "settingsHeader": ("Settings header", "ဆက်တင် ခေါင်းပိုင်း"),
     "contactRow": ("Contact row", "ဆက်သွယ်ရန်အတန်း"), "contactsGrid": ("Contacts grid", "ဆက်သွယ်ရန် ဇယားကွက်"),
     "profileHeader": ("Profile header", "ပရိုဖိုင် ခေါင်းပိုင်း"),
     "infoCard": ("Profile info card", "ပရိုဖိုင်အချက်အလက်ကတ်"), "themeCard": ("Theme card", "Theme ကတ်"),
-    "bubble.in": ("Incoming bubble", "ဝင်လာသော မက်ဆေ့ချ်ဘူး"), "bubble.out": ("Outgoing bubble", "ပို့သော မက်ဆေ့ချ်ဘူး"),
+    "bubble.in": ("Received message", "ဝင်လာသော မက်ဆေ့ချ်ဘူး"), "bubble.out": ("Sent message", "ပို့သော မက်ဆေ့ချ်ဘူး"),
     "chatHeader": ("Chat header", "ချက်တ် ခေါင်းပိုင်း"), "chatInput": ("Message input", "မက်ဆေ့ချ်ရိုက်ကွက်"),
-    "datePill": ("Date label", "ရက်စွဲအမှတ်အသား"), "chatPanel": ("Chat menu and panels", "ချက်တ်မီနူးနှင့် panel များ"),
+    "datePill": ("Date label", "ရက်စွဲအမှတ်အသား"), "chatPanel": ("Chat menus", "ချက်တ်မီနူးနှင့် panel များ"),
 }
 
 GROUPS = {
@@ -77,7 +77,7 @@ GROUPS = {
     "comp.button": ("Buttons", "ခလုတ်များ"), "comp.input": ("Input fields", "ရိုက်ထည့်ကွက်များ"),
     "comp.dialog": ("Dialogs", "ဒိုင်ယာလော့များ"), "comp.cell": ("List rows", "စာရင်းအတန်းများ"),
     "comp.section": ("Sections", "အပိုင်းများ"), "comp.switch": ("Switches", "ဖွင့်ပိတ်ခလုတ်များ"),
-    "comp.search": ("Search fields", "ရှာဖွေရန်ကွက်များ"), "comp.fab": ("Compose button", "ရေးသားခလုတ်"),
+    "comp.search": ("Search fields", "ရှာဖွေရန်ကွက်များ"), "comp.fab": ("New message button", "ရေးသားခလုတ်"),
     "comp.session": ("Device rows", "စက်အတန်းများ"),
     "colors.surfaces": ("Surfaces", "မျက်နှာပြင်များ"),
     "colors.text": ("Texts", "စာသားများ"),
@@ -372,6 +372,8 @@ def main():
     for table, src in (("screens", SCREENS), ("components", COMPONENTS), ("groups", GROUPS)):
         for k, (en, my) in src.items():
             cat[table].setdefault(k, {"label": {"en": en, "my": my}, "reviewed": ["en"]})
+            if table == "components":
+                cat[table][k]["label"]["en"] = en  # the names shown beside the phone follow this table
     items = cat.setdefault("items", {})
     for section in ("skin", "skinMinor1", "layout"):
         for r in man[section]:

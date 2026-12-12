@@ -176,7 +176,7 @@
   },
   "screenBackground": {
    "label": {
-    "en": "Screen background"
+    "en": "Background"
    },
    "reviewed": [
     "en"
@@ -208,7 +208,7 @@
   },
   "fab": {
    "label": {
-    "en": "Compose button"
+    "en": "New message button"
    },
    "reviewed": [
     "en"
@@ -296,7 +296,7 @@
   },
   "chatRow": {
    "label": {
-    "en": "Chat row"
+    "en": "Chat item"
    },
    "reviewed": [
     "en"
@@ -304,7 +304,7 @@
   },
   "chatRow.avatar": {
    "label": {
-    "en": "Chat avatar"
+    "en": "Profile photo"
    },
    "reviewed": [
     "en"
@@ -312,7 +312,7 @@
   },
   "chatRow.title": {
    "label": {
-    "en": "Chat title"
+    "en": "Chat name"
    },
    "reviewed": [
     "en"
@@ -320,7 +320,7 @@
   },
   "chatRow.preview": {
    "label": {
-    "en": "Message preview"
+    "en": "Last message"
    },
    "reviewed": [
     "en"
@@ -328,7 +328,7 @@
   },
   "chatRow.time": {
    "label": {
-    "en": "Time and status"
+    "en": "Time"
    },
    "reviewed": [
     "en"
@@ -336,7 +336,7 @@
   },
   "chatRow.badge": {
    "label": {
-    "en": "Unread badge"
+    "en": "Unread count"
    },
    "reviewed": [
     "en"
@@ -344,7 +344,7 @@
   },
   "chatList.header": {
    "label": {
-    "en": "Chat list header"
+    "en": "Chats header"
    },
    "reviewed": [
     "en"
@@ -352,7 +352,7 @@
   },
   "chatList.storyRail": {
    "label": {
-    "en": "Story row"
+    "en": "Stories"
    },
    "reviewed": [
     "en"
@@ -360,7 +360,7 @@
   },
   "chatList.folders": {
    "label": {
-    "en": "Folders bar"
+    "en": "Folder tabs"
    },
    "reviewed": [
     "en"
@@ -368,7 +368,7 @@
   },
   "chatList.search": {
    "label": {
-    "en": "Chat search"
+    "en": "Search bar"
    },
    "reviewed": [
     "en"
@@ -440,7 +440,7 @@
   },
   "bubble.in": {
    "label": {
-    "en": "Incoming bubble"
+    "en": "Received message"
    },
    "reviewed": [
     "en"
@@ -448,7 +448,7 @@
   },
   "bubble.out": {
    "label": {
-    "en": "Outgoing bubble"
+    "en": "Sent message"
    },
    "reviewed": [
     "en"
@@ -480,7 +480,7 @@
   },
   "chatPanel": {
    "label": {
-    "en": "Chat menu and panels"
+    "en": "Chat menus"
    },
    "reviewed": [
     "en"
@@ -488,7 +488,7 @@
   },
   "chatRow.pin": {
    "label": {
-    "en": "Pin icon"
+    "en": "Pin"
    },
    "reviewed": [
     "en"
@@ -496,7 +496,7 @@
   },
   "chatRow.mute": {
    "label": {
-    "en": "Mute icon"
+    "en": "Mute"
    },
    "reviewed": [
     "en"
@@ -504,7 +504,7 @@
   },
   "chatRow.checks": {
    "label": {
-    "en": "Sent / read ticks"
+    "en": "Read ticks"
    },
    "reviewed": [
     "en"
@@ -520,7 +520,7 @@
   },
   "fab.camera": {
    "label": {
-    "en": "Story camera button"
+    "en": "Camera button"
    },
    "reviewed": [
     "en"
@@ -528,7 +528,7 @@
   },
   "chatList.storyAvatar": {
    "label": {
-    "en": "Story avatar and ring"
+    "en": "Story photos"
    },
    "reviewed": [
     "en"
@@ -536,7 +536,7 @@
   },
   "chatList.storyCreate": {
    "label": {
-    "en": "My Story button"
+    "en": "Add story"
    },
    "reviewed": [
     "en"
@@ -544,7 +544,7 @@
   },
   "chatList.archiveRow": {
    "label": {
-    "en": "Archived chats row"
+    "en": "Archived chats"
    },
    "reviewed": [
     "en"
