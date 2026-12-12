@@ -1062,6 +1062,14 @@
     "components.switch.thumbOff",
     "components.statusBar.iconAppearance"
    ]
+  },
+  "comp.menu": {
+   "label": {
+    "en": "Menus"
+   },
+   "reviewed": [
+    "en"
+   ]
   }
  },
  "entries": [
@@ -7308,6 +7316,213 @@
     "en"
    ],
    "previewed": true
+  },
+  {
+   "path": "components.chatRow.pinnedBackground",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow"
+   ],
+   "label": {
+    "en": "Pinned chat background"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.pinIconColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.pin"
+   ],
+   "label": {
+    "en": "Pin icon"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.mutedBadgeColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.badge"
+   ],
+   "label": {
+    "en": "Muted unread count"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.verifiedColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.title"
+   ],
+   "label": {
+    "en": "Verified badge"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.verifiedCheckColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.title"
+   ],
+   "label": {
+    "en": "Verified tick"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.secretIconColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.title"
+   ],
+   "label": {
+    "en": "Secret chat lock"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.secretNameColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatRow.title"
+   ],
+   "label": {
+    "en": "Secret chat name"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.chatRow.archivePullColor",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "chats"
+   ],
+   "targets": [
+    "chatList.archiveRow"
+   ],
+   "label": {
+    "en": "Archive pull-down"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
+  },
+  {
+   "path": "components.menu.iconColor",
+   "group": "comp.menu",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "appBar"
+   ],
+   "label": {
+    "en": "Menu icons"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": false
   }
  ],
  "items": {

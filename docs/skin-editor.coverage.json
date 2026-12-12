@@ -2,7 +2,7 @@
  "counts": {
   "EDITABLE_PREVIEWED": 231,
   "ENGINE_UNSUPPORTED": 11,
-  "EDITABLE_REAL_ONLY": 26
+  "EDITABLE_REAL_ONLY": 35
  },
  "rules": [
   {
@@ -1691,6 +1691,96 @@
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
    "group": "colors.text",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.pinnedBackground",
+   "kind": "argb",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.pinIconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.mutedBadgeColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.verifiedColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.verifiedCheckColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.secretIconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.secretNameColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.chatRow.archivePullColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.chatRow",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.menu.iconColor",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_REAL_ONLY",
+   "group": "comp.menu",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"

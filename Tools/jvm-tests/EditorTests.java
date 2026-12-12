@@ -879,6 +879,45 @@ public class EditorTests {
             check(sb.contains("getNextAlarmClock") && sb.contains("RINGER_MODE_CHANGED_ACTION") && sb.contains("EXTRA_STATUS"), "status bar: alarm, ringer and charging state follow the device");
             check(!ts.contains("getWindow().setStatusBarColor") && !ts.contains("setSystemUiVisibility"), "status bar: the Studio's real window status bar is untouched");
         }
+        // ---- Chats list colour states: tokens wired to production keys, reuse of existing tokens, defaults preserved
+        {
+            String[][] added = {
+                {"components.chatRow.pinnedBackground", "argb", "key_chats_pinnedOverlay"}, {"components.chatRow.pinIconColor", "col", "key_chats_pinnedIcon"},
+                {"components.chatRow.mutedBadgeColor", "col", "key_chats_unreadCounterMuted"}, {"components.chatRow.verifiedColor", "col", "key_chats_verifiedBackground"},
+                {"components.chatRow.verifiedCheckColor", "col", "key_chats_verifiedCheck"}, {"components.chatRow.secretIconColor", "col", "key_chats_secretIcon"},
+                {"components.chatRow.secretNameColor", "col", "key_chats_secretName"}, {"components.chatRow.archivePullColor", "col", "key_chats_archivePullDownBackground"},
+                {"components.menu.iconColor", "col", "key_actionBarDefaultSubmenuItemIcon"}};
+            String skinSrc = read("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/SkinSpec.java");
+            String manifestSrc = read("docs/skin-rules.manifest.json");
+            String backendSrc = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("../backend-api/app/schemas/theme.py")), "UTF-8");
+            for (String[] t : added) {
+                RuleSet.Ref ref = rules.find(t[0]);
+                check(ref != null && ref.rule.kind == (t[1].equals("argb") ? Rule.Kind.ARGB : Rule.Kind.COLOR), "chats list: rule " + t[0] + " is " + t[1]);
+                check(skinSrc.contains("Theme." + t[2] + ")"), "chats list: " + t[0] + " drives " + t[2]);
+                check(manifestSrc.contains("\"" + t[0] + "|" + t[1] + "\""), "chats list: manifest lists " + t[0]);
+                check(backendSrc.contains("\"" + t[0] + "|" + t[1] + "\"") && backendSrc.contains("\"" + t[0] + "\""), "chats list: backend mirrors " + t[0]);
+                Catalog.Entry ce = cat.entry(t[0]);
+                check(ce != null && ce.built && (ce.screens.contains("chats") || ce.screens.contains("*")), "chats list: catalog entry built for " + t[0]);
+                ThemeDraft td = ThemeDraft.fromJson("{\"schemaVersion\":2}", rules);
+                String ok = t[1].equals("argb") ? "#14000000" : "#336699";
+                check(td.set(t[0], ok) == null && td.set("night." + t[0], ok) == null, "chats list: " + t[0] + " takes a value in day and night");
+                check(td.set(t[0], "nope") != null, "chats list: " + t[0] + " refuses a non-colour");
+                check(Json.semanticEquals(Json.parse(ThemeDraft.fromJson(td.toJson(), rules).toJson()), Json.parse(td.toJson())), "chats list: " + t[0] + " round-trips");
+                // defaults preserved: nothing is written for it unless the person sets it
+                check(!SkinCompleter.complete(Json.parseObject("{\"tokens\":{\"colors\":{\"accent\":\"#112233\"}}}")).toString().contains(t[0].substring(t[0].lastIndexOf('.') + 1)),
+                        "chats list: completing a theme does not invent " + t[0]);
+            }
+            check(skinSrc.contains("path.endsWith(\".pinnedBackground\")"), "chats list: the pinned overlay keeps its Android-style #AARRGGBB value");
+            // existing tokens are reused, not duplicated: these meanings already have a rule and no second one was added
+            for (String reused : new String[] {"components.chatRow.onlineColor", "components.chatRow.badgeColor", "components.chatRow.badgeTextColor", "components.search.iconColor",
+                    "components.appBar.titleColor", "components.appBar.iconColor", "components.fab.pressedColor", "tokens.colors.surfaceElevated", "components.navigationBar.selected"}) {
+                check(rules.find(reused) != null, "chats list: existing token still there " + reused);
+            }
+            for (String notAdded : new String[] {"mentionBadge", "mutedBadgeText", "tabBadge", "searchIcon", "contextMenu", "cameraButton", "archivedBackground"}) {
+                check(!manifestSrc.toLowerCase().contains(notAdded.toLowerCase()), "chats list: no duplicate token for " + notAdded);
+            }
+            check(cat.groupOrder("colors.icons").contains("components.chatRow.onlineColor"), "chats list: Online dot stays the Global Colors token");
+        }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);
     }

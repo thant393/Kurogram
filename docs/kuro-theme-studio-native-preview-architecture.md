@@ -112,3 +112,31 @@ global Theme colour table limits listed above still apply.
 - **Contrast:** `Contrast.fails(ratio, min)` with 4.5:1 (normal) / 3:1 (large). `EditorSession.readabilityFor(path)` recalculates
   the pairs a setting belongs to; tiles and the colour dialog show the ratio as a warning. Nothing is blocked or corrected.
   The new pairs (top bar text/background, hint/input, link/background) are judged only when the theme sets both colours.
+
+## Chats list colour states (branch studio-sheet-statusbar)
+
+Each new token was checked against the production code that draws it; a token exists only if it has its own paint/key.
+
+| Token | Theme key | Drawn by |
+|---|---|---|
+| `components.chatRow.pinnedBackground` (argb) | `key_chats_pinnedOverlay` | `DialogCell` pinned-row overlay paint |
+| `components.chatRow.pinIconColor` | `key_chats_pinnedIcon` | `DialogCell` pin drawable (also the reorder handle) |
+| `components.chatRow.mutedBadgeColor` | `key_chats_unreadCounterMuted` | `DialogCell.drawCounter` (`dialogs_countGrayPaint`) |
+| `components.chatRow.verifiedColor` | `key_chats_verifiedBackground` | `DialogCell` verified badge (also the other verified-style status badges) |
+| `components.chatRow.verifiedCheckColor` | `key_chats_verifiedCheck` | `DialogCell` verified tick |
+| `components.chatRow.secretIconColor` | `key_chats_secretIcon` | `DialogCell` secret chat lock |
+| `components.chatRow.secretNameColor` | `key_chats_secretName` | `DialogCell` secret chat name |
+| `components.chatRow.archivePullColor` | `key_chats_archivePullDownBackground` | `PullForegroundDrawable` (pull-down to the archive) |
+| `components.menu.iconColor` | `key_actionBarDefaultSubmenuItemIcon` | `ActionBarMenuSubItem` (every popup menu, the Chats header menu included) |
+
+Reused, not duplicated: online dot (`components.chatRow.onlineColor`), unread / mention badge colours (`badgeColor`,
+`badgeTextColor`: the mention badge uses the same paints as the unread badge), folder tab badges (`navigationBar.selected` /
+`surfaceElevated` already drive `tabUnreadActive/UnactiveBackground`), search icon (`components.search.iconColor`), header title
+and icons (`components.appBar.*`), menu background and text (`surfaceElevated`, `textPrimary`), FAB pressed
+(`components.fab.pressedColor`).
+
+Not added: muted badge text (same paint as the unread badge text), mention badge (same as unread badge), a separate archived
+chat background (archived rows draw like normal rows; the archive keys colour the swipe actions), camera button (its glass
+background, icon and pressed state are the existing `surfaceElevated`, `appBar` icon and `pressed` tokens).
+`pinnedBackground` uses the Android-style `#AARRGGBB` form, like `overlay` and `scrim`. Unset tokens write nothing, so the
+production appearance is unchanged until a person sets one; they follow the same day / night inheritance and reset behaviour.

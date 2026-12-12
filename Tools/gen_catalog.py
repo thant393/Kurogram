@@ -78,7 +78,7 @@ GROUPS = {
     "comp.dialog": ("Dialogs", "ဒိုင်ယာလော့များ"), "comp.cell": ("List rows", "စာရင်းအတန်းများ"),
     "comp.section": ("Sections", "အပိုင်းများ"), "comp.switch": ("Switches", "ဖွင့်ပိတ်ခလုတ်များ"),
     "comp.search": ("Search fields", "ရှာဖွေရန်ကွက်များ"), "comp.fab": ("New message button", "ရေးသားခလုတ်"),
-    "comp.session": ("Device rows", "စက်အတန်းများ"),
+    "comp.session": ("Device rows", "စက်အတန်းများ"), "comp.menu": ("Menus", "မီနူးများ"),
     "colors.surfaces": ("Surfaces", "မျက်နှာပြင်များ"),
     "colors.text": ("Texts", "စာသားများ"),
     "colors.icons": ("Icons", "အိုင်ကွန်များ"),
@@ -219,9 +219,12 @@ def classify(doc, kind):
         group = "comp." + name
         targets = {"appBar": ["appBar"], "navigationBar": ["bottomTabs"], "bottomNavigation": ["bottomTabs", "bottomTabs.item"],
                    "card": ["card"], "button": ["button"], "input": ["input"], "dialog": ["dialog"], "cell": ["cell"],
-                   "section": ["section"], "switch": ["switch"], "search": ["search"], "fab": ["fab"], "session": ["session"], "chatRow": ["chatRow.title"], "slider": ["switch"], "statusBar": ["global"]}[name]
+                   "section": ["section"], "switch": ["switch"], "search": ["search"], "fab": ["fab"], "session": ["session"], "chatRow": ["chatRow.title"], "slider": ["switch"], "statusBar": ["global"], "menu": ["appBar"]}[name]
         leaf_targets = {"dateColor": ["chatRow.time"], "badgeColor": ["chatRow.badge"], "badgeTextColor": ["chatRow.badge"],
-                        "onlineColor": ["chatRow.onlineDot"]}
+                        "onlineColor": ["chatRow.onlineDot"],
+                        "pinnedBackground": ["chatRow"], "pinIconColor": ["chatRow.pin"], "mutedBadgeColor": ["chatRow.badge"],
+                        "verifiedColor": ["chatRow.title"], "verifiedCheckColor": ["chatRow.title"], "secretIconColor": ["chatRow.title"],
+                        "secretNameColor": ["chatRow.title"], "archivePullColor": ["chatList.archiveRow"]}
         if name == "chatRow" and p[-1] in leaf_targets:
             targets = leaf_targets[p[-1]]
         screens = {"fab": ["chats"], "chatRow": ["chats"], "slider": ["settings"], "session": ["devices"], "search": ["themeStore"], "button": ["themeStore"]}.get(name, ["*"])
@@ -341,6 +344,15 @@ GLOBAL_COLOR_BLOCKS = {
 
 # Names that make sense in a list of whole-app colours (the same entry is also listed under its own part, where the
 # short name is clear enough, so this only lengthens it).
+# Names for the colours of the Chats list states (shown beside the part they belong to)
+CHATS_COLOR_LABELS = {
+    "components.chatRow.pinnedBackground": "Pinned chat background", "components.chatRow.pinIconColor": "Pin icon",
+    "components.chatRow.mutedBadgeColor": "Muted unread count", "components.chatRow.verifiedColor": "Verified badge",
+    "components.chatRow.verifiedCheckColor": "Verified tick", "components.chatRow.secretIconColor": "Secret chat lock",
+    "components.chatRow.secretNameColor": "Secret chat name", "components.chatRow.archivePullColor": "Archive pull-down",
+    "components.menu.iconColor": "Menu icons",
+}
+
 GLOBAL_COLOR_LABELS = {
     "tokens.colors.background": "App background", "tokens.colors.surface": "Cards",
     "components.appBar.background": "Top bar background", "tokens.colors.surfaceElevated": "Popups and menus",
@@ -400,6 +412,10 @@ def main():
                                    "reviewed": ["en"], "note": "structure"})
             added += 1
     by_path = {e["path"]: e for e in cat["entries"]}
+    for path, label in CHATS_COLOR_LABELS.items():
+        by_path[path]["label"]["en"] = label
+        # wired to a production Theme key and drawn by the real chat list (not by the simulated preview)
+        by_path[path]["built"], by_path[path]["previewed"], by_path[path]["phase"] = True, False, 2
     for grp, paths in GLOBAL_COLOR_BLOCKS.items():
         cat["groups"][grp]["order"] = list(paths)  # the order the Studio lists a block in
         cat["groups"][grp]["label"] = {"en": GROUPS[grp][0]}  # names can change; keep the catalog in step
