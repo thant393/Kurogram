@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 
@@ -226,12 +228,23 @@ final class RealScreenHost extends FrameLayout {
             moved = false;
             removeCallbacks(longPress);
             postDelayed(longPress, ViewConfiguration.getLongPressTimeout());
+            lastY = downY;
+            scroller = findScroller(this, downX, downY);
         } else if (swallowed) {
             return true; // the gesture was already turned into a pick or a cancel
         }
         switch (a) {
             case MotionEvent.ACTION_MOVE: {
                 float dx = ev.getX() - downX, dy = ev.getY() - downY;
+                // pulling the list down while it is already at its top would open the stories (or refresh): not in the phone
+                boolean pullingDown = ev.getY() > lastY;
+                lastY = ev.getY();
+                if (pullingDown && Math.abs(dy) > slop && dy > 0 && scroller != null && !scroller.canScrollVertically(-1)) {
+                    swallowed = true;
+                    removeCallbacks(longPress);
+                    cancelChildren(ev.getX(), ev.getY());
+                    return true;
+                }
                 if (!moved && (Math.abs(dx) > slop || Math.abs(dy) > slop)) {
                     moved = true;
                     removeCallbacks(longPress);
@@ -261,6 +274,35 @@ final class RealScreenHost extends FrameLayout {
         boolean handled = super.dispatchTouchEvent(ev);
         // always claim the gesture: a tap the app ignores must not fall through to the drawn picture underneath
         return handled || a == MotionEvent.ACTION_DOWN;
+    }
+
+    private float lastY;
+    private View scroller;
+
+    /** The innermost vertically scrolling list under the finger (the chat list, mostly), or null. */
+    private static View findScroller(ViewGroup parent, float x, float y) {
+        for (int i = parent.getChildCount() - 1; i >= 0; i--) {
+            View c = parent.getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE) {
+                continue;
+            }
+            float cx = x + parent.getScrollX() - c.getLeft(), cy = y + parent.getScrollY() - c.getTop();
+            if (cx < 0 || cy < 0 || cx > c.getWidth() || cy > c.getHeight()) {
+                continue;
+            }
+            if (c instanceof ViewGroup) {
+                View inner = findScroller((ViewGroup) c, cx, cy);
+                if (inner != null) {
+                    return inner;
+                }
+            }
+            if ((c instanceof androidx.recyclerview.widget.RecyclerView && ((androidx.recyclerview.widget.RecyclerView) c).getLayoutManager() != null
+                    && ((androidx.recyclerview.widget.RecyclerView) c).getLayoutManager().canScrollVertically())
+                    || c instanceof android.widget.AbsListView || c instanceof android.widget.ScrollView) {
+                return c;
+            }
+        }
+        return null;
     }
 
     private boolean legacyDispatch(MotionEvent ev) {

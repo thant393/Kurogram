@@ -1,5 +1,6 @@
 package tw.kurocore.kurogram.skin.editor.ui;
 
+import android.app.AlarmManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -11,7 +12,9 @@ import android.graphics.drawable.LayerDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.media.AudioManager;
 import android.os.BatteryManager;
+import android.widget.TextView;
 import android.view.Gravity;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -30,7 +33,8 @@ import org.telegram.messenger.R;
  */
 final class StatusBarPreview extends LinearLayout {
     private final TextClock clock;
-    private final ImageView signal, wifi, battery;
+    private final ImageView signal, wifi, battery, alarm, ringer, bolt;
+    private final TextView percent;
     private final LayerDrawable batteryDrawable;
     private final ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback networkCallback;
@@ -58,9 +62,20 @@ final class StatusBarPreview extends LinearLayout {
                 new ClipDrawable(ContextCompat.getDrawable(context, R.drawable.studio_sb_battery_fill).mutate(), Gravity.START, ClipDrawable.HORIZONTAL)});
         battery = new ImageView(context);
         battery.setImageDrawable(batteryDrawable);
-        addView(signal, lp(12, 4));
+        alarm = icon(context, R.drawable.studio_sb_alarm, 14);
+        ringer = icon(context, R.drawable.studio_sb_silent, 14);
+        bolt = icon(context, R.drawable.studio_sb_bolt, 10);
+        percent = new TextView(context);
+        percent.setTextSize(12);
+        percent.setIncludeFontPadding(false);
+        addView(alarm, lp(14, 0));
+        addView(ringer, lp(14, 4));
         addView(wifi, lp(14, 6));
-        addView(battery, lp(20, 6));
+        addView(signal, lp(12, 4));
+        addView(percent, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+        ((LayoutParams) percent.getLayoutParams()).leftMargin = AndroidUtilities.dp(6);
+        addView(bolt, lp(9, 0));
+        addView(battery, lp(20, 2));
         connectivity = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         setIcons(true);
     }
@@ -86,7 +101,8 @@ final class StatusBarPreview extends LinearLayout {
     private void setIcons(boolean light) {
         int c = light ? 0xFFFFFFFF : 0xFF1A1A1A;
         clock.setTextColor(c);
-        for (ImageView v : new ImageView[]{signal, wifi, battery}) {
+        percent.setTextColor(c);
+        for (ImageView v : new ImageView[]{signal, wifi, battery, alarm, ringer, bolt}) {
             v.setColorFilter(c, PorterDuff.Mode.SRC_IN);
         }
     }
@@ -101,10 +117,18 @@ final class StatusBarPreview extends LinearLayout {
             batteryReceiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
-                    showBattery(intent);
+                    if (Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
+                        showBattery(intent);
+                    } else {
+                        showOther();
+                    }
                 }
             };
-            showBattery(getContext().registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+            IntentFilter f = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+            f.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);
+            f.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED);
+            showBattery(getContext().registerReceiver(batteryReceiver, f));
+            showOther();
         } catch (Throwable ignored) {
             batteryReceiver = null;
         }
@@ -145,8 +169,29 @@ final class StatusBarPreview extends LinearLayout {
             return;
         }
         int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        bolt.setVisibility(status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL ? VISIBLE : GONE);
         if (level >= 0 && scale > 0) {
+            percent.setText(Math.round(level * 100f / scale) + "%");
             batteryDrawable.getDrawable(1).setLevel(Math.max(500, level * 10000 / scale)); // never an empty-looking cell
+        }
+    }
+
+    /** The alarm clock icon (an alarm is set) and the silent / vibrate icon, as the real status bar shows them. */
+    private void showOther() {
+        try {
+            AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
+            alarm.setVisibility(am != null && am.getNextAlarmClock() != null ? VISIBLE : GONE);
+        } catch (Throwable t) {
+            alarm.setVisibility(GONE);
+        }
+        try {
+            AudioManager au = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            int mode = au != null ? au.getRingerMode() : AudioManager.RINGER_MODE_NORMAL;
+            ringer.setVisibility(mode == AudioManager.RINGER_MODE_NORMAL ? GONE : VISIBLE);
+            ringer.setImageResource(mode == AudioManager.RINGER_MODE_VIBRATE ? R.drawable.studio_sb_vibrate : R.drawable.studio_sb_silent);
+        } catch (Throwable t) {
+            ringer.setVisibility(GONE);
         }
     }
 
@@ -161,7 +206,7 @@ final class StatusBarPreview extends LinearLayout {
         }
         wifi.setImageResource(any && wifiOn ? R.drawable.studio_sb_wifi : R.drawable.studio_sb_wifi_off);
         wifi.setVisibility(any && !wifiOn ? GONE : VISIBLE); // on mobile data the signal bars carry it
-        signal.setVisibility(any && wifiOn ? GONE : VISIBLE);
+        signal.setVisibility(VISIBLE); // like a phone: the signal bars stay, with or without wifi
         signal.setAlpha(any ? 1f : 0.4f);
     }
 

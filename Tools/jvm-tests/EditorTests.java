@@ -870,6 +870,8 @@ public class EditorTests {
             check(!sb.contains("Canvas") && !sb.contains("onDraw"), "status bar: no canvas drawing");
             String rh = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/RealScreenHost.java")), "UTF-8");
             check(rh.contains("statusBar.release()") && rh.contains("new StatusBarPreview("), "status bar: owned by the preview host and released with it");
+            check(rh.contains("scroller.canScrollVertically(-1)") && rh.contains("findScroller("), "phone: pulling the list down at its top (stories) is swallowed");
+            check(sb.contains("getNextAlarmClock") && sb.contains("RINGER_MODE_CHANGED_ACTION") && sb.contains("EXTRA_STATUS"), "status bar: alarm, ringer and charging state follow the device");
             check(!ts.contains("getWindow().setStatusBarColor") && !ts.contains("setSystemUiVisibility"), "status bar: the Studio's real window status bar is untouched");
         }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
