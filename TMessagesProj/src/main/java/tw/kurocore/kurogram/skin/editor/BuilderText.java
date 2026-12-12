@@ -94,6 +94,17 @@ public final class BuilderText {
         t("tabsAdd", "Add a tab");
         t("tabsIcon", "Icon");
         t("switchOn", "Switch (On)");
+        t("stDefault", "Default");
+        t("stCustom", "Custom");
+        t("stNightCustom", "Night override");
+        t("stInherited", "From Day");
+        t("resetOne", "Reset");
+        t("resetGroup", "Reset group");
+        t("resetGroupTitle", "Reset this group?");
+        t("resetGroupDay", "These colours go back to their defaults.");
+        t("resetGroupNight", "The Night values are removed, so these colours follow Day again.");
+        t("contrastLow", "Low contrast");
+        t("cancel2", "Cancel");
         t("switchOff", "Switch (Off)");
         t("tabsIconDefault", "Screen's own");
         t("tabsKeep", "The bar keeps Chats and at least 2 tabs");

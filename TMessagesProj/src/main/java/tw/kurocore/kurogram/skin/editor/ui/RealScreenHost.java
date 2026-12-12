@@ -152,6 +152,18 @@ final class RealScreenHost extends FrameLayout {
         }
         layout.presentFragment(create(scene));
         layout.onResume();
+        // the phone's own status bar: native views over the strip the screens already leave free at the top
+        statusBar = new StatusBarPreview(context);
+        addView(statusBar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, org.telegram.messenger.AndroidUtilities.statusBarHeight, android.view.Gravity.TOP));
+    }
+
+    private StatusBarPreview statusBar;
+
+    /** The draft's status bar look (memory only, nothing outside this preview changes). */
+    void applyStatusBar(int background, boolean lightIcons) {
+        if (statusBar != null) {
+            statusBar.apply(background, lightIcons);
+        }
     }
 
     /** Rebuilds only this host's own screens (they read the colours and layout when their views are built). */
@@ -163,6 +175,9 @@ final class RealScreenHost extends FrameLayout {
     }
 
     void release() {
+        if (statusBar != null) {
+            statusBar.release();
+        }
         try {
             layout.onPause();
             layout.removeAllFragments();

@@ -218,7 +218,7 @@ def classify(doc, kind):
         group = "comp." + name
         targets = {"appBar": ["appBar"], "navigationBar": ["bottomTabs"], "bottomNavigation": ["bottomTabs", "bottomTabs.item"],
                    "card": ["card"], "button": ["button"], "input": ["input"], "dialog": ["dialog"], "cell": ["cell"],
-                   "section": ["section"], "switch": ["switch"], "search": ["search"], "fab": ["fab"], "session": ["session"], "chatRow": ["chatRow.title"], "slider": ["switch"]}[name]
+                   "section": ["section"], "switch": ["switch"], "search": ["search"], "fab": ["fab"], "session": ["session"], "chatRow": ["chatRow.title"], "slider": ["switch"], "statusBar": ["global"]}[name]
         leaf_targets = {"dateColor": ["chatRow.time"], "badgeColor": ["chatRow.badge"], "badgeTextColor": ["chatRow.badge"],
                         "onlineColor": ["chatRow.onlineDot"]}
         if name == "chatRow" and p[-1] in leaf_targets:
@@ -328,9 +328,9 @@ STRUCTURE = [
 GLOBAL_COLOR_BLOCKS = {
     "colors.surfaces": ["tokens.colors.background", "components.appBar.background", "tokens.colors.surface", "components.input.background",
                         "tokens.colors.divider", "components.dialog.background", "tokens.colors.surfaceElevated", "tokens.colors.pressed",
-                        "tokens.colors.overlay"],
+                        "tokens.colors.overlay", "components.statusBar.background", "components.statusBar.iconAppearance"],
     "colors.text": ["tokens.colors.textPrimary", "tokens.colors.textSecondary", "components.appBar.foreground", "components.input.hint",
-                    "tokens.colors.link", "tokens.colors.error"],
+                    "tokens.colors.link", "tokens.colors.error", "tokens.colors.selectionHighlight"],
     "colors.icons": ["tokens.colors.icon", "tokens.colors.accent", "tokens.colors.onAccent", "components.navigationBar.selected",
                      "components.navigationBar.unselected", "components.chatRow.badgeColor", "components.chatRow.badgeTextColor",
                      "components.chatRow.onlineColor", "tokens.colors.typing", "components.switch.trackOn", "components.switch.trackOff",
@@ -354,6 +354,8 @@ GLOBAL_COLOR_LABELS = {
     "tokens.colors.typing": "Typing status", "components.switch.trackOn": "Switch track (on)",
     "components.switch.trackOff": "Switch track (off)", "components.switch.thumbOn": "Switch thumb (on)",
     "components.switch.thumbOff": "Switch thumb (off)",
+    "components.statusBar.background": "Status bar background", "components.statusBar.iconAppearance": "Status bar icons",
+    "tokens.colors.selectionHighlight": "Text selection highlight",
 }
 
 def main():

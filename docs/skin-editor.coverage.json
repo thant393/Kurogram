@@ -1,6 +1,6 @@
 {
  "counts": {
-  "EDITABLE_PREVIEWED": 228,
+  "EDITABLE_PREVIEWED": 231,
   "ENGINE_UNSUPPORTED": 11,
   "EDITABLE_REAL_ONLY": 26
  },
@@ -1661,6 +1661,36 @@
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
    "group": "colors.icons",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.statusBar.background",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.surfaces",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "components.statusBar.iconAppearance",
+   "kind": "enum:light,dark",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.surfaces",
+   "level": "advanced",
+   "phase": 2,
+   "wiring": "unverified"
+  },
+  {
+   "path": "tokens.colors.selectionHighlight",
+   "kind": "col",
+   "section": "skinMinor1",
+   "status": "EDITABLE_PREVIEWED",
+   "group": "colors.text",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"

@@ -28,4 +28,20 @@ public final class Contrast {
         double hi = Math.max(l1, l2), lo = Math.min(l1, l2);
         return (hi + 0.05) / (lo + 0.05);
     }
+
+    /** WCAG AA: normal text needs 4.5:1, large text (about 18sp, or 14sp bold, and up) needs 3:1. */
+    public static final double NORMAL_MIN = 4.5, LARGE_MIN = 3.0;
+
+    public static double minimum(boolean largeText) {
+        return largeText ? LARGE_MIN : NORMAL_MIN;
+    }
+
+    /** True when the ratio, as shown (cut to one decimal), is below the minimum. */
+    public static boolean fails(double ratio, double min) {
+        return Math.floor(ratio * 10 + 1e-9) / 10.0 < min;
+    }
+
+    public static String format(double ratio) {
+        return String.format(java.util.Locale.US, "%.1f:1", Math.floor(ratio * 10 + 1e-9) / 10.0);
+    }
 }

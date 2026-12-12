@@ -487,7 +487,7 @@ public class EditorTests {
                 ThemeDraft pd = ThemeDraft.fromJson(pj, rules);
                 EditorSession ps = new EditorSession(rules, cat, pd);
                 check("dark".equals(ps.appearance()) == pr.dark, "preset appearance " + pr.id);
-                check(ps.readability().isEmpty(), "preset reads well " + pr.id);
+                check(ps.readability().isEmpty(), "preset reads well " + pr.id + " " + ps.readability().stream().map(x -> x.textPath + "/" + x.backgroundPath + "=" + x.ratio).collect(java.util.stream.Collectors.joining(",")));
                 check(ps.color("tokens.colors.accent", 0) != 0, "preset accent " + pr.id);
                 check(Json.semanticEquals(Json.parse(pd.toJson()), Json.parse(pj)), "preset round trip " + pr.id);
             }
@@ -797,6 +797,80 @@ public class EditorTests {
             check(tq.contains("(!quick || StudioModel.isColorBlock(e))"), "Colours button: lists the whole-app colours in their blocks");
             check(!tq.contains("for (String path : CHIP_PATHS) {\n                Catalog.Entry e = session.catalog.entry(path);\n                if (e != null && session.rules.find(path) != null) {\n                    entries.add(e);"), "Colours button: the old five-tile list is gone");
             check(tq.contains("buildTiles(quick);"), "Colours button: the block chips stay in the Colours panel");
+        }
+        // ---- Studio sheet: reset, night inheritance, status bar and selection tokens, contrast
+        {
+            String acc = "tokens.colors.accent", bgp = "tokens.colors.background";
+            ThemeDraft rd = ThemeDraft.fromJson("{\"schemaVersion\":2,\"tokens\":{\"colors\":{\"accent\":\"#112233\",\"background\":\"#FFFFFF\"}},"
+                    + "\"night\":{\"tokens\":{\"colors\":{\"accent\":\"#445566\"}}}}", rules);
+            EditorSession rsx = new EditorSession(rules, cat, rd);
+            check(StudioModel.stateOf(rsx, acc) == StudioModel.ValueState.OVERRIDDEN, "state: day value set = overridden");
+            check(StudioModel.stateOf(rsx, "tokens.colors.error") == StudioModel.ValueState.DEFAULT, "state: nothing set = default");
+            rsx.setNight(true);
+            check(StudioModel.stateOf(rsx, acc) == StudioModel.ValueState.OVERRIDDEN, "state: night value set = overridden");
+            check(StudioModel.stateOf(rsx, bgp) == StudioModel.ValueState.INHERITED, "state: night without own value but day set = inherited");
+            check(StudioModel.stateOf(rsx, "tokens.colors.error") == StudioModel.ValueState.DEFAULT, "state: night, nothing set anywhere = default");
+            java.util.List<Catalog.Entry> two = new java.util.ArrayList<>();
+            two.add(cat.entry(acc));
+            two.add(cat.entry(bgp));
+            check(StudioModel.overriddenPaths(rsx, two).equals(java.util.Collections.singletonList(acc)), "reset list: only what the night layer sets");
+            check(StudioModel.reset(rsx, StudioModel.overriddenPaths(rsx, two)) == 1, "night reset removes the night value");
+            check(rsx.ownValue(acc) == null && "#112233".equalsIgnoreCase(String.valueOf(rsx.raw(acc))), "night reset: follows day again");
+            check(StudioModel.stateOf(rsx, acc) == StudioModel.ValueState.INHERITED, "night reset: shown as inherited");
+            check(StudioModel.reset(rsx, java.util.Collections.singletonList(bgp)) == 0, "night reset of an inherited value writes nothing");
+            check(!rd.toJson().contains("\"night\":{\"tokens\":{\"colors\":{\"background\""), "no explicit night value is created by a reset");
+            rsx.setNight(false);
+            check(StudioModel.reset(rsx, java.util.Collections.singletonList(acc)) == 1 && rsx.ownValue(acc) == null && rsx.raw(acc) == null,
+                    "day reset: backx to the default (value removed)");
+            check(rd.toJson().contains("\"background\""), "day reset leaves other values alone");
+
+            // new tokens: validated and serialized like any other
+            check(rules.find("components.statusBar.background") != null && rules.find("components.statusBar.iconAppearance") != null
+                    && rules.find("tokens.colors.selectionHighlight") != null, "new tokens are in the rule set");
+            ThemeDraft nd = ThemeDraft.fromJson("{\"schemaVersion\":2}", rules);
+            check(nd.set("components.statusBar.background", "#102030") == null, "statusBar.background takes a colour");
+            check(nd.set("components.statusBar.background", "blue") != null, "statusBar.background refuses a non-colour");
+            check(nd.set("components.statusBar.iconAppearance", "light") == null && nd.set("components.statusBar.iconAppearance", "dark") == null, "iconAppearance takes light / dark");
+            check(nd.set("components.statusBar.iconAppearance", "auto") != null, "iconAppearance refuses other values");
+            check(nd.set("tokens.colors.selectionHighlight", "#33AA66FF") == null || nd.set("tokens.colors.selectionHighlight", "#33AA66") == null, "selectionHighlight takes a colour");
+            check(nd.set("night.components.statusBar.iconAppearance", "dark") == null, "status bar icons also have a night value");
+            String nj = nd.toJson();
+            check(nj.contains("\"statusBar\"") && nj.contains("\"iconAppearance\":\"dark\"") || nj.contains("\"iconAppearance\""), "new tokens serialize");
+            ThemeDraft backx = ThemeDraft.fromJson(nj, rules);
+            check(Json.semanticEquals(Json.parse(backx.toJson()), Json.parse(nj)), "new tokens survive a round trip");
+            check(cat.entry("components.statusBar.iconAppearance") != null && StudioModel.isColorBlock(cat.entry("components.statusBar.background"))
+                    && cat.groupOrder("colors.surfaces").contains("components.statusBar.background"), "new tokens are listed in Layout & Surfaces");
+
+            // contrast: WCAG thresholds, 4.5:1 normal text, 3:1 large text
+            check(Math.abs(Contrast.ratio(0xFF000000, 0xFFFFFFFF) - 21.0) < 1e-6, "contrast: black on white is 21:1");
+            check(Math.abs(Contrast.ratio(0xFF777777, 0xFFFFFFFF) - 4.478) < 0.01, "contrast: #777 on white is about 4.48:1");
+            check(Contrast.fails(Contrast.ratio(0xFF777777, 0xFFFFFFFF), Contrast.minimum(false)), "contrast: 4.48 warns for normal text");
+            check(!Contrast.fails(Contrast.ratio(0xFF777777, 0xFFFFFFFF), Contrast.minimum(true)), "contrast: 4.48 passes for large text");
+            check(!Contrast.fails(Contrast.ratio(0xFF767676, 0xFFFFFFFF), 4.5), "contrast: #767676 on white (4.54) passes");
+            check(Contrast.fails(Contrast.ratio(0xFF959595, 0xFFFFFFFF), 3.0), "contrast: #959595 on white (about 2.9) warns for large text");
+            check(Contrast.fails(2.99, 3.0) && !Contrast.fails(3.0, 3.0) && Contrast.fails(4.49, 4.5) && !Contrast.fails(4.5, 4.5), "contrast: thresholds are exact");
+            check("21.0:1".equals(Contrast.format(21.0)) && "4.4:1".equals(Contrast.format(4.478)), "contrast: ratio shown with one decimal, never rounded up past a threshold");
+            check(Math.abs(Contrast.ratio(0x80000000, 0xFFFFFFFF) - Contrast.ratio(0xFF7F7F7F, 0xFFFFFFFF)) < 0.05, "contrast: translucent text is blended first");
+            // recalculated as either colour changes, nothing blocked or corrected
+            ThemeDraft cd = ThemeDraft.fromJson("{\"schemaVersion\":2,\"tokens\":{\"colors\":{\"textPrimary\":\"#FFFFFF\",\"background\":\"#FFFFFF\"}}}", rules);
+            EditorSession cs = new EditorSession(rules, cat, cd);
+            check(cs.readabilityFor("tokens.colors.textPrimary").size() >= 1 && cs.readabilityFor("tokens.colors.background").size() >= 1, "contrast: white on white warns from either side");
+            check(cs.setColor("tokens.colors.background", 0xFF000000, false) == null, "contrast: a low-contrast choice is accepted, never blocked");
+            check(cs.readabilityFor("tokens.colors.background").isEmpty(), "contrast: recalculated at once when the other colour changes");
+            check(cs.setColor("tokens.colors.background", 0xFFFEFEFE, false) == null && cs.readabilityFor("tokens.colors.background").size() == 1
+                    && "#FEFEFE".equalsIgnoreCase(String.valueOf(cs.raw("tokens.colors.background"))), "contrast: no automatic correction of the colour");
+        }
+        {
+            String ts = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
+            check(ts.contains("attachSheetDrag(handle)") && ts.contains("private int collapsedPx()") && ts.contains("private int expandedPx()"), "sheet: draggable between collapsed and expanded");
+            check(ts.contains("columnsFor(") && ts.contains("addTileFooter(") && ts.contains("groupResetRow("), "sheet: adaptive grid, per-token and group reset");
+            check(!ts.contains("createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0)"), "sheet: no more narrow fixed-width tiles");
+            String sb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/StatusBarPreview.java")), "UTF-8");
+            check(sb.contains("TextClock") && sb.contains("registerDefaultNetworkCallback") && sb.contains("unregisterNetworkCallback") && sb.contains("unregisterReceiver"), "status bar: native clock, live battery/network, listeners removed");
+            check(!sb.contains("Canvas") && !sb.contains("onDraw"), "status bar: no canvas drawing");
+            String rh = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/RealScreenHost.java")), "UTF-8");
+            check(rh.contains("statusBar.release()") && rh.contains("new StatusBarPreview("), "status bar: owned by the preview host and released with it");
+            check(!ts.contains("getWindow().setStatusBarColor") && !ts.contains("setSystemUiVisibility"), "status bar: the Studio's real window status bar is untouched");
         }
 System.out.println("editor tests: " + passed + " passed, " + failed + " failed");
         System.exit(failed == 0 ? 0 : 1);

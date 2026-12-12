@@ -90,3 +90,28 @@ global Theme colour table limits listed above still apply.
   Day/Night (the phone's mode vs. the Studio's), fixed by the preview night override. Not device-verified.
 - Bottom bar fill goes through `key_glass_targetMainTabs` (solved against the page colour with glass alpha), so it can
   look different from the exact colour chosen. Not changed; needs a device check.
+
+## Studio sheet, resets, status bar preview, contrast (branch studio-sheet-statusbar)
+
+- **Sheet:** the inspector sheet has a collapsed (~204dp, capped at 55% of the window) and an expanded (~62%, capped at 90%)
+  state. Drag or tap the handle area. Heights are worked out from the window's current height, so an open keyboard
+  (`adjustResize`) shrinks the sheet instead of pushing it off. Tiles are an adaptive grid (>= 104dp per column, 2..6
+  columns) with full wrapping labels; the sheet scrolls vertically.
+- **Value state:** `StudioModel.stateOf` = DEFAULT (nothing set), OVERRIDDEN (the edited layer sets it), INHERITED (night only:
+  night not set, day set). Shown under every tile.
+- **Reset:** `StudioModel.reset` only removes values from the layer being edited (`unsetValue`). Day: the setting falls back to
+  its default. Night: the night override is removed so it follows Day. Reset never writes a value, so no explicit night value
+  appears. Per-token reset on the tile, group reset (with confirmation) above the grid.
+- **Status bar preview:** `StatusBarPreview` is a native View (TextClock, battery from `ACTION_BATTERY_CHANGED`, network from
+  `registerDefaultNetworkCallback`, vector icon drawables) owned by `RealScreenHost`, shown in the strip the hosted screens
+  already leave free. It is a live look-alike, **not** the OS status bar (that belongs to the Activity window and cannot sit
+  inside a scaled preview); the Studio's own window status bar is never changed. Listeners are removed on detach and in
+  `RealScreenHost.release()`. Tokens: `components.statusBar.background` (default: the top bar colour) and
+  `components.statusBar.iconAppearance` (`light`/`dark`; default: whichever reads on the bar colour). **Preview only today:**
+  the real app does not repaint its status bar from these tokens yet.
+- **Text selection:** `tokens.colors.selectionHighlight` maps to `key_chat_inTextSelectionHighlight` and
+  `key_chat_outTextSelectionHighlight`, which `TextSelectionHelper` (chat messages) reads. Other text fields use the system
+  highlight and are not themed.
+- **Contrast:** `Contrast.fails(ratio, min)` with 4.5:1 (normal) / 3:1 (large). `EditorSession.readabilityFor(path)` recalculates
+  the pairs a setting belongs to; tiles and the colour dialog show the ratio as a warning. Nothing is blocked or corrected.
+  The new pairs (top bar text/background, hint/input, link/background) are judged only when the theme sets both colours.

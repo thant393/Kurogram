@@ -131,6 +131,9 @@ public final class EditorSession {
             {"tokens.colors.onAccent", "tokens.colors.accent", "4.5"},
             {"chat.bubbleInText", "chat.bubbleIn", "4.5"},
             {"chat.bubbleOutText", "chat.bubbleOut", "4.5"},
+            {"components.appBar.foreground", "components.appBar.background", "4.5", "both"},
+            {"components.input.hint", "components.input.background", "4.5", "both"},
+            {"tokens.colors.link", "tokens.colors.background", "4.5", "both"},
     };
 
     /**
@@ -143,26 +146,46 @@ public final class EditorSession {
         try {
             for (int pass = 0; pass < 2; pass++) {
                 night = pass == 1;
-                int[] dayDef = {0xFF14213D, 0xFFF2F2F7, 0xFFFFFFFF}, nightDef = {0xFFFFFFFF, 0xFF0F0F10, 0xFF1C1C2E};
-                for (String[] pair : PAIRS) {
-                    if (raw(pair[0]) == null && raw(pair[1]) == null) {
-                        continue;
-                    }
-                    int fgDef = night ? nightDef[0] : dayDef[0];
-                    int bgDef = pair[1].endsWith("background") ? (night ? nightDef[1] : dayDef[1]) : (night ? nightDef[2] : dayDef[2]);
-                    if (pair[0].endsWith("onAccent")) {
-                        fgDef = 0xFFFFFFFF;
-                        bgDef = 0xFF3390EC;
-                    }
-                    int fg = color(pair[0], fgDef), bg = color(pair[1], bgDef);
-                    double min = Double.parseDouble(pair[2]), r = Contrast.ratio(fg, bg);
-                    if (r < min) {
-                        out.add(new Readability(pair[0], pair[1], night, r, min));
-                    }
-                }
+                out.addAll(readabilityNow(null));
             }
         } finally {
             night = was;
+        }
+        return out;
+    }
+
+    /**
+     * The hard-to-read pairs of the variant being edited (day or night, as it is now) that involve this setting, recalculated from
+     * the colours as they are at this moment. Null path = every pair. Only a warning: nothing is blocked or corrected.
+     */
+    public List<Readability> readabilityFor(String path) {
+        return readabilityNow(path);
+    }
+
+    private List<Readability> readabilityNow(String onlyPath) {
+        List<Readability> out = new ArrayList<>();
+        int[] dayDef = {0xFF14213D, 0xFFF2F2F7, 0xFFFFFFFF}, nightDef = {0xFFFFFFFF, 0xFF0F0F10, 0xFF1C1C2E};
+        for (String[] pair : PAIRS) {
+            if (onlyPath != null && !onlyPath.equals(pair[0]) && !onlyPath.equals(pair[1])) {
+                continue;
+            }
+            if (raw(pair[0]) == null && raw(pair[1]) == null) {
+                continue;
+            }
+            if (pair.length > 3 && (raw(pair[0]) == null || raw(pair[1]) == null)) {
+                continue; // no sensible stand-in for the missing colour: judged only when the theme sets both
+            }
+            int fgDef = night ? nightDef[0] : dayDef[0];
+            int bgDef = pair[1].endsWith("background") ? (night ? nightDef[1] : dayDef[1]) : (night ? nightDef[2] : dayDef[2]);
+            if (pair[0].endsWith("onAccent")) {
+                fgDef = 0xFFFFFFFF;
+                bgDef = 0xFF3390EC;
+            }
+            int fg = color(pair[0], fgDef), bg = color(pair[1], bgDef);
+            double min = Double.parseDouble(pair[2]), r = Contrast.ratio(fg, bg);
+            if (Contrast.fails(r, min)) {
+                out.add(new Readability(pair[0], pair[1], night, r, min));
+            }
         }
         return out;
     }

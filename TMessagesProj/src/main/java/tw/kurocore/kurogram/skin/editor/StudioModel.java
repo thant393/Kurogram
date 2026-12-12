@@ -372,4 +372,44 @@ public final class StudioModel {
         }
         return out;
     }
+
+    /** Where a setting's value comes from in the variant being edited. */
+    public enum ValueState { DEFAULT, OVERRIDDEN, INHERITED }
+
+    /**
+     * OVERRIDDEN: this layer sets it. INHERITED: night only, not set at night but the day layer sets it, so night shows the day
+     * value. DEFAULT: neither layer sets it, so the schema / app default applies.
+     */
+    public static ValueState stateOf(EditorSession s, String path) {
+        if (s.ownValue(path) != null) {
+            return ValueState.OVERRIDDEN;
+        }
+        return s.night() && s.raw(path) != null ? ValueState.INHERITED : ValueState.DEFAULT;
+    }
+
+    /** The settings among these that the layer being edited sets itself (the only ones a reset has anything to do for). */
+    public static List<String> overriddenPaths(EditorSession s, List<Catalog.Entry> entries) {
+        List<String> out = new ArrayList<>();
+        for (Catalog.Entry e : entries) {
+            if (s.ownValue(e.path) != null) {
+                out.add(e.path);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Resets settings in the layer being edited by removing them: at day the setting falls back to its default, at night it is
+     * removed from the night layer so it follows day again. Nothing is ever written, so no explicit night value appears.
+     * Returns how many were reset.
+     */
+    public static int reset(EditorSession s, List<String> paths) {
+        int n = 0;
+        for (String path : paths) {
+            if (s.ownValue(path) != null && s.unsetValue(path) == null) {
+                n++;
+            }
+        }
+        return n;
+    }
 }

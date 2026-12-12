@@ -1008,7 +1008,9 @@
     "components.dialog.background",
     "tokens.colors.surfaceElevated",
     "tokens.colors.pressed",
-    "tokens.colors.overlay"
+    "tokens.colors.overlay",
+    "components.statusBar.background",
+    "components.statusBar.iconAppearance"
    ]
   },
   "colors.text": {
@@ -1024,7 +1026,8 @@
     "components.appBar.foreground",
     "components.input.hint",
     "tokens.colors.link",
-    "tokens.colors.error"
+    "tokens.colors.error",
+    "tokens.colors.selectionHighlight"
    ]
   },
   "colors.icons": {
@@ -7225,6 +7228,75 @@
     "en"
    ],
    "order": 23,
+   "previewed": true
+  },
+  {
+   "path": "components.statusBar.background",
+   "group": "colors.surfaces",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "global"
+   ],
+   "label": {
+    "en": "Status bar background"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "components.statusBar.iconAppearance",
+   "group": "colors.surfaces",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "global"
+   ],
+   "label": {
+    "en": "Status bar icons"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
+   "previewed": true
+  },
+  {
+   "path": "tokens.colors.selectionHighlight",
+   "group": "colors.text",
+   "level": "advanced",
+   "phase": 2,
+   "built": true,
+   "screens": [
+    "*"
+   ],
+   "targets": [
+    "global"
+   ],
+   "label": {
+    "en": "Text selection highlight"
+   },
+   "description": {
+    "en": ""
+   },
+   "reviewed": [
+    "en"
+   ],
    "previewed": true
   }
  ],
