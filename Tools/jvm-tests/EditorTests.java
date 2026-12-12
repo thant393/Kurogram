@@ -758,8 +758,8 @@ public class EditorTests {
                 check(ge != null && StudioModel.isColorBlock(ge) && ge.targets.contains("global"), "global colours: " + w + " is in a block and listed under the whole app");
             }
             check(StudioModel.blockEntries(cg, cg.forComponent("global"), "colors.text").size() >= 6, "global colours: the text block is filled");
-            String[][] orders = {{"colors.surfaces", "Layout & Surfaces", "tokens.colors.background,components.appBar.background,tokens.colors.surface,components.input.background,tokens.colors.divider,components.dialog.background"},
-                    {"colors.text", "Text & Typography", "tokens.colors.textPrimary,tokens.colors.textSecondary,components.appBar.foreground,components.input.hint,tokens.colors.link,tokens.colors.error"}};
+            String[][] orders = {{"colors.surfaces", "Surfaces", "tokens.colors.background,components.appBar.background,tokens.colors.surface,components.input.background,tokens.colors.divider,components.dialog.background"},
+                    {"colors.text", "Texts", "tokens.colors.textPrimary,tokens.colors.textSecondary,components.appBar.foreground,components.input.hint,tokens.colors.link,tokens.colors.error"}};
             for (String[] o : orders) {
                 java.util.List<String> got = new java.util.ArrayList<>();
                 for (Catalog.Entry be : StudioModel.blockEntries(cg, cg.forComponent("global"), o[0])) {
@@ -770,7 +770,7 @@ public class EditorTests {
             }
             
             String cj = read("docs/skin-editor.catalog.json");
-            for (String nm : new String[] {"Press Effect", "Dialog Overlay", "General Icons", "Bottom Nav: Active", "Bottom Nav: Inactive"}) {
+            for (String nm : new String[] {"Press Effect", "Dialog Overlay", "General Icons", "Active tab", "Inactive tab", "Options"}) {
                 check(cj.contains("\"" + nm + "\""), "global colours: label " + nm);
             }
             check("components.switch.thumbOn".equals(StudioModel.switchThumbOf("components.switch.trackOn"))
@@ -780,8 +780,15 @@ public class EditorTests {
                     "switch: track and thumb pair up for display only");
             check(StudioModel.chipColumns(2, 400) == 0 && StudioModel.chipColumns(6, 400) == 3 && StudioModel.chipColumns(6, 200) == 0
                     && StudioModel.chipColumns(5, 400) == 3, "chips: two rows where the width allows, scrolling row otherwise");
-            check("Layout & Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Text & Typography".equals(cg.groupLabel("colors.text", "en"))
-                    && "Icons & Interactive".equals(cg.groupLabel("colors.icons", "en")), "global colours: the three blocks have the user's names");
+            check("Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Texts".equals(cg.groupLabel("colors.text", "en"))
+                    && "Icons".equals(cg.groupLabel("colors.icons", "en")) && "Options".equals(cg.groupLabel("colors.options", "en")), "global colours: the four blocks have the user's names");
+            check(cg.groupOrder("colors.options").contains("components.switch.trackOn") && cg.groupOrder("colors.options").contains("components.statusBar.iconAppearance")
+                    && cg.groupOrder("colors.options").size() == 5, "global colours: Options holds the switches and the status bar icon colour");
+            for (String gid : new String[] {"colors.surfaces", "colors.text", "colors.icons", "colors.options"}) {
+                for (String pth : cg.groupOrder(gid)) {
+                    check(!cg.entry(pth).label.get("en", "").contains("&") && !cg.entry(pth).label.get("en", "").contains(":"), "global colours: plain friendly label " + pth);
+                }
+            }
         }
         {
             String tb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
@@ -863,7 +870,7 @@ public class EditorTests {
         {
             String ts = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
             check(ts.contains("attachSheetDrag(handle)") && ts.contains("private int collapsedPx()") && ts.contains("private int expandedPx()"), "sheet: draggable between collapsed and expanded");
-            check(ts.contains("columnsFor(") && ts.contains("addTileFooter(") && ts.contains("groupResetRow("), "sheet: adaptive grid, per-token and group reset");
+            check(ts.contains("tileScroll = new HorizontalScrollView(context)") && ts.contains("TILE_DP") && ts.contains("addTileFooter(") && ts.contains("groupResetRow("), "sheet: one sideways-scrolling row of full-label tiles, per-token and group reset");
             check(!ts.contains("createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0)"), "sheet: no more narrow fixed-width tiles");
             String sb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/StatusBarPreview.java")), "UTF-8");
             check(sb.contains("TextClock") && sb.contains("registerDefaultNetworkCallback") && sb.contains("unregisterNetworkCallback") && sb.contains("unregisterReceiver"), "status bar: native clock, live battery/network, listeners removed");

@@ -1170,7 +1170,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1180,7 +1180,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1190,7 +1190,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1200,7 +1200,7 @@
    "kind": "col",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"
@@ -1680,7 +1680,7 @@
    "kind": "enum:light,dark",
    "section": "skinMinor1",
    "status": "EDITABLE_PREVIEWED",
-   "group": "colors.surfaces",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "wiring": "unverified"

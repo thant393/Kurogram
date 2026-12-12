@@ -62,8 +62,8 @@ public final class StudioModel {
         }
     }
 
-    /** The three blocks the whole-app colours are shown in, in order (catalog groups). */
-    public static final String[] COLOR_BLOCKS = {"colors.surfaces", "colors.text", "colors.icons"};
+    /** The four blocks (Surfaces, Texts, Icons, Options) the whole-app colours are shown in, in order (catalog groups). */
+    public static final String[] COLOR_BLOCKS = {"colors.surfaces", "colors.text", "colors.icons", "colors.options"};
 
     /** Whether a setting belongs to one of the whole-app colour blocks. */
     public static boolean isColorBlock(Catalog.Entry e) {

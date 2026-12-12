@@ -79,9 +79,10 @@ GROUPS = {
     "comp.section": ("Sections", "အပိုင်းများ"), "comp.switch": ("Switches", "ဖွင့်ပိတ်ခလုတ်များ"),
     "comp.search": ("Search fields", "ရှာဖွေရန်ကွက်များ"), "comp.fab": ("Compose button", "ရေးသားခလုတ်"),
     "comp.session": ("Device rows", "စက်အတန်းများ"),
-    "colors.surfaces": ("Layout & Surfaces", "အောက်ခံနှင့် မျက်နှာပြင်များ"),
-    "colors.text": ("Text & Typography", "စာသားအရောင်များ"),
-    "colors.icons": ("Icons & Interactive", "အိုင်ကွန်နှင့် ခလုတ်များ"),
+    "colors.surfaces": ("Surfaces", "မျက်နှာပြင်များ"),
+    "colors.text": ("Texts", "စာသားများ"),
+    "colors.icons": ("Icons", "အိုင်ကွန်များ"),
+    "colors.options": ("Options", "ရွေးချယ်စရာများ"),
     "comp.chatRow": ("Chat rows", "ချက်တ်အတန်းများ"), "comp.slider": ("Sliders", "ရွေ့ဘားများ"),
     "screen.chats": ("Chats screen", "ချက်တ်စာရင်း screen"), "screen.contacts": ("Contacts screen", "ဆက်သွယ်ရန် screen"),
     "screen.profile": ("Profile screen", "ပရိုဖိုင် screen"), "screen.settings": ("Settings screen", "ဆက်တင် screen"),
@@ -328,33 +329,34 @@ STRUCTURE = [
 GLOBAL_COLOR_BLOCKS = {
     "colors.surfaces": ["tokens.colors.background", "components.appBar.background", "tokens.colors.surface", "components.input.background",
                         "tokens.colors.divider", "components.dialog.background", "tokens.colors.surfaceElevated", "tokens.colors.pressed",
-                        "tokens.colors.overlay", "components.statusBar.background", "components.statusBar.iconAppearance"],
+                        "tokens.colors.overlay", "components.statusBar.background"],
     "colors.text": ["tokens.colors.textPrimary", "tokens.colors.textSecondary", "components.appBar.foreground", "components.input.hint",
                     "tokens.colors.link", "tokens.colors.error", "tokens.colors.selectionHighlight"],
     "colors.icons": ["tokens.colors.icon", "tokens.colors.accent", "tokens.colors.onAccent", "components.navigationBar.selected",
                      "components.navigationBar.unselected", "components.chatRow.badgeColor", "components.chatRow.badgeTextColor",
-                     "components.chatRow.onlineColor", "tokens.colors.typing", "components.switch.trackOn", "components.switch.trackOff",
-                     "components.switch.thumbOn", "components.switch.thumbOff"],
+                     "components.chatRow.onlineColor", "tokens.colors.typing"],
+    "colors.options": ["components.switch.trackOn", "components.switch.trackOff", "components.switch.thumbOn", "components.switch.thumbOff",
+                       "components.statusBar.iconAppearance"],
 }
 
 # Names that make sense in a list of whole-app colours (the same entry is also listed under its own part, where the
 # short name is clear enough, so this only lengthens it).
 GLOBAL_COLOR_LABELS = {
-    "tokens.colors.background": "App background", "tokens.colors.surface": "Cards & surfaces",
-    "components.appBar.background": "Top bar background", "tokens.colors.surfaceElevated": "Popups & menus",
+    "tokens.colors.background": "App background", "tokens.colors.surface": "Cards",
+    "components.appBar.background": "Top bar background", "tokens.colors.surfaceElevated": "Popups and menus",
     "components.dialog.background": "Dialog background", "components.input.background": "Input field background",
-    "tokens.colors.divider": "Dividers (lines)", "tokens.colors.pressed": "Press Effect",
+    "tokens.colors.divider": "Dividers", "tokens.colors.pressed": "Press Effect",
     "tokens.colors.overlay": "Dialog Overlay", "tokens.colors.textPrimary": "Primary text",
     "tokens.colors.textSecondary": "Secondary text", "components.input.hint": "Placeholder text",
-    "components.appBar.foreground": "Top bar text", "tokens.colors.link": "Link & mention text",
-    "tokens.colors.error": "Error & delete text", "tokens.colors.icon": "General Icons", "tokens.colors.accent": "Accent",
-    "tokens.colors.onAccent": "Icon on accent", "components.navigationBar.selected": "Bottom Nav: Active",
-    "components.navigationBar.unselected": "Bottom Nav: Inactive", "components.chatRow.badgeColor": "Unread badge",
+    "components.appBar.foreground": "Top bar text", "tokens.colors.link": "Link text",
+    "tokens.colors.error": "Error text", "tokens.colors.icon": "General Icons", "tokens.colors.accent": "Accent",
+    "tokens.colors.onAccent": "Icon on accent", "components.navigationBar.selected": "Active tab",
+    "components.navigationBar.unselected": "Inactive tab", "components.chatRow.badgeColor": "Unread badge",
     "components.chatRow.badgeTextColor": "Unread badge text", "components.chatRow.onlineColor": "Online dot",
     "tokens.colors.typing": "Typing status", "components.switch.trackOn": "Switch track (on)",
     "components.switch.trackOff": "Switch track (off)", "components.switch.thumbOn": "Switch thumb (on)",
     "components.switch.thumbOff": "Switch thumb (off)",
-    "components.statusBar.background": "Status bar background", "components.statusBar.iconAppearance": "Status bar icons",
+    "components.statusBar.background": "Status bar background", "components.statusBar.iconAppearance": "Status bar icon colour",
     "tokens.colors.selectionHighlight": "Text selection highlight",
 }
 
@@ -398,6 +400,7 @@ def main():
     by_path = {e["path"]: e for e in cat["entries"]}
     for grp, paths in GLOBAL_COLOR_BLOCKS.items():
         cat["groups"][grp]["order"] = list(paths)  # the order the Studio lists a block in
+        cat["groups"][grp]["label"] = {"en": GROUPS[grp][0]}  # names can change; keep the catalog in step
     for grp, paths in GLOBAL_COLOR_BLOCKS.items():
         for path in paths:
             e = by_path.get(path)

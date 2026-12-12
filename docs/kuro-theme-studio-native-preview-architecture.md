@@ -95,10 +95,7 @@ global Theme colour table limits listed above still apply.
 
 - **Sheet:** the inspector sheet has a collapsed (~204dp, capped at 55% of the window) and an expanded (~62%, capped at 90%)
   state. Drag or tap the handle area. Heights are worked out from the window's current height, so an open keyboard
-  (`adjustResize`) shrinks the sheet instead of pushing it off. Tiles are an adaptive grid (>= 104dp per column, 2..6
-  columns) with full wrapping labels; the sheet scrolls vertically.
-- **Value state:** `StudioModel.stateOf` = DEFAULT (nothing set), OVERRIDDEN (the edited layer sets it), INHERITED (night only:
-  night not set, day set). Shown under every tile.
+  (`adjustResize`) shrinks the sheet instead of pushing it off. Tiles are one row that scrolls sideways when the phone layout leaves too little room; each tile is 104dp wide with its full label wrapping. The blocks are Surfaces, Texts, Icons and Options (switches and the status bar icon colour); labels use plain words, no "&". `StudioModel.stateOf` = DEFAULT (nothing set), OVERRIDDEN (the edited layer sets it), INHERITED (night only: night not set, day set). Shown under every tile.
 - **Reset:** `StudioModel.reset` only removes values from the layer being edited (`unsetValue`). Day: the setting falls back to
   its default. Night: the night override is removed so it follows Day. Reset never writes a value, so no explicit night value
   appears. Per-token reset on the tile, group reset (with confirmation) above the grid.

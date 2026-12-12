@@ -82,9 +82,8 @@ public class ThemeBuilderActivity extends BaseFragment {
     private BuilderPreviewView preview;
     private FrameLayout screenClip;
     private LinearLayout compBox, tileRow, rowTarget;
-    private ScrollView tileScroll;
+    private HorizontalScrollView tileScroll;
     private final List<View> gridTiles = new java.util.ArrayList<>();
-    private int gridCols;
     private static final int COMP_DP = 104;
     private RealScreenHost realHost;
     private String realScene;
@@ -686,42 +685,29 @@ public class ThemeBuilderActivity extends BaseFragment {
         layoutTileGrid(entries, context);
     }
 
-    private static final int TILE_MIN_DP = 104;
-
-    private int columnsFor(int widthPx) {
-        int w = widthPx > 0 ? widthPx : AndroidUtilities.displaySize.x;
-        return Math.max(2, Math.min(6, (int) ((w / AndroidUtilities.density - 20) / TILE_MIN_DP)));
-    }
+    private static final int TILE_DP = 104;
 
     private List<Catalog.Entry> gridEntries = new java.util.ArrayList<>();
 
-    /** Lays the tiles out in rows of equal columns (full labels, wrapping); the sheet scrolls vertically when it holds more. */
+    /**
+     * One row of tiles that scrolls sideways when the phone's layout leaves less room than the tiles need. Each tile is wide
+     * enough for its full label (it wraps), so nothing is cut off.
+     */
     private void layoutTileGrid(List<Catalog.Entry> entries, Context context) {
         if (entries != null) {
             gridEntries = entries;
         }
         Context c = tileRow.getContext();
         tileRow.removeAllViews();
+        View groupReset = groupResetRow(c, gridEntries);
+        if (groupReset != null) {
+            tileRow.addView(groupReset, LayoutHelper.createLinear(TILE_DP - 16, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
+        }
         for (View t : gridTiles) {
             if (t.getParent() instanceof ViewGroup) {
                 ((ViewGroup) t.getParent()).removeView(t);
             }
-        }
-        gridCols = columnsFor(tileScroll.getWidth());
-        View groupReset = groupResetRow(c, gridEntries);
-        if (groupReset != null) {
-            tileRow.addView(groupReset, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 0, 2, 6));
-        }
-        for (int i = 0; i < gridTiles.size(); i += gridCols) {
-            LinearLayout line = new LinearLayout(c);
-            for (int k = 0; k < gridCols; k++) {
-                if (i + k < gridTiles.size()) {
-                    line.addView(gridTiles.get(i + k), LayoutHelper.createLinear(0, LayoutHelper.MATCH_PARENT, 1f, 0, 0, k == gridCols - 1 ? 0 : 8, 0));
-                } else {
-                    line.addView(new View(c), LayoutHelper.createLinear(0, 1, 1f, 0, 0, 0, 0));
-                }
-            }
-            tileRow.addView(line, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8));
+            tileRow.addView(t, LayoutHelper.createLinear(TILE_DP, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
         }
     }
 
@@ -731,11 +717,11 @@ public class ThemeBuilderActivity extends BaseFragment {
         if (own.isEmpty()) {
             return null;
         }
-        TextView b = text(context, "\u21BA  " + tr("resetGroup") + " (" + own.size() + ")", 13, true);
+        TextView b = text(context, "\u21BA " + tr("resetGroup") + " (" + own.size() + ")", 12, true);
         b.setTextColor(BLUE);
         b.setGravity(Gravity.CENTER);
         b.setBackground(shape(BLUE_SOFT, 14, 0));
-        b.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(9), AndroidUtilities.dp(12), AndroidUtilities.dp(9));
+        b.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(9), AndroidUtilities.dp(8), AndroidUtilities.dp(9));
         b.setOnClickListener(v -> new AlertDialog.Builder(getParentActivity())
                 .setTitle(tr("resetGroupTitle") + " (" + own.size() + ")")
                 .setMessage(tr(session.night() ? "resetGroupNight" : "resetGroupDay"))
@@ -1114,18 +1100,13 @@ public class ThemeBuilderActivity extends BaseFragment {
         inspScroll.addView(list, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
         sheet.addView(inspScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
         // phone layout: Sketchware-style row of property tiles instead of the long list
-        tileScroll = new ScrollView(context);
-        tileScroll.setVerticalScrollBarEnabled(false);
+        tileScroll = new HorizontalScrollView(context);
+        tileScroll.setHorizontalScrollBarEnabled(false);
+        tileScroll.setFillViewport(true);
         tileRow = new LinearLayout(context);
-        tileRow.setOrientation(LinearLayout.VERTICAL);
-        tileRow.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(4), AndroidUtilities.dp(10), AndroidUtilities.dp(16));
-        tileScroll.addView(tileRow, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
-        // an adaptive grid: the number of columns follows the width, so labels are never squeezed
-        tileScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l != or - ol && !gridTiles.isEmpty() && columnsFor(r - l) != gridCols) {
-                layoutTileGrid(null, null);
-            }
-        });
+        tileRow.setOrientation(LinearLayout.HORIZONTAL);
+        tileRow.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(4), AndroidUtilities.dp(10), AndroidUtilities.dp(14));
+        tileScroll.addView(tileRow, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT));
         sheet.addView(tileScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
         if (!wide) {
             inspScroll.setVisibility(View.GONE);

@@ -994,7 +994,7 @@
   },
   "colors.surfaces": {
    "label": {
-    "en": "Layout & Surfaces"
+    "en": "Surfaces"
    },
    "reviewed": [
     "en"
@@ -1009,13 +1009,12 @@
     "tokens.colors.surfaceElevated",
     "tokens.colors.pressed",
     "tokens.colors.overlay",
-    "components.statusBar.background",
-    "components.statusBar.iconAppearance"
+    "components.statusBar.background"
    ]
   },
   "colors.text": {
    "label": {
-    "en": "Text & Typography"
+    "en": "Texts"
    },
    "reviewed": [
     "en"
@@ -1032,7 +1031,7 @@
   },
   "colors.icons": {
    "label": {
-    "en": "Icons & Interactive"
+    "en": "Icons"
    },
    "reviewed": [
     "en"
@@ -1046,11 +1045,22 @@
     "components.chatRow.badgeColor",
     "components.chatRow.badgeTextColor",
     "components.chatRow.onlineColor",
-    "tokens.colors.typing",
+    "tokens.colors.typing"
+   ]
+  },
+  "colors.options": {
+   "label": {
+    "en": "Options"
+   },
+   "reviewed": [
+    "en"
+   ],
+   "order": [
     "components.switch.trackOn",
     "components.switch.trackOff",
     "components.switch.thumbOn",
-    "components.switch.thumbOff"
+    "components.switch.thumbOff",
+    "components.statusBar.iconAppearance"
    ]
   }
  },
@@ -1148,7 +1158,7 @@
     "global"
    ],
    "label": {
-    "en": "Cards & surfaces"
+    "en": "Cards"
    },
    "description": {
     "en": ""
@@ -1174,7 +1184,7 @@
     "global"
    ],
    "label": {
-    "en": "Popups & menus"
+    "en": "Popups and menus"
    },
    "description": {
     "en": ""
@@ -1252,7 +1262,7 @@
     "global"
    ],
    "label": {
-    "en": "Dividers (lines)"
+    "en": "Dividers"
    },
    "description": {
     "en": ""
@@ -1303,7 +1313,7 @@
     "global"
    ],
    "label": {
-    "en": "Error & delete text"
+    "en": "Error text"
    },
    "description": {
     "en": ""
@@ -1996,7 +2006,7 @@
     "global"
    ],
    "label": {
-    "en": "Bottom Nav: Active"
+    "en": "Active tab"
    },
    "description": {
     "en": ""
@@ -2021,7 +2031,7 @@
     "global"
    ],
    "label": {
-    "en": "Bottom Nav: Inactive"
+    "en": "Inactive tab"
    },
    "description": {
     "en": ""
@@ -3539,7 +3549,7 @@
   },
   {
    "path": "components.switch.trackOn",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3564,7 +3574,7 @@
   },
   {
    "path": "components.switch.trackOff",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3589,7 +3599,7 @@
   },
   {
    "path": "components.switch.thumbOn",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -3614,7 +3624,7 @@
   },
   {
    "path": "components.switch.thumbOff",
-   "group": "colors.icons",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -7195,7 +7205,7 @@
     "global"
    ],
    "label": {
-    "en": "Link & mention text"
+    "en": "Link text"
    },
    "description": {
     "en": ""
@@ -7255,7 +7265,7 @@
   },
   {
    "path": "components.statusBar.iconAppearance",
-   "group": "colors.surfaces",
+   "group": "colors.options",
    "level": "advanced",
    "phase": 2,
    "built": true,
@@ -7266,7 +7276,7 @@
     "global"
    ],
    "label": {
-    "en": "Status bar icons"
+    "en": "Status bar icon colour"
    },
    "description": {
     "en": ""
