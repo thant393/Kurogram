@@ -778,8 +778,6 @@ public class EditorTests {
                     && StudioModel.switchThumbOf("tokens.colors.icon") == null
                     && StudioModel.isSwitchThumb("components.switch.thumbOn") && !StudioModel.isSwitchThumb("components.switch.trackOn"),
                     "switch: track and thumb pair up for display only");
-            check(StudioModel.chipColumns(2, 400) == 0 && StudioModel.chipColumns(6, 400) == 3 && StudioModel.chipColumns(6, 200) == 0
-                    && StudioModel.chipColumns(5, 400) == 3, "chips: two rows where the width allows, scrolling row otherwise");
             check("Surfaces".equals(cg.groupLabel("colors.surfaces", "en")) && "Texts".equals(cg.groupLabel("colors.text", "en"))
                     && "Icons".equals(cg.groupLabel("colors.icons", "en")) && "Options".equals(cg.groupLabel("colors.options", "en")), "global colours: the four blocks have the user's names");
             check(cg.groupOrder("colors.options").contains("components.switch.trackOn") && cg.groupOrder("colors.options").contains("components.statusBar.iconAppearance")
@@ -792,7 +790,7 @@ public class EditorTests {
         }
         {
             String tb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
-            check(tb.contains("switchTile(context") && tb.contains("StudioModel.chipColumns(") && tb.contains("sectionScroll.setFillViewport(columns > 0)"), "studio: switch tile and the chip grid are wired");
+            check(tb.contains("switchTile(context") && tb.contains("sectionHasOther(") && tb.contains("sectionScroll.setFillViewport(true)"), "studio: switch tile and the chip grid are wired");
             check(tb.contains("final boolean blocks = \"global\".equals(sel);"), "night colours: the three blocks are not limited to day mode");
             check(tb.contains("final boolean wholeApp = \"global\".equals(sel);"), "night colours: the phone chips are not limited to day mode");
             check(tb.contains("0xFFE53935") && tb.contains("final int[] palette = {") && tb.indexOf("0xFFE53935") < tb.indexOf("hexInput.setHint"), "colour dialog: twelve colour swatches above the code field");

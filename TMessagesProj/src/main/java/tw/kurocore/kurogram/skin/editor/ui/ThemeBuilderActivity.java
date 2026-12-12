@@ -574,14 +574,19 @@ public class ThemeBuilderActivity extends BaseFragment {
             // the groups, like Sketchware's Basic / Recent / Event: only the ones this part has something in
             List<String> groups = new java.util.ArrayList<>();
             final boolean wholeApp = "global".equals(sel); // day and night show the same three blocks
+            boolean blocksAdded = false;
             for (StudioModel.Section sec : StudioModel.sectionsOf(session, all)) {
-                if (wholeApp && sec == StudioModel.Section.APPEARANCE) {
-                    for (String block : StudioModel.COLOR_BLOCKS) { // the whole-app colours, one chip per block
-                        if (!StudioModel.blockEntries(session.catalog, all, block).isEmpty()) {
-                            groups.add(block);
+                if (wholeApp) {
+                    // the whole-app colours get one chip per block, once; a section only gets its own chip for what is outside them
+                    if (!blocksAdded && sectionHasBlockEntry(all, sec)) {
+                        for (String block : StudioModel.COLOR_BLOCKS) {
+                            if (!StudioModel.blockEntries(session.catalog, all, block).isEmpty()) {
+                                groups.add(block);
+                            }
                         }
+                        blocksAdded = true;
                     }
-                    if (hasNonBlockAppearance(all)) {
+                    if (sectionHasOther(all, sec)) {
                         groups.add(sec.name());
                     }
                     continue;
@@ -623,30 +628,10 @@ public class ThemeBuilderActivity extends BaseFragment {
                 });
                 chipViews.add(chipView);
             }
-            // two rows when the width allows (chips stay at least CHIP_MIN_DP wide), the single scrolling row otherwise
-            int widthPx = sectionScroll.getWidth() > 0 ? sectionScroll.getWidth() : AndroidUtilities.displaySize.x - AndroidUtilities.dp(28);
-            int columns = StudioModel.chipColumns(chipViews.size(), Math.round(widthPx / AndroidUtilities.density));
-            sectionScroll.setFillViewport(columns > 0);
-            if (columns > 0) {
-                LinearLayout grid = new LinearLayout(context);
-                grid.setOrientation(LinearLayout.VERTICAL);
-                for (int r = 0; r < 2; r++) {
-                    LinearLayout line = new LinearLayout(context);
-                    for (int c = 0; c < columns; c++) {
-                        int idx = r * columns + c;
-                        if (idx < chipViews.size()) {
-                            line.addView(chipViews.get(idx), LayoutHelper.createLinear(0, 36, 1f, 0, 0, c == columns - 1 ? 0 : 8, 0));
-                        } else {
-                            line.addView(new View(context), LayoutHelper.createLinear(0, 36, 1f, 0, 0, 0, 0)); // keeps the columns aligned
-                        }
-                    }
-                    grid.addView(line, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, r == 0 ? 0 : 8, 0, 0));
-                }
-                sectionRow.addView(grid, new LinearLayout.LayoutParams(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-            } else {
-                for (TextView cv : chipViews) {
-                    sectionRow.addView(cv, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0, 0, 8, 0));
-                }
+            // one row: the chips share the width when they fit, and the row scrolls sideways when they do not
+            sectionScroll.setFillViewport(true);
+            for (int i = 0; i < chipViews.size(); i++) {
+                sectionRow.addView(chipViews.get(i), LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 34, 1f, 0, 0, i == chipViews.size() - 1 ? 0 : 8, 0));
             }
             sectionScroll.setVisibility(groups.size() > 1 ? View.VISIBLE : View.GONE);
             if ("RECENT".equals(group)) {
@@ -863,6 +848,24 @@ public class ThemeBuilderActivity extends BaseFragment {
             pdlg.show();
         });
         return t;
+    }
+
+    private boolean sectionHasBlockEntry(List<Catalog.Entry> all, StudioModel.Section sec) {
+        for (Catalog.Entry e : all) {
+            if (StudioModel.isColorBlock(e) && StudioModel.sectionOf(e, session.rules.find(e.path).rule) == sec) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean sectionHasOther(List<Catalog.Entry> all, StudioModel.Section sec) {
+        for (Catalog.Entry e : all) {
+            if (!StudioModel.isColorBlock(e) && StudioModel.sectionOf(e, session.rules.find(e.path).rule) == sec) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean hasNonBlockAppearance(List<Catalog.Entry> all) {

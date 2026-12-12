@@ -105,21 +105,6 @@ public final class StudioModel {
         return "components.switch.thumbOn".equals(path) || "components.switch.thumbOff".equals(path);
     }
 
-    /** Minimum comfortable width of a chip, in dp. */
-    public static final int CHIP_MIN_DP = 96;
-
-    /**
-     * How many columns a two-row chip grid has for this many chips in this much width, or 0 when the chips would be too narrow
-     * (the caller then keeps the single scrolling row). Fewer than three chips stay on one row.
-     */
-    public static int chipColumns(int chips, int availableDp) {
-        if (chips < 3) {
-            return 0;
-        }
-        int columns = (chips + 1) / 2;
-        return columns * CHIP_MIN_DP <= availableDp ? columns : 0;
-    }
-
     /** What a part is made of decides which settings make sense for it: an icon has no font, an avatar has no text weight. */
     public enum Kind {
         TEXT, ICON, AVATAR, BADGE, CONTAINER
