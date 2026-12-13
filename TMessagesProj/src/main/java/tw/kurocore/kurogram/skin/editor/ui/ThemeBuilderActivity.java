@@ -83,6 +83,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     private FrameLayout screenClip;
     private LinearLayout compBox, tileRow, rowTarget;
     private HorizontalScrollView tileScroll;
+    private ScrollView tileVScroll;
     private final List<View> gridTiles = new java.util.ArrayList<>();
     private static final int COMP_DP = 104;
     private RealScreenHost realHost;
@@ -670,7 +671,12 @@ public class ThemeBuilderActivity extends BaseFragment {
         layoutTileGrid(entries, context);
     }
 
-    private static final int TILE_DP = 104;
+    /** About three and a half tiles show on any width (the half hints that the row scrolls); never narrower than 96dp or wider than 124dp. */
+    private int tileWidthPx() {
+        float screenDp = AndroidUtilities.displaySize.x / AndroidUtilities.density;
+        return AndroidUtilities.dp(Math.max(96f, Math.min(124f, (screenDp - 20f) / 3.5f)));
+    }
+
 
     private List<Catalog.Entry> gridEntries = new java.util.ArrayList<>();
 
@@ -686,13 +692,52 @@ public class ThemeBuilderActivity extends BaseFragment {
         tileRow.removeAllViews();
         View groupReset = groupResetRow(c, gridEntries);
         if (groupReset != null) {
-            tileRow.addView(groupReset, LayoutHelper.createLinear(TILE_DP - 16, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
+            tileRow.addView(groupReset, new LinearLayout.LayoutParams(tileWidthPx() - AndroidUtilities.dp(16), LinearLayout.LayoutParams.MATCH_PARENT));
+            ((LinearLayout.LayoutParams) groupReset.getLayoutParams()).rightMargin = AndroidUtilities.dp(8);
         }
         for (View t : gridTiles) {
             if (t.getParent() instanceof ViewGroup) {
                 ((ViewGroup) t.getParent()).removeView(t);
             }
-            tileRow.addView(t, LayoutHelper.createLinear(TILE_DP, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(tileWidthPx(), LinearLayout.LayoutParams.MATCH_PARENT);
+            lp.rightMargin = AndroidUtilities.dp(8);
+            tileRow.addView(t, lp); // all tiles take the height of the tallest, so the row looks even
+        }
+        tileRow.post(this::fitSheetToTiles);
+    }
+
+    /** Collapsed is as tall as the header, the group chips and one whole row of tiles need (so no tile is cut off), within reason. */
+    private int sheetChromePx() {
+        int h = 0;
+        if (sheet == null) {
+            return 0;
+        }
+        for (int i = 0; i < sheet.getChildCount(); i++) {
+            View c = sheet.getChildAt(i);
+            if (c != tileVScroll && c.getVisibility() == View.VISIBLE) {
+                ViewGroup.MarginLayoutParams m = c.getLayoutParams() instanceof ViewGroup.MarginLayoutParams ? (ViewGroup.MarginLayoutParams) c.getLayoutParams() : null;
+                h += c.getHeight() + (m != null ? m.topMargin + m.bottomMargin : 0);
+            }
+        }
+        return h;
+    }
+
+    private int tilesNeededPx() {
+        if (tileRow == null || tileRow.getChildCount() == 0) {
+            return 0;
+        }
+        tileRow.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return tileRow.getMeasuredHeight();
+    }
+
+    private void fitSheetToTiles() {
+        if (wide || sheet == null || sheetState != 0 || sheet.getVisibility() != View.VISIBLE || sheet.getLayoutParams().height <= 0) {
+            return;
+        }
+        int want = sheetHeightFor(0);
+        if (Math.abs(want - sheet.getLayoutParams().height) > AndroidUtilities.dp(6)) {
+            setSheetHeight(want);
+            fitCanvas(false);
         }
     }
 
@@ -733,6 +778,9 @@ public class ThemeBuilderActivity extends BaseFragment {
         String state = own ? tr(session.night() ? "stNightCustom" : "stCustom") : inherited ? tr("stInherited") : tr("stDefault");
         TextView st = text(context, state, 10, own);
         st.setGravity(Gravity.CENTER);
+        st.setSingleLine(true);
+        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        st.setIncludeFontPadding(false);
         st.setTextColor(own ? BLUE : inherited ? 0xFF9A6B00 : SOFT);
         t.addView(st, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
         for (String p : paths) {
@@ -740,6 +788,9 @@ public class ThemeBuilderActivity extends BaseFragment {
             if (!low.isEmpty()) {
                 TextView w = text(context, "\u26A0 " + tr("contrastLow") + " " + Contrast.format(low.get(0).ratio), 10, true);
                 w.setGravity(Gravity.CENTER);
+                w.setSingleLine(true);
+                w.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                w.setIncludeFontPadding(false);
                 w.setTextColor(0xFFB26A00);
                 t.addView(w, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
                 break; // a warning only; the colour is never blocked or changed
@@ -803,7 +854,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         LinearLayout t = new LinearLayout(context);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(6), AndroidUtilities.dp(4), AndroidUtilities.dp(6));
+        t.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
         t.setBackground(shape(edited ? BLUE_SOFT : 0xFFF3F4F6, 14, edited ? BLUE : 0));
         FrameLayout pic = new FrameLayout(context);
         View pill = new View(context);
@@ -823,6 +874,10 @@ public class ThemeBuilderActivity extends BaseFragment {
         t.addView(pic, LayoutHelper.createLinear(54, 34));
         TextView lab = text(context, label, 12, false);
         lab.setGravity(Gravity.CENTER);
+        lab.setMaxLines(3);
+        lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        lab.setLineSpacing(0, 1.05f);
+        lab.setIncludeFontPadding(false);
         t.addView(lab, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 0));
         addTileFooter(context, t, java.util.Arrays.asList(track.path, thumb.path));
         if (!session.isSupported(track) && !session.isSupported(thumb)) {
@@ -886,7 +941,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         LinearLayout t = new LinearLayout(context);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(6), AndroidUtilities.dp(4), AndroidUtilities.dp(6));
+        t.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8));
         t.setBackground(shape(cur != null ? BLUE_SOFT : 0xFFF3F4F6, 14, cur != null ? BLUE : 0));
         View top;
         if (rule.kind == Rule.Kind.COLOR || rule.kind == Rule.Kind.ARGB) {
@@ -919,7 +974,11 @@ public class ThemeBuilderActivity extends BaseFragment {
             t.addView(tv, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34));
         }
         TextView lab = text(context, label, 12, false);
-        lab.setGravity(Gravity.CENTER); // the full label, wrapping; the grid gives each tile enough width
+        lab.setGravity(Gravity.CENTER); // wraps to at most 3 lines, then ends in "..."; the tile is wide enough for most names whole
+        lab.setMaxLines(3);
+        lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        lab.setLineSpacing(0, 1.05f);
+        lab.setIncludeFontPadding(false);
         t.addView(lab, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 0));
         if (supported) {
             addTileFooter(context, t, java.util.Collections.singletonList(e.path));
@@ -1109,12 +1168,17 @@ public class ThemeBuilderActivity extends BaseFragment {
         tileRow = new LinearLayout(context);
         tileRow.setOrientation(LinearLayout.HORIZONTAL);
         tileRow.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(4), AndroidUtilities.dp(10), AndroidUtilities.dp(14));
-        tileScroll.addView(tileRow, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        sheet.addView(tileScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
+        tileScroll.addView(tileRow, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        // sideways for the row, and a vertical scroll around it as a safety net when a very small window cannot show a whole tile
+        tileVScroll = new ScrollView(context);
+        tileVScroll.setVerticalScrollBarEnabled(false);
+        tileVScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        tileVScroll.addView(tileScroll, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        sheet.addView(tileVScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
         if (!wide) {
             inspScroll.setVisibility(View.GONE);
         } else {
-            tileScroll.setVisibility(View.GONE);
+            tileVScroll.setVisibility(View.GONE);
         }
 
         if (!wide) {
@@ -1154,7 +1218,13 @@ public class ThemeBuilderActivity extends BaseFragment {
     }
 
     private int collapsedPx() {
-        return Math.min(AndroidUtilities.dp(SHEET_DP), (int) (roomPx() * 0.55f));
+        int base = Math.min(AndroidUtilities.dp(SHEET_DP), (int) (roomPx() * 0.55f));
+        int chrome = sheetChromePx(), tiles = tilesNeededPx();
+        if (chrome > 0 && tiles > 0) {
+            // whole tiles, but never more than half the window, so the phone stays in view
+            return Math.max(base, Math.min(chrome + tiles, (int) (roomPx() * 0.5f)));
+        }
+        return base;
     }
 
     private int expandedPx() {
