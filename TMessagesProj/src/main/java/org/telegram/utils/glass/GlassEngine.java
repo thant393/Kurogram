@@ -601,9 +601,29 @@ public class GlassEngine {
     private static GlassSettings glassSettings;
     private static int glassSettingsGenerationId;
 
+    /**
+     * SPIKE (Kurogram Theme Studio preview): a memory-only limit on top of the user's settings. It can only switch
+     * blur / liquid glass OFF for as long as it is set (a preview showing the fallback); it never turns anything on,
+     * and it never writes LiteMode. Null = no limit. The preview that sets it must clear it on every exit path.
+     */
+    private static GlassSettings previewCap;
+
+    public static void setPreviewCap(@Nullable GlassSettings cap) {
+        if (previewCap == cap || (previewCap != null && previewCap.equals(cap))) {
+            return;
+        }
+        previewCap = cap;
+        checkGlassSettings(); // bumps the generation id, so every engine and drawable follows on its next draw
+    }
+
+    public static boolean hasPreviewCap() {
+        return previewCap != null;
+    }
+
     private static void checkGlassSettings() {
-        final boolean isBlurEnabled = LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
-        final boolean isLiquidGlassEnabled = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+        final GlassSettings cap = previewCap;
+        final boolean isBlurEnabled = LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR) && (cap == null || cap.isBlurEnabled);
+        final boolean isLiquidGlassEnabled = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) && (cap == null || cap.isLiquidGlassEnabled);
 
         final boolean glassSettingsInvalidated = glassSettings == null
             || glassSettings.isBlurEnabled != isBlurEnabled

@@ -9,7 +9,11 @@ import android.view.ViewGroup;
 import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.UserConfig;
+import org.telegram.utils.glass.GlassEngine;
+import org.telegram.utils.glass.GlassSettings;
 import org.telegram.ui.ActionBar.ActionBarLayout;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ChatActivity;
@@ -152,8 +156,20 @@ final class RealScreenHost extends FrameLayout {
             androidx.core.view.ViewCompat.dispatchApplyWindowInsets(layout, insets);
         } catch (Throwable ignored) {
         }
-        layout.presentFragment(create(scene));
-        layout.onResume();
+        logGlass("host-create");
+        try {
+            layout.presentFragment(create(scene));
+            layout.onResume();
+        } catch (Throwable t) {
+            // a host that fails to start is never released by the Studio: undo what it set before rethrowing
+            clearGlassCap();
+            try {
+                layout.removeAllFragments();
+            } catch (Throwable ignored) {
+            }
+            logGlass("host-create-failed");
+            throw t;
+        }
         // the phone's own status bar: native views over the strip the screens already leave free at the top
         statusBar = new StatusBarPreview(context);
         addView(statusBar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, org.telegram.messenger.AndroidUtilities.statusBarHeight, android.view.Gravity.TOP));
@@ -176,7 +192,42 @@ final class RealScreenHost extends FrameLayout {
         }
     }
 
+    private boolean glassCapped;
+
+    /** SPIKE: limits this preview's glass (memory only, can only switch blur / liquid glass off). Cleared by release(), a failed start and detach. */
+    void setGlassCap(boolean blurAllowed, boolean liquidAllowed) {
+        glassCapped = true;
+        GlassEngine.setPreviewCap(new GlassSettings(blurAllowed, liquidAllowed));
+        logGlass("cap-set blur=" + blurAllowed + " liquid=" + liquidAllowed);
+    }
+
+    private void clearGlassCap() {
+        if (glassCapped) {
+            glassCapped = false;
+            GlassEngine.setPreviewCap(null);
+        }
+    }
+
+    /** SPIKE diagnostics: the user's glass settings as the engine sees them, next to the raw LiteMode values. */
+    private static void logGlass(String where) {
+        try {
+            GlassSettings g = GlassEngine.getCurrentGlassSettings();
+            FileLog.d("[GlassSpike] " + where + " effective(blur=" + g.isBlurEnabled + ", liquid=" + g.isLiquidGlassEnabled
+                    + ") litemode(blur=" + LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR) + ", liquid=" + LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)
+                    + ") capActive=" + GlassEngine.hasPreviewCap() + " sdk=" + android.os.Build.VERSION.SDK_INT);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        clearGlassCap(); // the Activity can go without the Studio releasing the host
+    }
+
     void release() {
+        clearGlassCap();
+        logGlass("host-release");
         if (statusBar != null) {
             statusBar.release();
         }
