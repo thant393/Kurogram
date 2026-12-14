@@ -1,13 +1,13 @@
 # True Glass Phase 0.5: RealScreenHost blur capture and preview isolation (spike report)
 
-Branch: `studio-sheet-statusbar`. Base commit: `7a759860`. Work is **uncommitted** (no commit, push, merge or deploy, as instructed).
+Branch: `glass-spike` (from `studio-sheet-statusbar`). Base commit `7a759860`, spike commit `f0057c77`. Nothing merged or deployed.
 Labels: **VERIFIED**, **PARTIALLY VERIFIED**, **NOT VERIFIED**, **BLOCKED**.
 
 ## 0. Bottom line
 
 | Gate | Result |
 |---|---|
-| Real blur visibly rendered inside `RealScreenHost` on a device | **BLOCKED** (no device or emulator in this session; no Android SDK; the APK CI needs a push, which this task forbids) |
+| Real blur visibly rendered inside `RealScreenHost` on a device | **NOT TESTED**: APK now exists (CI success), but no device test has been performed |
 | Preview isolation without changing user settings | **PARTIALLY VERIFIED**: designed, implemented, source-traced. Not run |
 | Lifecycle cleanup | **PARTIALLY VERIFIED** by source trace of every exit path. Not run |
 | Static fallback when blur is unavailable | **PARTIALLY VERIFIED** (existing engine path traced) |
@@ -96,8 +96,8 @@ Not traced: whether `GlassEngine` instances keep references to a released fragme
 | User's blur preference permits rendering | not measured |
 | Device performance class | not measured |
 | Server config permits blur | not measured |
-| Commit | `7a759860` + uncommitted spike diff |
-| APK build | **BLOCKED**: the CI workflow builds from the remote branch; this task forbids push. An APK was **not** produced |
+| Commit | `f0057c77` on `glass-spike` (base `7a759860`) |
+| APK build | **Produced by CI** after the user approved a dedicated branch. Branch `glass-spike`, commit `f0057c77`. Workflow `Kurogram Debug Build` (`kurogram.yml`), run 49292339626, `target=armeabi-v7a`, `variant=release`: **success**. Artifact `Kurogram-armeabi-v7a` (GitHub Actions run page, needs sign-in). Compile check (`Quick check`, run 49292383440): **success**. A successful build is **not** runtime verification. |
 
 ## 8. Verified failures and limitations
 
