@@ -867,10 +867,10 @@ public class EditorTests {
         }
         {
             String ts = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/ThemeBuilderActivity.java")), "UTF-8");
-            check(ts.contains("attachSheetDrag(handle)") && ts.contains("private int collapsedPx()") && ts.contains("private int expandedPx()"), "sheet: draggable between collapsed and expanded");
+            check(!ts.contains("attachSheetDrag") && !ts.contains("sheetState") && !ts.contains("setSheetState") && !ts.contains("handle.setBackground") && !ts.contains("SHEET_DP") && !ts.contains("EXPANDED_FRACTION"), "sheet: no handle, no drag, no collapsed/expanded state, no fixed heights");
             check(ts.contains("tileScroll = new HorizontalScrollView(context)") && ts.contains("tileWidthPx()") && ts.contains("addTileFooter(") && ts.contains("groupResetRow("), "sheet: one sideways-scrolling row of full-label tiles, per-token and group reset");
-            check(ts.contains("tileVScroll") && ts.contains("fitSheetToTiles()") && ts.contains("chrome + tiles"), "sheet: collapsed height fits one whole row of tiles, with a vertical safety scroll");
-            check(ts.contains("Math.max(96f, Math.min(124f,") && ts.contains("lab.setMaxLines(3)") && ts.contains("st.setSingleLine(true)"), "sheet: tile width is responsive; label wraps to 3 lines, small print stays on one");
+            check(!ts.contains("tileVScroll") && !ts.contains("fitSheetToTiles") && ts.contains("syncCanvasToSheet()") && ts.contains("LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM"), "sheet: height is measured from content (wrap), no vertical scroll, the phone follows");
+            check(ts.contains("Math.max(96f, Math.min(136f,") && !ts.contains("lab.setMaxLines(3)") && !ts.contains("st.setSingleLine(true)"), "sheet: tile width follows the available width; labels and small print wrap, never cut");
             check(!ts.contains("createLinear(88, LayoutHelper.MATCH_PARENT, 0, 0, 8, 0)"), "sheet: no more narrow fixed-width tiles");
             String sb = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("TMessagesProj/src/main/java/tw/kurocore/kurogram/skin/editor/ui/StatusBarPreview.java")), "UTF-8");
             check(sb.contains("TextClock") && sb.contains("registerDefaultNetworkCallback") && sb.contains("unregisterNetworkCallback") && sb.contains("unregisterReceiver"), "status bar: native clock, live battery/network, listeners removed");

@@ -83,7 +83,6 @@ public class ThemeBuilderActivity extends BaseFragment {
     private FrameLayout screenClip;
     private LinearLayout compBox, tileRow, rowTarget;
     private HorizontalScrollView tileScroll;
-    private ScrollView tileVScroll;
     private final List<View> gridTiles = new java.util.ArrayList<>();
     private static final int COMP_DP = 104;
     private RealScreenHost realHost;
@@ -119,8 +118,6 @@ public class ThemeBuilderActivity extends BaseFragment {
     private String failedScene;              // a scene whose real preview could not be shown (or has none); it is drawn instead, only as a safety net
     private NativeSelectionLayer nativeLayer;
     private TextView readItem, lookItem; // entries of the three-dots menu whose words change
-    private int sheetState; // 0 collapsed, 1 expanded
-    private android.animation.ValueAnimator sheetAnim;
     private StudioModel.Section section = StudioModel.Section.APPEARANCE;
     private String focusPath; // a setting to mark when the inspector opens on it
     private View focusRow;
@@ -673,8 +670,9 @@ public class ThemeBuilderActivity extends BaseFragment {
 
     /** About three and a half tiles show on any width (the half hints that the row scrolls); never narrower than 96dp or wider than 124dp. */
     private int tileWidthPx() {
-        float screenDp = AndroidUtilities.displaySize.x / AndroidUtilities.density;
-        return AndroidUtilities.dp(Math.max(96f, Math.min(124f, (screenDp - 20f) / 3.5f)));
+        int w = root != null && root.getWidth() > 0 ? root.getWidth() : AndroidUtilities.displaySize.x;
+        float widthDp = w / AndroidUtilities.density;
+        return AndroidUtilities.dp(Math.max(96f, Math.min(136f, (widthDp - 20f) / 3.5f)));
     }
 
 
@@ -702,42 +700,6 @@ public class ThemeBuilderActivity extends BaseFragment {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(tileWidthPx(), LinearLayout.LayoutParams.MATCH_PARENT);
             lp.rightMargin = AndroidUtilities.dp(8);
             tileRow.addView(t, lp); // all tiles take the height of the tallest, so the row looks even
-        }
-        tileRow.post(this::fitSheetToTiles);
-    }
-
-    /** Collapsed is as tall as the header, the group chips and one whole row of tiles need (so no tile is cut off), within reason. */
-    private int sheetChromePx() {
-        int h = 0;
-        if (sheet == null) {
-            return 0;
-        }
-        for (int i = 0; i < sheet.getChildCount(); i++) {
-            View c = sheet.getChildAt(i);
-            if (c != tileVScroll && c.getVisibility() == View.VISIBLE) {
-                ViewGroup.MarginLayoutParams m = c.getLayoutParams() instanceof ViewGroup.MarginLayoutParams ? (ViewGroup.MarginLayoutParams) c.getLayoutParams() : null;
-                h += c.getHeight() + (m != null ? m.topMargin + m.bottomMargin : 0);
-            }
-        }
-        return h;
-    }
-
-    private int tilesNeededPx() {
-        if (tileRow == null || tileRow.getChildCount() == 0) {
-            return 0;
-        }
-        tileRow.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        return tileRow.getMeasuredHeight();
-    }
-
-    private void fitSheetToTiles() {
-        if (wide || sheet == null || sheetState != 0 || sheet.getVisibility() != View.VISIBLE || sheet.getLayoutParams().height <= 0) {
-            return;
-        }
-        int want = sheetHeightFor(0);
-        if (Math.abs(want - sheet.getLayoutParams().height) > AndroidUtilities.dp(6)) {
-            setSheetHeight(want);
-            fitCanvas(false);
         }
     }
 
@@ -778,8 +740,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         String state = own ? tr(session.night() ? "stNightCustom" : "stCustom") : inherited ? tr("stInherited") : tr("stDefault");
         TextView st = text(context, state, 10, own);
         st.setGravity(Gravity.CENTER);
-        st.setSingleLine(true);
-        st.setEllipsize(android.text.TextUtils.TruncateAt.END);
         st.setIncludeFontPadding(false);
         st.setTextColor(own ? BLUE : inherited ? 0xFF9A6B00 : SOFT);
         t.addView(st, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
@@ -788,8 +748,6 @@ public class ThemeBuilderActivity extends BaseFragment {
             if (!low.isEmpty()) {
                 TextView w = text(context, "\u26A0 " + tr("contrastLow") + " " + Contrast.format(low.get(0).ratio), 10, true);
                 w.setGravity(Gravity.CENTER);
-                w.setSingleLine(true);
-                w.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 w.setIncludeFontPadding(false);
                 w.setTextColor(0xFFB26A00);
                 t.addView(w, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 0));
@@ -874,8 +832,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         t.addView(pic, LayoutHelper.createLinear(54, 34));
         TextView lab = text(context, label, 12, false);
         lab.setGravity(Gravity.CENTER);
-        lab.setMaxLines(3);
-        lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
         lab.setLineSpacing(0, 1.05f);
         lab.setIncludeFontPadding(false);
         t.addView(lab, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 0));
@@ -974,9 +930,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             t.addView(tv, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34));
         }
         TextView lab = text(context, label, 12, false);
-        lab.setGravity(Gravity.CENTER); // wraps to at most 3 lines, then ends in "..."; the tile is wide enough for most names whole
-        lab.setMaxLines(3);
-        lab.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        lab.setGravity(Gravity.CENTER); // wraps over as many lines as the name needs
         lab.setLineSpacing(0, 1.05f);
         lab.setIncludeFontPadding(false);
         t.addView(lab, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 6, 0, 0));
@@ -1095,15 +1049,10 @@ public class ThemeBuilderActivity extends BaseFragment {
         sheet.setBackground(bg);
         sheet.setElevation(AndroidUtilities.dp(10));
 
-        // header: drag handle, name and place of the selected part, a menu for reset / copy / paste
+        // header: name and place of the selected part, a menu for reset / copy / paste
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.VERTICAL);
         header.setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(6));
-        View handle = new View(context);
-        handle.setBackground(shape(0xFFD5D8DD, 2, 0));
-        if (!wide) {
-            header.addView(handle, LayoutHelper.createLinear(36, 4, Gravity.CENTER_HORIZONTAL, 0, 0, 10, 0));
-        }
         LinearLayout titleRow = new LinearLayout(context);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -1142,11 +1091,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         titleRow.addView(closeBtn, LayoutHelper.createLinear(36, 36, 4, 0, 6, 0));
         header.addView(titleRow);
         sheet.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        attachSheetDrag(handle);
-        // the drag target is the handle's whole top strip, not the 4dp pill
-        if (!wide) {
-            handle.setPadding(0, AndroidUtilities.dp(14), 0, AndroidUtilities.dp(14));
-        }
         sectionScroll = new HorizontalScrollView(context);
         sectionScroll.setHorizontalScrollBarEnabled(false);
         sectionRow = new LinearLayout(context);
@@ -1169,37 +1113,35 @@ public class ThemeBuilderActivity extends BaseFragment {
         tileRow.setOrientation(LinearLayout.HORIZONTAL);
         tileRow.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(4), AndroidUtilities.dp(10), AndroidUtilities.dp(14));
         tileScroll.addView(tileRow, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
-        // sideways for the row, and a vertical scroll around it as a safety net when a very small window cannot show a whole tile
-        tileVScroll = new ScrollView(context);
-        tileVScroll.setVerticalScrollBarEnabled(false);
-        tileVScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        tileVScroll.addView(tileScroll, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
-        sheet.addView(tileVScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
+        // the row scrolls sideways only; the sheet is as tall as the header, chips and this row need
+        sheet.addView(tileScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         if (!wide) {
             inspScroll.setVisibility(View.GONE);
         } else {
-            tileVScroll.setVisibility(View.GONE);
+            tileScroll.setVisibility(View.GONE);
         }
 
         if (!wide) {
-            // keyboard / rotation: the window gets shorter, so the sheet height is worked out again from what is left
-            root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (b - t != ob - ot && sheet != null && sheet.getVisibility() == View.VISIBLE && inspecting) {
-                    setSheetHeight(sheetHeightFor(sheetState));
+            // the sheet's height comes from its content; the phone's room follows whatever height it ends up with
+            sheet.addOnLayoutChangeListener((v, l, t, r, b2, ol, ot, or, ob) -> {
+                if (b2 - t != ob - ot) {
+                    syncCanvasToSheet();
+                }
+            });
+            canvasArea.addOnLayoutChangeListener((v, l, t, r, b2, ol, ot, or, ob) -> {
+                if (b2 - t != ob - ot) {
+                    fitCanvas(false);
                 }
             });
         }
         if (wide) {
             root.addView(sheet, LayoutHelper.createFrame(PANEL_DP, LayoutHelper.MATCH_PARENT, Gravity.END | Gravity.TOP));
         } else {
-            root.addView(sheet, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.BOTTOM));
+            root.addView(sheet, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
         }
     }
 
     private static final int IDLE_DP = 72;
-    /** Collapsed keeps the phone in view (header, group chips and one row of tiles); expanded gives room for every control. */
-    private static final int SHEET_DP = 204;
-    private static final float EXPANDED_FRACTION = 0.62f;
     /** The five colours a beginner changes, what each one touches in the app, and the parts of the phone to light up. */
     private static final String[] CHIP_PATHS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary", "components.appBar.background"};
     private static final String[][] CHIP_PARTS = {
@@ -1211,118 +1153,17 @@ public class ThemeBuilderActivity extends BaseFragment {
     private String quickPath;
     private String group; // the inspector group chip that is open: a StudioModel.Section name or "RECENT"
 
-    /** The room the sheet may use: what is left of the screen, so an open keyboard (the window resizes) never pushes it off. */
-    private int roomPx() {
-        int h = root != null && root.getHeight() > 0 ? root.getHeight() : AndroidUtilities.displaySize.y;
-        return h;
-    }
-
-    private int collapsedPx() {
-        int base = Math.min(AndroidUtilities.dp(SHEET_DP), (int) (roomPx() * 0.55f));
-        int chrome = sheetChromePx(), tiles = tilesNeededPx();
-        if (chrome > 0 && tiles > 0) {
-            // whole tiles, but never more than half the window, so the phone stays in view
-            return Math.max(base, Math.min(chrome + tiles, (int) (roomPx() * 0.5f)));
-        }
-        return base;
-    }
-
-    private int expandedPx() {
-        int wanted = Math.max((int) (roomPx() * EXPANDED_FRACTION), AndroidUtilities.dp(SHEET_DP + 120));
-        return Math.max(collapsedPx(), Math.min(wanted, (int) (roomPx() * 0.9f)));
-    }
-
-    private int sheetHeightFor(int state) {
-        return state >= 1 ? expandedPx() : collapsedPx();
-    }
-
-    /** Drags the handle area between the collapsed and expanded heights; a tap on it toggles. */
-    private void attachSheetDrag(View handleArea) {
-        final int slop = android.view.ViewConfiguration.get(handleArea.getContext()).getScaledTouchSlop();
-        handleArea.setOnTouchListener(new View.OnTouchListener() {
-            private float downY;
-            private int downHeight;
-            private boolean dragged;
-
-            @Override
-            public boolean onTouch(View v, android.view.MotionEvent ev) {
-                if (wide || sheet == null) {
-                    return false;
-                }
-                switch (ev.getActionMasked()) {
-                    case android.view.MotionEvent.ACTION_DOWN:
-                        if (sheetAnim != null) {
-                            sheetAnim.cancel();
-                        }
-                        downY = ev.getRawY();
-                        downHeight = sheet.getLayoutParams().height;
-                        dragged = false;
-                        return true;
-                    case android.view.MotionEvent.ACTION_MOVE: {
-                        float dy = downY - ev.getRawY();
-                        if (!dragged && Math.abs(dy) > slop) {
-                            dragged = true;
-                        }
-                        if (dragged) {
-                            setSheetHeight(Math.max(collapsedPx(), Math.min(expandedPx(), downHeight + Math.round(dy))));
-                        }
-                        return true;
-                    }
-                    case android.view.MotionEvent.ACTION_UP:
-                    case android.view.MotionEvent.ACTION_CANCEL: {
-                        int now = sheet.getLayoutParams().height;
-                        int target;
-                        if (!dragged) {
-                            target = sheetState >= 1 ? 0 : 1; // a tap toggles
-                        } else {
-                            int moved = now - downHeight;
-                            target = Math.abs(moved) > slop * 3 ? (moved > 0 ? 1 : 0) : (now > (collapsedPx() + expandedPx()) / 2 ? 1 : 0);
-                        }
-                        setSheetState(target, true);
-                        return true;
-                    }
-                    default:
-                        return false;
-                }
-            }
-        });
-    }
-
-    private void setSheetHeight(int px) {
-        if (wide || sheet == null) {
+    /** The phone's bottom margin follows the sheet's measured height (or the idle bar's). Only writes when the value changes, so it cannot loop. */
+    private void syncCanvasToSheet() {
+        if (wide || sheet == null || canvasArea == null) {
             return;
         }
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) sheet.getLayoutParams();
-        lp.height = px;
-        sheet.setLayoutParams(lp);
+        int want = sheetAllowed() && inspecting && sheet.getVisibility() == View.VISIBLE ? sheet.getHeight() : editMode ? AndroidUtilities.dp(IDLE_DP) : 0;
         LinearLayout.LayoutParams cp = (LinearLayout.LayoutParams) canvasArea.getLayoutParams();
-        cp.bottomMargin = sheetAllowed() && inspecting ? px : editMode ? AndroidUtilities.dp(IDLE_DP) : 0;
-        canvasArea.setLayoutParams(cp);
-    }
-
-    private void setSheetState(int state, boolean animate) {
-        sheetState = state;
-        if (wide) {
-            return;
+        if (cp.bottomMargin != want) {
+            cp.bottomMargin = want;
+            canvasArea.setLayoutParams(cp);
         }
-        final int target = sheetHeightFor(state);
-        if (sheetAnim != null) {
-            sheetAnim.cancel();
-        }
-        if (!animate || sheet.getLayoutParams().height <= 0) {
-            setSheetHeight(target);
-            return;
-        }
-        sheetAnim = android.animation.ValueAnimator.ofInt(sheet.getLayoutParams().height, target);
-        sheetAnim.setDuration(180);
-        sheetAnim.addUpdateListener(a -> setSheetHeight((Integer) a.getAnimatedValue()));
-        sheetAnim.addListener(new android.animation.AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(android.animation.Animator animation) {
-                fitCanvas(false); // the phone is fitted above the sheet at its final height
-            }
-        });
-        sheetAnim.start();
     }
 
     /** Shows the right bottom element: nothing in Preview mode, the 3-tab bar when idle, the inspector when a part is open. */
@@ -1337,11 +1178,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         sheet.setVisibility(showSheet ? View.VISIBLE : View.GONE);
         idleBar.setVisibility(editMode && !inspecting ? View.VISIBLE : View.GONE);
         if (!wide) {
-            if (inspecting) {
-                setSheetState(Math.max(sheetState, 0), animate);
-            } else {
-                setSheetHeight(sheetHeightFor(0)); // keeps the canvas margin right for the idle bar
-            }
+            syncCanvasToSheet();
         } else {
             LinearLayout.LayoutParams cp = (LinearLayout.LayoutParams) canvasArea.getLayoutParams();
             cp.bottomMargin = editMode && !inspecting ? AndroidUtilities.dp(IDLE_DP) : 0;
@@ -2250,7 +2087,6 @@ public class ThemeBuilderActivity extends BaseFragment {
                 t.setOnClickListener(v -> {
                     dlg[0].dismiss();
                     onPicked(pick);
-                    setSheetState(Math.max(sheetState, 1), true);
                 });
                 results.addView(t);
                 shown++;
@@ -2373,7 +2209,6 @@ public class ThemeBuilderActivity extends BaseFragment {
         focusPath = path;
         inspecting = true;
         globalPanel = false;
-        setSheetState(2, true);
         applySheet(true);
         refreshAll();
     }
