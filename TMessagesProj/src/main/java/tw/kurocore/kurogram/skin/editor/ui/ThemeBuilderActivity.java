@@ -251,6 +251,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         }
         lookItem = more.addSubItem(21, tr("look"));
         more.addSubItem(23, tr("sidemenu"));
+        more.addSubItem(99, "Glass cap (spike test)"); // SPIKE: glass-spike branch only
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -292,6 +293,15 @@ public class ThemeBuilderActivity extends BaseFragment {
                         break;
                     case 21:
                         lookDialog();
+                        break;
+                    case 99:
+                        // SPIKE: tests the preview-only cap; nothing is saved and the user's blur settings are never touched
+                        if (realHost == null) {
+                            Toast.makeText(getParentActivity(), "No real screen is hosted here, so there is nothing to cap.", Toast.LENGTH_SHORT).show();
+                        } else {
+                            boolean capped = realHost.toggleGlassCap();
+                            Toast.makeText(getParentActivity(), capped ? "Glass cap ON: blur forced off in this preview" : "Glass cap OFF: your own blur setting applies", Toast.LENGTH_SHORT).show();
+                        }
                         break;
                     case 23:
                         // the side menu belongs to Chats: look at it from there and come back

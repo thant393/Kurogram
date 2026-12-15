@@ -201,6 +201,17 @@ final class RealScreenHost extends FrameLayout {
         logGlass("cap-set blur=" + blurAllowed + " liquid=" + liquidAllowed);
     }
 
+    /** SPIKE debug trigger: flips the preview cap (blur and liquid glass forced off for this preview only). Returns true when the cap is now on. */
+    boolean toggleGlassCap() {
+        if (glassCapped) {
+            clearGlassCap();
+            logGlass("cap-cleared-by-trigger");
+            return false;
+        }
+        setGlassCap(false, false);
+        return true;
+    }
+
     private void clearGlassCap() {
         if (glassCapped) {
             glassCapped = false;
