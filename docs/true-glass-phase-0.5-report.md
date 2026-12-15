@@ -119,3 +119,11 @@ Not traced: whether `GlassEngine` instances keep references to a released fragme
 ## 10. Go / No-Go for Phase 1
 
 **NO-GO (insufficient evidence).** Phase 1 changes (schema, validation, backend) would be built on the unproven assumption that hosted screens render and capture glass correctly under a scaled phone view. Run section 9 first. If it passes, Phase 1 can start with these corrections to the Phase 0 plan: (1) a single combined blur-allowed predicate instead of `GlassEngine` settings alone; (2) the preview cap only for simulating off, not for forcing on; (3) re-apply the cap on resume if it is used.
+
+## 11. Addendum: build with the debug trigger (2026-12-15)
+
+Branch `glass-spike`, commit `c363e272` (spike + "Glass cap (spike test)" item in the Studio's menu + the hide/show fix from `studio-sheet-statusbar` `470020e4`).
+- Release build (`Kurogram Debug Build` #186, run 49464003407, `armeabi-v7a`): **success**, artifact `Kurogram-13.2.2-7303-armeabi-v7a.apk` (44,396,153 bytes).
+- `Quick check` run 49464006671 failed because Maven Central answered **HTTP 429 (Too Many Requests)** while Gradle resolved `kotlin-gradle-plugin` (infrastructure, not code). It was re-run. The release build that compiled the same commit succeeded.
+- Still **no runtime result**: all six device checks in section 9 remain NOT TESTED. The cap toggle is in the "⋮" menu, item "Glass cap (spike test)".
+
