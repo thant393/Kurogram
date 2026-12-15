@@ -115,6 +115,7 @@ public class ThemeBuilderActivity extends BaseFragment {
     private boolean inspecting;   // a part (or the global colours) is open in the inspector; otherwise the 3-tab bar shows
     private boolean globalPanel;  // the inspector shows only the quick global colours
     private static final String[] GLOBAL_COLORS = {"tokens.colors.accent", "tokens.colors.background", "tokens.colors.surface", "tokens.colors.textPrimary"};
+    private boolean failedByDraft;           // the scene's real preview was refused because of what the draft says (not because the screen cannot be hosted): the next edit tries again
     private String failedScene;              // a scene whose real preview could not be shown (or has none); it is drawn instead, only as a safety net
     private NativeSelectionLayer nativeLayer;
     private TextView readItem, lookItem; // entries of the three-dots menu whose words change
@@ -2815,6 +2816,12 @@ public class ThemeBuilderActivity extends BaseFragment {
     private Runnable pickerRefresh; // redraws the open picker so the chosen option is marked at once
 
     private void changed(boolean rebuildPanel) {
+        if (failedByDraft && failedScene != null) {
+            // the draft was refused earlier; every edit (and undo) is a new chance for the real screen to come back
+            failedByDraft = false;
+            failedScene = null;
+            syncReal();
+        }
         if (pickerRefresh != null) {
             pickerRefresh.run();
         }
@@ -2900,6 +2907,7 @@ public class ThemeBuilderActivity extends BaseFragment {
             } catch (Throwable t) {
                 dropReal();
                 failedScene = session.scene();
+                failedByDraft = false;
                 endLive();
                 Toast.makeText(getParentActivity(), "Real screen preview isn't available here.", Toast.LENGTH_SHORT).show();
             }
@@ -2982,6 +2990,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         if (err != null) {
             live = false;
             failedScene = session.scene(); // never leave a half-shown preview or a dead page: this scene is drawn instead
+            failedByDraft = true;
             if (getParentActivity() != null) {
                 Toast.makeText(getParentActivity(), tr("invalid") + err, Toast.LENGTH_LONG).show();
             }

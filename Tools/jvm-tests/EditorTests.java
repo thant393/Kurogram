@@ -423,6 +423,16 @@ public class EditorTests {
             check(StudioModel.isOff(stu, "chatList.folders"), "folders hidden by the eye");
             StudioModel.toggle(stu, "chatList.folders");
             check(!StudioModel.isOff(stu, "chatList.folders"), "folders shown again");
+            check(!stu.draft.toJson().contains("\"layout\""), "hide then show leaves no empty layout containers behind");
+            check(!stu.isDirty(), "hide then show is not an edit");
+            StudioModel.toggle(stu, "chatList.storyRail");
+            check(stu.draft.toJson().contains("\"storyRail\""), "hidden story row is written");
+            stu.draft.undo();
+            check(!stu.draft.toJson().contains("\"layout\""), "undo of the hide leaves nothing behind either");
+            stu.draft.redo();
+            check(StudioModel.isOff(stu, "chatList.storyRail"), "redo hides it again");
+            StudioModel.toggle(stu, "chatList.storyRail");
+            check(!stu.draft.toJson().contains("\"layout\"") && !stu.isDirty(), "back to a clean draft after redo and show");
             check(StudioModel.kindOf("chatRow.badge") == StudioModel.Kind.BADGE, "badge is a badge");
             check(StudioModel.kindOf("chatList.storyAvatar") == StudioModel.Kind.AVATAR, "story avatar is an avatar");
             check(StudioModel.kindOf("chatRow.title") == StudioModel.Kind.TEXT, "title is text");

@@ -113,7 +113,7 @@ public final class LayoutSpec {
             JSONObject root = new JSONObject(skinJson);
             JSONObject section = root.optJSONObject("layout");
             // v1 skins use "layout" for something else; "classic" (or an empty section) means Telegram's own layout.
-            if (root.optInt("schemaVersion", 1) < 2 || section == null || section.length() == 0) {
+            if (root.optInt("schemaVersion", 1) < 2 || section == null || !hasValue(section)) {
                 return null;
             }
             JSONObject wrapper = new JSONObject(section.toString());
@@ -127,6 +127,18 @@ public final class LayoutSpec {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** True when the section holds at least one actual value; containers with nothing inside ({"chatList":{"folders":{}}}) are not a layout. */
+    private static boolean hasValue(JSONObject o) {
+        java.util.Iterator<String> keys = o.keys();
+        while (keys.hasNext()) {
+            Object v = o.opt(keys.next());
+            if (v instanceof JSONObject ? hasValue((JSONObject) v) : v != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static LayoutSpec parse(String json) {

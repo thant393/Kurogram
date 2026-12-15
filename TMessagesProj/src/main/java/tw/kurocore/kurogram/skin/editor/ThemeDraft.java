@@ -208,7 +208,7 @@ public final class ThemeDraft {
             return null; // no change, no history entry
         }
         if (value == ABSENT) {
-            parent.remove(leaf);
+            removeAt(path);
         } else {
             parent.put(leaf, value);
         }
@@ -322,6 +322,33 @@ public final class ThemeDraft {
         Map<String, Object> p = parentOf(path, false);
         if (p != null) {
             p.remove(path.substring(path.lastIndexOf('.') + 1));
+            pruneEmptyParents(path);
+        }
+    }
+
+    /**
+     * Removing a setting must not leave the containers it sat in behind as empty {}: a theme whose "layout" holds only
+     * {"chatList":{"storyRail":{}}} is not "no layout" and not a layout either (the engine rejects it as "Layout sets nothing"),
+     * and the draft would look edited after a hide and show again.
+     */
+    private void pruneEmptyParents(String path) {
+        String[] parts = path.split("\\.");
+        for (int depth = parts.length - 1; depth >= 1; depth--) {
+            StringBuilder container = new StringBuilder();
+            for (int i = 0; i < depth; i++) {
+                container.append(i == 0 ? "" : ".").append(parts[i]);
+            }
+            Map<String, Object> p = parentOf(container.toString(), false);
+            if (p == null) {
+                return;
+            }
+            String key = parts[depth - 1];
+            Object v = p.get(key);
+            if (v instanceof Map && ((Map<?, ?>) v).isEmpty()) {
+                p.remove(key);
+            } else {
+                return;
+            }
         }
     }
 
