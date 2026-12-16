@@ -135,6 +135,9 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(id == hideFloatingButtonRow ? KuroConfig.hideFloatingButton : id == hideSearchBarRow ? KuroConfig.hideSearchBar : KuroConfig.forceSnow);
             }
+            if (id == hideFloatingButtonRow) {
+                getNotificationCenter().postNotificationName(NotificationCenter.storiesEnabledUpdate);
+            }
             parentLayout.rebuildAllFragmentViews(false, false);
         } else if (id == formatTimeWithSecondsRow) {
             KuroConfig.toggleFormatTimeWithSeconds();
