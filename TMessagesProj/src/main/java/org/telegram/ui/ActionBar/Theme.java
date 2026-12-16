@@ -4611,7 +4611,7 @@ public class Theme {
     }
 
     public static boolean canStartHolidayAnimation() {
-        return canStartHolidayAnimation;
+        return canStartHolidayAnimation || tw.kurocore.kurogram.KuroConfig.forceSnow;
     }
 
     public static int getEventType() {

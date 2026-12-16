@@ -31,6 +31,9 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int tabletModeRow = rowId++;
 
     private final int hideStoriesRow = rowId++;
+    private final int hideFloatingButtonRow = rowId++;
+    private final int hideSearchBarRow = rowId++;
+    private final int forceSnowRow = rowId++;
     private final int mediaPreviewRow = rowId++;
     private final int miniSenderAvatarRow = rowId++;
 
@@ -47,6 +50,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(predictiveBackAnimationRow, LocaleController.getString(R.string.PredictiveBackAnimation)).slug("predictiveBackAnimation").setChecked(KuroConfig.predictiveBackAnimation));
         items.add(UItem.asCheck(gooeyAvatarAnimationRow, LocaleController.getString(R.string.GooeyAvatarAnimation)).slug("gooeyAvatarAnimation").setChecked(KuroConfig.gooeyAvatarAnimation));
         items.add(UItem.asCheck(formatTimeWithSecondsRow, LocaleController.getString(R.string.FormatWithSeconds)).slug("formatTimeWithSeconds").setChecked(KuroConfig.formatTimeWithSeconds));
+        items.add(UItem.asCheck(forceSnowRow, LocaleController.getString(R.string.ForceSnow), LocaleController.getString(R.string.ForceSnowInfo)).slug("forceSnow").setChecked(KuroConfig.forceSnow));
         items.add(UItem.asCheck(disableNumberRoundingRow, LocaleController.getString(R.string.DisableNumberRounding), "4.8K -> 4777").slug("disableNumberRounding").setChecked(KuroConfig.disableNumberRounding));
         items.add(UItem.asCheck(hideBottomNavigationBarRow, LocaleController.getString(R.string.HideBottomNavigationBar)).setChecked(KuroConfig.hideBottomNavigationBar).slug("hideBottomNavigationBar"));
         items.add(TextSettingsCellFactory.of(tabletModeRow, LocaleController.getString(R.string.TabletMode), switch (KuroConfig.tabletMode) {
@@ -58,6 +62,8 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.SavedDialogsTab)));
         items.add(UItem.asCheck(hideStoriesRow, LocaleController.getString(R.string.HideStories)).slug("hideStories").setChecked(KuroConfig.hideStories));
+        items.add(UItem.asCheck(hideFloatingButtonRow, LocaleController.getString(R.string.HideFloatingButton)).slug("hideFloatingButton").setChecked(KuroConfig.hideFloatingButton));
+        items.add(UItem.asCheck(hideSearchBarRow, LocaleController.getString(R.string.HideSearchBar), LocaleController.getString(R.string.HideSearchBarInfo)).slug("hideSearchBar").setChecked(KuroConfig.hideSearchBar));
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
         items.add(UItem.asShadow(null));
@@ -118,6 +124,18 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 ((TextCheckCell) view).setChecked(KuroConfig.hideStories);
             }
             getNotificationCenter().postNotificationName(NotificationCenter.storiesEnabledUpdate);
+        } else if (id == hideFloatingButtonRow || id == hideSearchBarRow || id == forceSnowRow) {
+            if (id == hideFloatingButtonRow) {
+                KuroConfig.toggleHideFloatingButton();
+            } else if (id == hideSearchBarRow) {
+                KuroConfig.toggleHideSearchBar();
+            } else {
+                KuroConfig.toggleForceSnow();
+            }
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(id == hideFloatingButtonRow ? KuroConfig.hideFloatingButton : id == hideSearchBarRow ? KuroConfig.hideSearchBar : KuroConfig.forceSnow);
+            }
+            parentLayout.rebuildAllFragmentViews(false, false);
         } else if (id == formatTimeWithSecondsRow) {
             KuroConfig.toggleFormatTimeWithSeconds();
             if (view instanceof TextCheckCell) {

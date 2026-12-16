@@ -315,7 +315,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     /** A layout pack can drop the always-visible "Search chats" field; search then lives behind the header icon. */
     private boolean searchFieldHidden() {
-        return !tw.kurocore.kurogram.layout.LayoutManager.get().spec().boolValue("chatList.searchBar", true) && hasMainTabs;
+        // hidden by the theme's layout (chatList.searchBar) or by the person's own switch in Appearance; the person's switch wins
+        return (!tw.kurocore.kurogram.layout.LayoutManager.get().spec().boolValue("chatList.searchBar", true) || tw.kurocore.kurogram.KuroConfig.hideSearchBar) && hasMainTabs;
     }
 
     private int searchFieldHeightDp() {
@@ -8959,7 +8960,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateFloatingButtonVisibility(boolean animated) {
-        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
+        final boolean isVisible = !(tw.kurocore.kurogram.KuroConfig.hideFloatingButton || onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
 
         if (floatingButton3 != null) {
             floatingButton3.setButtonVisible(isVisible, animated);

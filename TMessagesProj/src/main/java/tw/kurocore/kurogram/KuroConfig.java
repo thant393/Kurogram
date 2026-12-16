@@ -100,6 +100,9 @@ public class KuroConfig {
     public static boolean hideChannelBottomButtons = false;
     public static boolean hideKeyboardOnChatScroll = false;
     public static boolean hideStories = false;
+    public static boolean hideFloatingButton = false;
+    public static boolean hideSearchBar = false;
+    public static boolean forceSnow = false;
     public static boolean hideTimeOnSticker = false;
     public static boolean ignoreBlocked = false;
     public static boolean ignoreContentRestriction = false;
@@ -206,6 +209,9 @@ public class KuroConfig {
             hideChannelBottomButtons = preferences.getBoolean("hideChannelBottomButtons", false);
             hideKeyboardOnChatScroll = preferences.getBoolean("hideKeyboardOnChatScroll", false);
             hideStories = preferences.getBoolean("hideStories", false);
+            hideFloatingButton = preferences.getBoolean("hideFloatingButton", false);
+            hideSearchBar = preferences.getBoolean("hideSearchBar", false);
+            forceSnow = preferences.getBoolean("forceSnow", false);
             hideTimeOnSticker = preferences.getBoolean("hideTimeOnSticker", false);
             ignoreBlocked = preferences.getBoolean("ignoreBlocked2", false);
             ignoreContentRestriction = preferences.getBoolean("ignoreContentRestriction", false);
@@ -369,6 +375,15 @@ public class KuroConfig {
         }
         if (preferences.contains("hideStories")) {
             object.addProperty("hideStories", preferences.getBoolean("hideStories", false));
+        }
+        if (preferences.contains("hideFloatingButton")) {
+            object.addProperty("hideFloatingButton", preferences.getBoolean("hideFloatingButton", false));
+        }
+        if (preferences.contains("hideSearchBar")) {
+            object.addProperty("hideSearchBar", preferences.getBoolean("hideSearchBar", false));
+        }
+        if (preferences.contains("forceSnow")) {
+            object.addProperty("forceSnow", preferences.getBoolean("forceSnow", false));
         }
         if (preferences.contains("hideTimeOnSticker")) {
             object.addProperty("hideTimeOnSticker", preferences.getBoolean("hideTimeOnSticker", false));
@@ -629,6 +644,15 @@ public class KuroConfig {
         }
         if (object.has("hideStories")) {
             editor.putBoolean("hideStories", object.get("hideStories").getAsBoolean());
+        }
+        if (object.has("hideFloatingButton")) {
+            editor.putBoolean("hideFloatingButton", object.get("hideFloatingButton").getAsBoolean());
+        }
+        if (object.has("hideSearchBar")) {
+            editor.putBoolean("hideSearchBar", object.get("hideSearchBar").getAsBoolean());
+        }
+        if (object.has("forceSnow")) {
+            editor.putBoolean("forceSnow", object.get("forceSnow").getAsBoolean());
         }
         if (object.has("hideTimeOnSticker")) {
             editor.putBoolean("hideTimeOnSticker", object.get("hideTimeOnSticker").getAsBoolean());
@@ -943,6 +967,21 @@ public class KuroConfig {
     public static void toggleHideKeyboardOnChatScroll() {
         hideKeyboardOnChatScroll = !hideKeyboardOnChatScroll;
         preferences.edit().putBoolean("hideKeyboardOnChatScroll", hideKeyboardOnChatScroll).apply();
+    }
+
+    public static void toggleHideFloatingButton() {
+        hideFloatingButton = !hideFloatingButton;
+        preferences.edit().putBoolean("hideFloatingButton", hideFloatingButton).apply();
+    }
+
+    public static void toggleHideSearchBar() {
+        hideSearchBar = !hideSearchBar;
+        preferences.edit().putBoolean("hideSearchBar", hideSearchBar).apply();
+    }
+
+    public static void toggleForceSnow() {
+        forceSnow = !forceSnow;
+        preferences.edit().putBoolean("forceSnow", forceSnow).apply();
     }
 
     public static void toggleHideStories() {
