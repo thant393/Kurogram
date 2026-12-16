@@ -103,6 +103,8 @@ public class KuroConfig {
     public static boolean hideFloatingButton = false;
     public static boolean hideSearchBar = false;
     public static boolean forceSnow = false;
+    public static boolean hideNavigationBarLabels = false;
+    public static float predictiveBackIntensity = 1f;
     public static boolean hideTimeOnSticker = false;
     public static boolean ignoreBlocked = false;
     public static boolean ignoreContentRestriction = false;
@@ -212,6 +214,8 @@ public class KuroConfig {
             hideFloatingButton = preferences.getBoolean("hideFloatingButton", false);
             hideSearchBar = preferences.getBoolean("hideSearchBar", false);
             forceSnow = preferences.getBoolean("forceSnow", false);
+            hideNavigationBarLabels = preferences.getBoolean("hideNavigationBarLabels", false);
+            predictiveBackIntensity = Math.max(0.25f, Math.min(2f, preferences.getFloat("predictiveBackIntensity", 1f)));
             hideTimeOnSticker = preferences.getBoolean("hideTimeOnSticker", false);
             ignoreBlocked = preferences.getBoolean("ignoreBlocked2", false);
             ignoreContentRestriction = preferences.getBoolean("ignoreContentRestriction", false);
@@ -384,6 +388,12 @@ public class KuroConfig {
         }
         if (preferences.contains("forceSnow")) {
             object.addProperty("forceSnow", preferences.getBoolean("forceSnow", false));
+        }
+        if (preferences.contains("hideNavigationBarLabels")) {
+            object.addProperty("hideNavigationBarLabels", preferences.getBoolean("hideNavigationBarLabels", false));
+        }
+        if (preferences.contains("predictiveBackIntensity")) {
+            object.addProperty("predictiveBackIntensity", preferences.getFloat("predictiveBackIntensity", 1f));
         }
         if (preferences.contains("hideTimeOnSticker")) {
             object.addProperty("hideTimeOnSticker", preferences.getBoolean("hideTimeOnSticker", false));
@@ -653,6 +663,12 @@ public class KuroConfig {
         }
         if (object.has("forceSnow")) {
             editor.putBoolean("forceSnow", object.get("forceSnow").getAsBoolean());
+        }
+        if (object.has("hideNavigationBarLabels")) {
+            editor.putBoolean("hideNavigationBarLabels", object.get("hideNavigationBarLabels").getAsBoolean());
+        }
+        if (object.has("predictiveBackIntensity")) {
+            editor.putFloat("predictiveBackIntensity", object.get("predictiveBackIntensity").getAsFloat());
         }
         if (object.has("hideTimeOnSticker")) {
             editor.putBoolean("hideTimeOnSticker", object.get("hideTimeOnSticker").getAsBoolean());
@@ -977,6 +993,16 @@ public class KuroConfig {
     public static void toggleHideSearchBar() {
         hideSearchBar = !hideSearchBar;
         preferences.edit().putBoolean("hideSearchBar", hideSearchBar).apply();
+    }
+
+    public static void toggleHideNavigationBarLabels() {
+        hideNavigationBarLabels = !hideNavigationBarLabels;
+        preferences.edit().putBoolean("hideNavigationBarLabels", hideNavigationBarLabels).apply();
+    }
+
+    public static void setPredictiveBackIntensity(float value) {
+        predictiveBackIntensity = Math.max(0.25f, Math.min(2f, value));
+        preferences.edit().putFloat("predictiveBackIntensity", predictiveBackIntensity).apply();
     }
 
     public static void toggleForceSnow() {

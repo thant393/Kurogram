@@ -34,6 +34,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int hideFloatingButtonRow = rowId++;
     private final int hideSearchBarRow = rowId++;
     private final int forceSnowRow = rowId++;
+    private final int hideNavigationBarLabelsRow = rowId++;
     private final int mediaPreviewRow = rowId++;
     private final int miniSenderAvatarRow = rowId++;
 
@@ -48,11 +49,27 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asHeader(LocaleController.getString(R.string.ChangeChannelNameColor2)));
         items.add(EmojiSetCellFactory.of(emojiSetsRow, LocaleController.getString(R.string.EmojiSets)).slug("emojiSets"));
         items.add(UItem.asCheck(predictiveBackAnimationRow, LocaleController.getString(R.string.PredictiveBackAnimation)).slug("predictiveBackAnimation").setChecked(KuroConfig.predictiveBackAnimation));
+        if (android.os.Build.VERSION.SDK_INT >= 34 && KuroConfig.predictiveBackAnimation) {
+            items.add(UItem.asHeader(LocaleController.getString(R.string.PredictiveBackIntensity)));
+            final float[] steps = {0.5f, 1f, 1.5f, 2f};
+            int chosen = 1;
+            for (int k = 0; k < steps.length; k++) {
+                if (Math.abs(steps[k] - KuroConfig.predictiveBackIntensity) < Math.abs(steps[chosen] - KuroConfig.predictiveBackIntensity)) {
+                    chosen = k;
+                }
+            }
+            items.add(UItem.asSlideView(new String[]{
+                    LocaleController.getString(R.string.PredictiveBackIntensityLow),
+                    LocaleController.getString(R.string.PredictiveBackIntensityDefault),
+                    LocaleController.getString(R.string.PredictiveBackIntensityHigh),
+                    LocaleController.getString(R.string.PredictiveBackIntensityMax)}, chosen, k -> KuroConfig.setPredictiveBackIntensity(steps[k])));
+        }
         items.add(UItem.asCheck(gooeyAvatarAnimationRow, LocaleController.getString(R.string.GooeyAvatarAnimation)).slug("gooeyAvatarAnimation").setChecked(KuroConfig.gooeyAvatarAnimation));
         items.add(UItem.asCheck(formatTimeWithSecondsRow, LocaleController.getString(R.string.FormatWithSeconds)).slug("formatTimeWithSeconds").setChecked(KuroConfig.formatTimeWithSeconds));
         items.add(UItem.asCheck(forceSnowRow, LocaleController.getString(R.string.ForceSnow), LocaleController.getString(R.string.ForceSnowInfo)).slug("forceSnow").setChecked(KuroConfig.forceSnow));
         items.add(UItem.asCheck(disableNumberRoundingRow, LocaleController.getString(R.string.DisableNumberRounding), "4.8K -> 4777").slug("disableNumberRounding").setChecked(KuroConfig.disableNumberRounding));
         items.add(UItem.asCheck(hideBottomNavigationBarRow, LocaleController.getString(R.string.HideBottomNavigationBar)).setChecked(KuroConfig.hideBottomNavigationBar).slug("hideBottomNavigationBar"));
+        items.add(UItem.asCheck(hideNavigationBarLabelsRow, LocaleController.getString(R.string.HideNavigationBarLabels)).slug("hideNavigationBarLabels").setChecked(KuroConfig.hideNavigationBarLabels));
         items.add(TextSettingsCellFactory.of(tabletModeRow, LocaleController.getString(R.string.TabletMode), switch (KuroConfig.tabletMode) {
             case KuroConfig.TABLET_AUTO -> LocaleController.getString(R.string.TabletModeAuto);
             case KuroConfig.TABLET_ENABLE -> LocaleController.getString(R.string.Enable);
@@ -172,6 +189,12 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 ((TextCheckCell) view).setChecked(KuroConfig.predictiveBackAnimation);
             }
             showRestartBulletin();
+        } else if (id == hideNavigationBarLabelsRow) {
+            KuroConfig.toggleHideNavigationBarLabels();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.hideNavigationBarLabels);
+            }
+            parentLayout.rebuildAllFragmentViews(false, false);
         } else if (id == hideBottomNavigationBarRow) {
             KuroConfig.toggleHideBottomNavigationBar();
             if (view instanceof TextCheckCell) {

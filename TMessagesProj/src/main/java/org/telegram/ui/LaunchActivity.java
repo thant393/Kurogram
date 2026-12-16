@@ -810,7 +810,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                             onBackStartedInternal(backEvent);
                         }
 
-                        final float fixedProgress = Math.max(0, progress - LAZY_START) / (1 - LAZY_START);
+                        final float fixedProgress = Math.min(1f, Math.max(0, progress - LAZY_START) / (1 - LAZY_START) * KuroConfig.predictiveBackIntensity);
 
                         if (AndroidUtilities.isTablet()) return;
                         if (actionBarLayout != null) {

@@ -492,7 +492,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             for (GlassTabView tab : styled) {
                 if (flatTabs || !pill) tab.setSkipDrawSelector(!pill);
                 if (labelSp > 0) tab.setTextSizeDp(labelSp);
-                if (!showLabels) tab.setLabelVisible(false);
+                if (!showLabels || KuroConfig.hideNavigationBarLabels) tab.setLabelVisible(false);
             }
             flatTabBorder = barSpec.boolValue("bottomTabs.border", true);
         }

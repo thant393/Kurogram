@@ -270,6 +270,12 @@
     <string name="HideFloatingButton">Hide Floating Button</string>
     <string name="HideSearchBar">Hide Search Bar</string>
     <string name="HideSearchBarInfo">The search bar is replaced by the search icon in the top bar. Works with the bottom tabs.</string>
+    <string name="HideNavigationBarLabels">Hide Labels</string>
+    <string name="PredictiveBackIntensity">Predictive Back Intensity</string>
+    <string name="PredictiveBackIntensityLow">Low</string>
+    <string name="PredictiveBackIntensityDefault">Default</string>
+    <string name="PredictiveBackIntensityHigh">High</string>
+    <string name="PredictiveBackIntensityMax">Max</string>
     <string name="ForceSnow">Force Snowflakes</string>
     <string name="ForceSnowInfo">Falling snowflakes will appear in the action bar, side menu, and chat backgrounds.</string>
     <string name="QuickForward">Use quick forward menu</string>
