@@ -12627,15 +12627,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (StoryRecorder.isVisible() || (getLastStoryViewer() != null && getLastStoryViewer().isFullyVisible())) {
             animated = false;
         }
-        boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
+        // a layout pack can switch the story row off (chatList.storyRail.enabled = false), the Theme Studio's eye on Stories
+        final boolean storyRailAllowed = tw.kurocore.kurogram.layout.LayoutManager.get().spec().boolValue("chatList.storyRail.enabled", true);
+        boolean onlySelfStories = !isArchive() && storyRailAllowed && getStoriesController().hasOnlySelfStories();
         boolean newVisibility;
         if (communityId != 0) {
             newVisibility = false;
         } else if (isArchive()) {
             newVisibility = !getStoriesController().getHiddenList().isEmpty();
         } else {
-            newVisibility = !onlySelfStories && getStoriesController().hasStories();
-            onlySelfStories = getStoriesController().hasOnlySelfStories();
+            newVisibility = storyRailAllowed && !onlySelfStories && getStoriesController().hasStories();
+            onlySelfStories = storyRailAllowed && getStoriesController().hasOnlySelfStories();
         }
 
         hasOnlySlefStories = onlySelfStories;

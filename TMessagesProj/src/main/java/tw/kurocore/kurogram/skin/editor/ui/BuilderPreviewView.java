@@ -207,23 +207,7 @@ public class BuilderPreviewView extends View {
                 if (out.contains(id)) {
                     continue;
                 }
-                int at = out.size();
-                int rank = tw.kurocore.kurogram.skin.editor.StudioModel.CHATS_ORDER.indexOf(id);
-                if (rank >= 0) {
-                    for (int i = 0; i < out.size(); i++) {
-                        if (tw.kurocore.kurogram.skin.editor.StudioModel.CHATS_ORDER.indexOf(out.get(i)) > rank) {
-                            at = i;
-                            break;
-                        }
-                    }
-                } else {
-                    for (int i = out.size() - 1; i >= 0; i--) {
-                        if (out.get(i).startsWith("chatRow")) {
-                            at = i + 1;
-                            break;
-                        }
-                    }
-                }
+                int at = tw.kurocore.kurogram.skin.editor.StudioModel.insertionIndex(out, id);
                 out.add(at, id);
             }
         }

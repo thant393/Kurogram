@@ -423,6 +423,16 @@ public class EditorTests {
             check(StudioModel.isOff(stu, "chatList.folders"), "folders hidden by the eye");
             StudioModel.toggle(stu, "chatList.folders");
             check(!StudioModel.isOff(stu, "chatList.folders"), "folders shown again");
+            check(!StudioModel.hasToggle("chatList.archiveRow"), "no eye on the archive row: the real list does not honour it");
+            {
+                java.util.List<String> shown = new java.util.ArrayList<>(java.util.Arrays.asList(
+                        "chatList.header", "chatList.search", "chatList.archiveRow", "chatRow.avatar", "chatRow.name", "bottomTabs"));
+                check(StudioModel.insertionIndex(shown, "chatList.folders") == 2, "hidden folders go before the archive row, not to the end");
+                shown.remove("chatList.archiveRow");
+                check(StudioModel.insertionIndex(shown, "chatList.folders") == 2, "hidden folders go right after the search bar when nothing later is drawn");
+                check(StudioModel.insertionIndex(shown, "chatList.storyRail") == 1, "hidden story row goes right after the header");
+                check(StudioModel.insertionIndex(shown, "chatRow.mute") == 4, "hidden mute goes after the chat rows");
+            }
             check(!stu.draft.toJson().contains("\"layout\""), "hide then show leaves no empty layout containers behind");
             check(!stu.isDirty(), "hide then show is not an edit");
             StudioModel.toggle(stu, "chatList.storyRail");

@@ -292,6 +292,35 @@ public final class StudioModel {
             "chatList.header", "chatList.storyRail", "chatList.storyAvatar", "chatList.storyCreate",
             "chatList.search", "chatList.folders", "chatList.archiveRow", "chatList.grid");
 
+    /**
+     * Where a hidden part goes in the list of parts on screen: before the first part that is drawn after it, else right after the
+     * last part that is drawn before it (so folder tabs hidden never fall to the bottom behind the chat rows), else at the end.
+     * A part that is not in CHATS_ORDER (a chat row, say) is skipped over when comparing.
+     */
+    public static int insertionIndex(java.util.List<String> shown, String id) {
+        int rank = CHATS_ORDER.indexOf(id);
+        if (rank < 0) {
+            for (int i = shown.size() - 1; i >= 0; i--) {
+                if (shown.get(i).startsWith("chatRow")) {
+                    return i + 1;
+                }
+            }
+            return shown.size();
+        }
+        for (int i = 0; i < shown.size(); i++) {
+            if (CHATS_ORDER.indexOf(shown.get(i)) > rank) {
+                return i;
+            }
+        }
+        for (int i = shown.size() - 1; i >= 0; i--) {
+            int r = CHATS_ORDER.indexOf(shown.get(i));
+            if (r >= 0 && r < rank) {
+                return i + 1;
+            }
+        }
+        return shown.size();
+    }
+
     /** {path, off value ("false" for a yes/no rule), kind: b = yes/no, t = text} of the rule that shows or hides a part, else null. */
     private static String[] toggleOf(String id) {
         switch (id) {
@@ -301,8 +330,7 @@ public final class StudioModel {
                 return new String[]{"layout.chatList.searchBar", "false", "b"};
             case "chatList.folders":
                 return new String[]{"layout.chatList.folders.style", "none", "t"};
-            case "chatList.archiveRow":
-                return new String[]{"layout.chatList.specialRows.archive", "hidden", "t"};
+            // no eye for the archive row: the real chat list does not read chatList.specialRows.archive yet (its scroll code counts the row)
             case "chatRow.mute":
                 return new String[]{"layout.chatList.row.badges.mute", "false", "b"};
             case "chatRow.checks":
@@ -346,7 +374,7 @@ public final class StudioModel {
     /** Ids of every part with its own rule that the draft has switched off. */
     public static java.util.List<String> switchedOff(EditorSession session) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        for (String id : new String[]{"chatList.storyRail", "chatList.search", "chatList.folders", "chatList.archiveRow", "chatRow.mute", "chatRow.checks"}) {
+        for (String id : new String[]{"chatList.storyRail", "chatList.search", "chatList.folders", "chatRow.mute", "chatRow.checks"}) {
             if (isOff(session, id)) {
                 out.add(id);
                 if ("chatList.storyRail".equals(id)) {
