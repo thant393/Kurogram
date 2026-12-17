@@ -107,6 +107,8 @@ public class KuroConfig {
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
     public static int tabCounterMode = 0;
+    /** Show the theme or wallpaper another person set for a chat. */
+    public static boolean customChatThemes = true;
     public static boolean sectionsSeparatedHeaders = false;
     /** 0 line (default), 1 hidden. */
     public static int dividerStyle = 0;
@@ -235,6 +237,7 @@ public class KuroConfig {
             sectionRadiusDp = Math.max(-1, Math.min(32, preferences.getInt("sectionRadiusDp", -1)));
             dividerStyle = Math.max(0, Math.min(1, preferences.getInt("dividerStyle", 0)));
             sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", false);
+            customChatThemes = preferences.getBoolean("customChatThemes", true);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -422,6 +425,9 @@ public class KuroConfig {
         }
         if (preferences.contains("sectionsSeparatedHeaders")) {
             object.addProperty("sectionsSeparatedHeaders", preferences.getBoolean("sectionsSeparatedHeaders", false));
+        }
+        if (preferences.contains("customChatThemes")) {
+            object.addProperty("customChatThemes", preferences.getBoolean("customChatThemes", true));
         }
         if (preferences.contains("tabCounterMode")) {
             object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
@@ -727,6 +733,9 @@ public class KuroConfig {
         }
         if (object.has("sectionsSeparatedHeaders")) {
             editor.putBoolean("sectionsSeparatedHeaders", object.get("sectionsSeparatedHeaders").getAsBoolean());
+        }
+        if (object.has("customChatThemes")) {
+            editor.putBoolean("customChatThemes", object.get("customChatThemes").getAsBoolean());
         }
         if (object.has("tabCounterMode")) {
             editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
@@ -1198,6 +1207,11 @@ public class KuroConfig {
         sectionsSeparatedHeaders = isolatedBools[8];
         isolatedInts = null;
         isolatedBools = null;
+    }
+
+    public static void toggleCustomChatThemes() {
+        customChatThemes = !customChatThemes;
+        preferences.edit().putBoolean("customChatThemes", customChatThemes).apply();
     }
 
     public static void toggleCenterTitle() {

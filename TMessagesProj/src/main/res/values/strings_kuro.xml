@@ -300,6 +300,8 @@
     <string name="DividerStyleLine">Line</string>
     <string name="DividerStyleHidden">Hidden</string>
     <string name="SeparateHeaders">Separate Headers</string>
+    <string name="CustomChatThemes">Custom Themes in Chats</string>
+    <string name="CustomChatThemesInfo">Show the theme or wallpaper the other person set for a chat. Turn off to always see your own.</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>

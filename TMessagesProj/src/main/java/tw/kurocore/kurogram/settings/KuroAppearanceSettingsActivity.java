@@ -37,6 +37,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int centerTitleRow = rowId++;
     private final int titleTextRow = rowId++;
     private final int tabCounterRow = rowId++;
+    private final int customChatThemesRow = rowId++;
     private final int separateHeadersRow = rowId++;
     private final int dividerStyleRow = rowId++;
     private final int hideStatusRow = rowId++;
@@ -108,6 +109,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             items.add(UItem.asCheck(hideStatusRow, LocaleController.getString(R.string.HideActionBarStatus)).slug("hideActionBarStatus").setChecked(KuroConfig.hideActionBarStatus));
         }
         items.add(UItem.asCheck(separateHeadersRow, LocaleController.getString(R.string.SeparateHeaders)).slug("separateHeaders").setChecked(KuroConfig.sectionsSeparatedHeaders));
+        items.add(UItem.asCheck(customChatThemesRow, LocaleController.getString(R.string.CustomChatThemes), LocaleController.getString(R.string.CustomChatThemesInfo)).slug("customChatThemes").setChecked(KuroConfig.customChatThemes));
         items.add(TextSettingsCellFactory.of(dividerStyleRow, LocaleController.getString(R.string.DividerStyle), LocaleController.getString(KuroConfig.dividerStyle == 1 ? R.string.DividerStyleHidden : R.string.DividerStyleLine)).slug("dividerStyle"));
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
@@ -234,6 +236,11 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             KuroConfig.toggleHideActionBarStatus();
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(KuroConfig.hideActionBarStatus);
+            }
+        } else if (id == customChatThemesRow) {
+            KuroConfig.toggleCustomChatThemes();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.customChatThemes);
             }
         } else if (id == separateHeadersRow) {
             KuroConfig.toggleSectionsSeparatedHeaders();

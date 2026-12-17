@@ -45359,6 +45359,9 @@ public class ChatActivity extends BaseFragment implements
         }
 
         private void setupChatTheme(EmojiThemes chatTheme, TLRPC.WallPaper wallPaper, boolean withAnimation, boolean createNewResources) {
+            if (!tw.kurocore.kurogram.KuroConfig.customChatThemes) {
+                return;
+            }
             if (parentThemeDelegate != null) return;
 
             this.chatTheme = chatTheme;
