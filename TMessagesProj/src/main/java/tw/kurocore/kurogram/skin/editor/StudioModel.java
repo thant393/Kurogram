@@ -366,7 +366,13 @@ public final class StudioModel {
             return null;
         }
         if (isOff(session, id)) {
-            return session.unsetValue(t[0]);
+            String refused = session.unsetValue(t[0]);
+            // the part can be off because the theme underneath says so; dropping the draft's own rule then changes nothing,
+            // so write an explicit "on" for a yes/no rule
+            if (refused == null && "b".equals(t[2]) && isOff(session, id)) {
+                return session.setValue(t[0], Boolean.TRUE);
+            }
+            return refused;
         }
         return session.setValue(t[0], "b".equals(t[2]) ? (Object) Boolean.FALSE : t[1]);
     }
