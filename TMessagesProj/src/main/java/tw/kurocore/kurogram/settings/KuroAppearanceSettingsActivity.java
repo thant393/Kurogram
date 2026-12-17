@@ -36,6 +36,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int forceSnowRow = rowId++;
     private final int centerTitleRow = rowId++;
     private final int titleTextRow = rowId++;
+    private final int tabCounterRow = rowId++;
     private final int appNavigationRow = rowId++;
     private final int hideNavigationBarLabelsRow = rowId++;
     private final int mediaPreviewRow = rowId++;
@@ -87,6 +88,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(hideFloatingButtonRow, LocaleController.getString(R.string.HideFloatingButton)).slug("hideFloatingButton").setChecked(KuroConfig.hideFloatingButton));
         items.add(UItem.asCheck(hideSearchBarRow, LocaleController.getString(R.string.HideSearchBar), LocaleController.getString(R.string.HideSearchBarInfo)).slug("hideSearchBar").setChecked(KuroConfig.hideSearchBar));
         items.add(TextSettingsCellFactory.of(titleTextRow, LocaleController.getString(R.string.TitleText), new String[]{LocaleController.getString(R.string.TitleTextApp), LocaleController.getString(R.string.TitleTextUsername), LocaleController.getString(R.string.TitleTextAccount), LocaleController.getString(R.string.TitleTextFolder)}[KuroConfig.titleText]).slug("titleText"));
+        items.add(TextSettingsCellFactory.of(tabCounterRow, LocaleController.getString(R.string.TabCounter), new String[]{LocaleController.getString(R.string.TabCounterAll), LocaleController.getString(R.string.TabCounterUnmuted), LocaleController.getString(R.string.TabCounterOff)}[KuroConfig.tabCounterMode]).slug("tabCounter"));
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
         items.add(UItem.asShadow(null));
@@ -207,6 +209,15 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 KuroConfig.setTitleText(i);
                 listView.adapter.notifyItemChanged(position, PARTIAL);
                 parentLayout.rebuildAllFragmentViews(false, false);
+            });
+        } else if (id == tabCounterRow) {
+            ArrayList<String> counterModes = new ArrayList<>();
+            counterModes.add(LocaleController.getString(R.string.TabCounterAll));
+            counterModes.add(LocaleController.getString(R.string.TabCounterUnmuted));
+            counterModes.add(LocaleController.getString(R.string.TabCounterOff));
+            showPopup(counterModes, KuroConfig.tabCounterMode, item, view, i -> {
+                KuroConfig.setTabCounterMode(i);
+                listView.adapter.notifyItemChanged(position, PARTIAL);
             });
         } else if (id == centerTitleRow) {
             KuroConfig.toggleCenterTitle();

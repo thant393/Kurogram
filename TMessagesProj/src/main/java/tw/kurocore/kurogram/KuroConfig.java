@@ -106,6 +106,7 @@ public class KuroConfig {
     public static boolean centerTitle = false;
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
+    public static int tabCounterMode = 0;
     public static boolean navigationDrawer = false;
     /** 0 follows the theme, 1 flat full-width bar, 2 floating glass bar. */
     public static int bottomBarStyle = 0;
@@ -224,6 +225,7 @@ public class KuroConfig {
             forceSnow = preferences.getBoolean("forceSnow", false);
             centerTitle = preferences.getBoolean("centerTitle", false);
             titleText = Math.max(0, Math.min(3, preferences.getInt("titleText", 0)));
+            tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
             drawerItems = preferences.getString("drawerItems", null);
@@ -398,6 +400,9 @@ public class KuroConfig {
         }
         if (preferences.contains("hideSearchBar")) {
             object.addProperty("hideSearchBar", preferences.getBoolean("hideSearchBar", false));
+        }
+        if (preferences.contains("tabCounterMode")) {
+            object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
         }
         if (preferences.contains("titleText")) {
             object.addProperty("titleText", preferences.getInt("titleText", 0));
@@ -688,6 +693,9 @@ public class KuroConfig {
         }
         if (object.has("hideSearchBar")) {
             editor.putBoolean("hideSearchBar", object.get("hideSearchBar").getAsBoolean());
+        }
+        if (object.has("tabCounterMode")) {
+            editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
         }
         if (object.has("titleText")) {
             editor.putInt("titleText", object.get("titleText").getAsInt());
@@ -1066,6 +1074,23 @@ public class KuroConfig {
     public static void setTitleText(int mode) {
         titleText = Math.max(0, Math.min(3, mode));
         preferences.edit().putInt("titleText", titleText).apply();
+    }
+
+    /** 0 all chats, 1 unmuted chats only, 2 hidden. */
+    public static void setTabCounterMode(int mode) {
+        tabCounterMode = Math.max(0, Math.min(2, mode));
+        preferences.edit().putInt("tabCounterMode", tabCounterMode).apply();
+        for (int account = 0; account < org.telegram.messenger.UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (!org.telegram.messenger.UserConfig.getInstance(account).isClientActivated()) {
+                continue;
+            }
+            final org.telegram.messenger.MessagesStorage storage = org.telegram.messenger.MessagesStorage.getInstance(account);
+            final int acc = account;
+            storage.getStorageQueue().postRunnable(() -> {
+                storage.resetAllUnreadCounters(false);
+                org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> org.telegram.messenger.NotificationCenter.getInstance(acc).postNotificationName(org.telegram.messenger.NotificationCenter.dialogFiltersUpdated));
+            });
+        }
     }
 
     public static void toggleCenterTitle() {

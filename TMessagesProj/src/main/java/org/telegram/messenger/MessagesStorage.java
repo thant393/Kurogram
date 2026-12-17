@@ -2858,6 +2858,18 @@ public class MessagesStorage extends BaseController {
     private LongSparseArray<Integer> dialogsWithMentions = new LongSparseArray<>();
     private LongSparseArray<Integer> dialogsWithUnread = new LongSparseArray<>();
 
+    private volatile LongSparseArray<Integer> unmutedTabCounts;
+
+    /** Unread count for a folder tab when Notification Counter is "unmuted only"; filterId -1 is the main tab. */
+    public int getUnmutedTabCount(int filterId, int fallback) {
+        LongSparseArray<Integer> counts = unmutedTabCounts;
+        if (counts == null) {
+            return fallback;
+        }
+        Integer v = counts.get(filterId);
+        return v != null ? v : fallback;
+    }
+
     private void calcUnreadCounters(boolean apply) {
         SQLiteCursor cursor = null;
         try {
@@ -3048,16 +3060,24 @@ public class MessagesStorage extends BaseController {
                     FileLog.d("bots = " + bots[b][0] + ", " + bots[b][1]);
                 }
             }*/
+            final boolean unmutedTabs = tw.kurocore.kurogram.KuroConfig.tabCounterMode == 1;
+            final int passes = unmutedTabs ? 2 : 1;
+            final LongSparseArray<Integer> unmutedCounts = new LongSparseArray<>();
+            for (int pass = 0; pass < passes; pass++)
             for (int a = 0, N = dialogFilters.size(); a < N + 2; a++) {
                 final boolean isFilter = a < N;
                 final boolean isMain = a == N;
                 final boolean isArchive = a == N + 1;
+                // pass 1 counts only unmuted chats for the folder tab badges (Notification Counter)
+                if (pass == 1 && isArchive) {
+                    continue;
+                }
 
                 MessagesController.DialogFilter filter;
                 int flags;
                 if (a < N) {
                     filter = dialogFilters.get(a);
-                    if (filter.pendingUnreadCount >= 0) {
+                    if (pass == 0 && filter.pendingUnreadCount >= 0) {
                         continue;
                     }
                     flags = filter.flags;
@@ -3072,6 +3092,9 @@ public class MessagesStorage extends BaseController {
                     } else {
                         flags |= MessagesController.DIALOG_FILTER_FLAG_ONLY_ARCHIVED;
                     }
+                }
+                if (pass == 1) {
+                    flags |= MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED;
                 }
                 int unreadCount = 0;
                 if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
@@ -3257,6 +3280,10 @@ public class MessagesStorage extends BaseController {
                             }
                         }
                     }
+                    if (pass == 1) {
+                        unmutedCounts.put(filter.id, unreadCount);
+                        continue;
+                    }
                     filter.pendingUnreadCount = unreadCount;
                     /*if (BuildVars.DEBUG_VERSION) {
                         FileLog.d("filter " + filter.name + " flags = " + filter.flags + " unread count = " + filter.pendingUnreadCount);
@@ -3264,6 +3291,8 @@ public class MessagesStorage extends BaseController {
                     if (apply) {
                         filter.unreadCount = unreadCount;
                     }
+                } else if (isMain && pass == 1) {
+                    unmutedCounts.put(-1, unreadCount);
                 } else if (isMain) {
                     pendingMainUnreadCount = unreadCount;
                     if (apply) {
@@ -3276,6 +3305,7 @@ public class MessagesStorage extends BaseController {
                     }
                 }
             }
+            unmutedTabCounts = unmutedTabs ? unmutedCounts : null;
         } catch (Exception e) {
             checkSQLException(e);
         } finally {

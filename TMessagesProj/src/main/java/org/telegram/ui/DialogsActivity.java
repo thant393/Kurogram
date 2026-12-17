@@ -3665,17 +3665,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 @Override
                 public int getTabCounter(int tabId) {
-                    if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
+                    if (initialDialogsType == DIALOGS_TYPE_FORWARD || KuroConfig.tabCounterMode == 2) {
                         return 0;
                     }
                     if (tabId == filterTabsView.getDefaultTabId()) {
-                        return getMessagesStorage().getMainUnreadCount();
+                        return KuroConfig.tabCounterMode == 1 ? getMessagesStorage().getUnmutedTabCount(-1, getMessagesStorage().getMainUnreadCount()) : getMessagesStorage().getMainUnreadCount();
                     }
                     ArrayList<MessagesController.DialogFilter> dialogFilters = getMessagesController().getDialogFilters();
                     if (tabId < 0 || tabId >= dialogFilters.size()) {
                         return 0;
                     }
-                    return getMessagesController().getDialogFilters().get(tabId).unreadCount;
+                    MessagesController.DialogFilter tabFilter = getMessagesController().getDialogFilters().get(tabId);
+                    return KuroConfig.tabCounterMode == 1 ? getMessagesStorage().getUnmutedTabCount(tabFilter.id, tabFilter.unreadCount) : tabFilter.unreadCount;
                 }
 
                 @Override
