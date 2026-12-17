@@ -663,7 +663,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             for (int i = 0; i < suggestedFilters.size(); ++i) {
                 items.add(ItemInner.asSuggested(suggestedFilters.get(i)));
             }
-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(start, items.size() - 1));
+            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders ? start + 1 : start, items.size() - 1));
             items.add(ItemInner.asShadow(null));
         }
         if (!dialogFilters.isEmpty()) {
@@ -678,7 +678,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             }
             filtersSectionEnd = items.size();
 
-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().dialogFiltersLimitPremium ? 1 : 0)));
+            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders ? filtersStartPosition : filtersSectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().dialogFiltersLimitPremium ? 1 : 0)));
         } else {
             filtersSectionStart = filtersSectionEnd = -1;
         }

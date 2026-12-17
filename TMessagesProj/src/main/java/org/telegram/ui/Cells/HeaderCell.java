@@ -77,8 +77,8 @@ public class HeaderCell extends FrameLayout {
     public HeaderCell(Context context, int textColorKey, int padding, int topMargin, int bottomMargin, boolean text2, boolean animated, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
-        this.padding = padding;
-        this.bottomMargin = bottomMargin;
+        this.padding = padding = tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders ? 24 : padding;
+        this.bottomMargin = bottomMargin = tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders ? 3 : bottomMargin;
         this.animated = animated;
         this.skinColorKey = textColorKey;
 
@@ -175,6 +175,7 @@ public class HeaderCell extends FrameLayout {
     }
 
     public void setHeight(int value) {
+        if (tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders) return;
         int newMinHeight = AndroidUtilities.dp(height = value) - ((LayoutParams) textView.getLayoutParams()).topMargin;
         if (textView.getMinHeight() != newMinHeight) {
             textView.setMinHeight(newMinHeight);
@@ -183,11 +184,13 @@ public class HeaderCell extends FrameLayout {
     }
 
     public void setTopMargin(int topMargin) {
+        if (tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders) return;
         ((LayoutParams) textView.getLayoutParams()).topMargin = AndroidUtilities.dp(topMargin);
         setHeight(height);
     }
 
     public void setBottomMargin(int bottomMargin) {
+        if (tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders) return;
         ((LayoutParams) textView.getLayoutParams()).bottomMargin = AndroidUtilities.dp(bottomMargin);
         if (textView2 != null) {
             ((LayoutParams) textView2.getLayoutParams()).bottomMargin = AndroidUtilities.dp(bottomMargin);
@@ -278,5 +281,11 @@ public class HeaderCell extends FrameLayout {
 
     private int getThemedColor(int key) {
         return Theme.getColor(key, resourcesProvider);
+    }
+
+    @Override
+    public void setBackground(android.graphics.drawable.Drawable background) {
+        if (tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders) return;
+        super.setBackground(background);
     }
 }

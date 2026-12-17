@@ -534,7 +534,7 @@ public class ChangeUsernameActivity extends BaseFragment {
                 listView.forcedSections = new ArrayList<>();
             }
             if (usernames.size() > 0) {
-                listView.forcedSections.add(AndroidUtilities.pack(3, 3 + usernames.size()));
+                listView.forcedSections.add(AndroidUtilities.pack(tw.kurocore.kurogram.KuroConfig.sectionsSeparatedHeaders ? 4 : 3, 3 + usernames.size()));
             }
         }
 

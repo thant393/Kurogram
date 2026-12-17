@@ -107,6 +107,7 @@ public class KuroConfig {
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
     public static int tabCounterMode = 0;
+    public static boolean sectionsSeparatedHeaders = false;
     /** 0 line (default), 1 hidden. */
     public static int dividerStyle = 0;
     /** -1 follows the theme and Telegram's default. */
@@ -233,6 +234,7 @@ public class KuroConfig {
             hideActionBarStatus = preferences.getBoolean("hideActionBarStatus", false);
             sectionRadiusDp = Math.max(-1, Math.min(32, preferences.getInt("sectionRadiusDp", -1)));
             dividerStyle = Math.max(0, Math.min(1, preferences.getInt("dividerStyle", 0)));
+            sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", false);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -417,6 +419,9 @@ public class KuroConfig {
         }
         if (preferences.contains("dividerStyle")) {
             object.addProperty("dividerStyle", preferences.getInt("dividerStyle", 0));
+        }
+        if (preferences.contains("sectionsSeparatedHeaders")) {
+            object.addProperty("sectionsSeparatedHeaders", preferences.getBoolean("sectionsSeparatedHeaders", false));
         }
         if (preferences.contains("tabCounterMode")) {
             object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
@@ -719,6 +724,9 @@ public class KuroConfig {
         }
         if (object.has("dividerStyle")) {
             editor.putInt("dividerStyle", object.get("dividerStyle").getAsInt());
+        }
+        if (object.has("sectionsSeparatedHeaders")) {
+            editor.putBoolean("sectionsSeparatedHeaders", object.get("sectionsSeparatedHeaders").getAsBoolean());
         }
         if (object.has("tabCounterMode")) {
             editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
@@ -1133,6 +1141,11 @@ public class KuroConfig {
     public static void setDividerStyle(int style) {
         dividerStyle = Math.max(0, Math.min(1, style));
         preferences.edit().putInt("dividerStyle", dividerStyle).apply();
+    }
+
+    public static void toggleSectionsSeparatedHeaders() {
+        sectionsSeparatedHeaders = !sectionsSeparatedHeaders;
+        preferences.edit().putBoolean("sectionsSeparatedHeaders", sectionsSeparatedHeaders).apply();
     }
 
     public static void toggleCenterTitle() {
