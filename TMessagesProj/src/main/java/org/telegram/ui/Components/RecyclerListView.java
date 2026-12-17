@@ -3595,6 +3595,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
      * Telegram's own values. Cell colours, ripples and dividers still change only on the opted-in screens.
      */
     protected float skinSectionRadius(float radius) {
+        if (tw.kurocore.kurogram.KuroConfig.sectionRadiusDp >= 0) {
+            return dp(tw.kurocore.kurogram.KuroConfig.sectionRadiusDp);
+        }
         if (sectionRadiusOverrideDp >= 0) {
             return dp(sectionRadiusOverrideDp);
         }

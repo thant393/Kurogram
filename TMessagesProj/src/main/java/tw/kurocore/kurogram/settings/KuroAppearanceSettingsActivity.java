@@ -69,6 +69,18 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                     LocaleController.getString(R.string.PredictiveBackIntensityHigh),
                     LocaleController.getString(R.string.PredictiveBackIntensityMax)}, chosen, k -> KuroConfig.setPredictiveBackIntensity(steps[k])));
         }
+        items.add(UItem.asHeader(LocaleController.getString(R.string.SectionRadius)));
+        final int[] radiusSteps = {-1, 0, 8, 12, 16, 20, 28};
+        int radiusChosen = 0;
+        for (int k = 0; k < radiusSteps.length; k++) {
+            if (radiusSteps[k] == KuroConfig.sectionRadiusDp) {
+                radiusChosen = k;
+            }
+        }
+        items.add(UItem.asSlideView(new String[]{LocaleController.getString(R.string.PredictiveBackIntensityDefault), "0", "8", "12", "16", "20", "28"}, radiusChosen, k -> {
+            KuroConfig.setSectionRadiusDp(radiusSteps[k]);
+            parentLayout.rebuildAllFragmentViews(false, false);
+        }));
         items.add(UItem.asCheck(gooeyAvatarAnimationRow, LocaleController.getString(R.string.GooeyAvatarAnimation)).slug("gooeyAvatarAnimation").setChecked(KuroConfig.gooeyAvatarAnimation));
         items.add(UItem.asCheck(formatTimeWithSecondsRow, LocaleController.getString(R.string.FormatWithSeconds)).slug("formatTimeWithSeconds").setChecked(KuroConfig.formatTimeWithSeconds));
         items.add(UItem.asCheck(forceSnowRow, LocaleController.getString(R.string.ForceSnow), LocaleController.getString(R.string.ForceSnowInfo)).slug("forceSnow").setChecked(KuroConfig.forceSnow));

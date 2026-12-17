@@ -40,7 +40,7 @@ public class SectionsScrollView extends ScrollView implements IBlur3Capture {
     private Theme.ResourcesProvider resourcesProvider;
     private LinearLayout contentView;
 
-    private final float sectionRadius = dp(16);
+    private final float sectionRadius = dp(tw.kurocore.kurogram.KuroConfig.sectionRadiusDp >= 0 ? tw.kurocore.kurogram.KuroConfig.sectionRadiusDp : 16);
     private final Paint backgroundPaint = new Paint();
     private final Paint sectionPaint = new Paint();
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);

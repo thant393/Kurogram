@@ -107,6 +107,8 @@ public class KuroConfig {
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
     public static int tabCounterMode = 0;
+    /** -1 follows the theme and Telegram's default. */
+    public static int sectionRadiusDp = -1;
     public static boolean hideActionBarStatus = false;
     public static boolean navigationDrawer = false;
     /** 0 follows the theme, 1 flat full-width bar, 2 floating glass bar. */
@@ -227,6 +229,7 @@ public class KuroConfig {
             centerTitle = preferences.getBoolean("centerTitle", false);
             titleText = Math.max(0, Math.min(3, preferences.getInt("titleText", 0)));
             hideActionBarStatus = preferences.getBoolean("hideActionBarStatus", false);
+            sectionRadiusDp = Math.max(-1, Math.min(32, preferences.getInt("sectionRadiusDp", -1)));
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -405,6 +408,9 @@ public class KuroConfig {
         }
         if (preferences.contains("hideActionBarStatus")) {
             object.addProperty("hideActionBarStatus", preferences.getBoolean("hideActionBarStatus", false));
+        }
+        if (preferences.contains("sectionRadiusDp")) {
+            object.addProperty("sectionRadiusDp", preferences.getInt("sectionRadiusDp", -1));
         }
         if (preferences.contains("tabCounterMode")) {
             object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
@@ -701,6 +707,9 @@ public class KuroConfig {
         }
         if (object.has("hideActionBarStatus")) {
             editor.putBoolean("hideActionBarStatus", object.get("hideActionBarStatus").getAsBoolean());
+        }
+        if (object.has("sectionRadiusDp")) {
+            editor.putInt("sectionRadiusDp", object.get("sectionRadiusDp").getAsInt());
         }
         if (object.has("tabCounterMode")) {
             editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
@@ -1105,6 +1114,11 @@ public class KuroConfig {
         hideActionBarStatus = !hideActionBarStatus;
         preferences.edit().putBoolean("hideActionBarStatus", hideActionBarStatus).apply();
         org.telegram.messenger.NotificationCenter.getInstance(org.telegram.messenger.UserConfig.selectedAccount).postNotificationName(org.telegram.messenger.NotificationCenter.userEmojiStatusUpdated, org.telegram.messenger.UserConfig.getInstance(org.telegram.messenger.UserConfig.selectedAccount).getCurrentUser());
+    }
+
+    public static void setSectionRadiusDp(int dp) {
+        sectionRadiusDp = Math.max(-1, Math.min(32, dp));
+        preferences.edit().putInt("sectionRadiusDp", sectionRadiusDp).apply();
     }
 
     public static void toggleCenterTitle() {
