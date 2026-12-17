@@ -107,6 +107,8 @@ public class KuroConfig {
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
     public static int tabCounterMode = 0;
+    /** Avatar corner radius for a 56 dp avatar: 28 is a circle, 0 a square. */
+    public static int avatarCorners = 28;
     /** Show the theme or wallpaper another person set for a chat. */
     public static boolean customChatThemes = true;
     public static boolean sectionsSeparatedHeaders = false;
@@ -238,6 +240,7 @@ public class KuroConfig {
             dividerStyle = Math.max(0, Math.min(1, preferences.getInt("dividerStyle", 0)));
             sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", false);
             customChatThemes = preferences.getBoolean("customChatThemes", true);
+            avatarCorners = Math.max(0, Math.min(28, preferences.getInt("avatarCorners", 28)));
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -428,6 +431,9 @@ public class KuroConfig {
         }
         if (preferences.contains("customChatThemes")) {
             object.addProperty("customChatThemes", preferences.getBoolean("customChatThemes", true));
+        }
+        if (preferences.contains("avatarCorners")) {
+            object.addProperty("avatarCorners", preferences.getInt("avatarCorners", 28));
         }
         if (preferences.contains("tabCounterMode")) {
             object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
@@ -736,6 +742,9 @@ public class KuroConfig {
         }
         if (object.has("customChatThemes")) {
             editor.putBoolean("customChatThemes", object.get("customChatThemes").getAsBoolean());
+        }
+        if (object.has("avatarCorners")) {
+            editor.putInt("avatarCorners", object.get("avatarCorners").getAsInt());
         }
         if (object.has("tabCounterMode")) {
             editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
@@ -1169,13 +1178,14 @@ public class KuroConfig {
         if (isolatedInts != null) {
             return;
         }
-        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode};
+        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners};
         isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders};
         bottomBarStyle = 0;
         titleText = 0;
         dividerStyle = 0;
         sectionRadiusDp = -1;
         tabCounterMode = 0;
+        avatarCorners = 28;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1196,6 +1206,7 @@ public class KuroConfig {
         dividerStyle = isolatedInts[2];
         sectionRadiusDp = isolatedInts[3];
         tabCounterMode = isolatedInts[4];
+        avatarCorners = isolatedInts[5];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1212,6 +1223,23 @@ public class KuroConfig {
     public static void toggleCustomChatThemes() {
         customChatThemes = !customChatThemes;
         preferences.edit().putBoolean("customChatThemes", customChatThemes).apply();
+    }
+
+    public static void setAvatarCorners(int value) {
+        avatarCorners = Math.max(0, Math.min(28, value));
+        preferences.edit().putInt("avatarCorners", avatarCorners).apply();
+    }
+
+    /** Maps the radius a screen uses for a circle (size / 2) to the chosen corner shape. */
+    public static int avatarRadius(int circleRadius) {
+        return (int) avatarRadius((float) circleRadius);
+    }
+
+    public static float avatarRadius(float circleRadius) {
+        if (avatarCorners >= 28) {
+            return circleRadius;
+        }
+        return Math.min(circleRadius, avatarCorners * circleRadius / 28f);
     }
 
     public static void toggleCenterTitle() {

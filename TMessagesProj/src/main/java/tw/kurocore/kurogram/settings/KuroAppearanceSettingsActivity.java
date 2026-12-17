@@ -72,6 +72,18 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                     LocaleController.getString(R.string.PredictiveBackIntensityHigh),
                     LocaleController.getString(R.string.PredictiveBackIntensityMax)}, chosen, k -> KuroConfig.setPredictiveBackIntensity(steps[k])));
         }
+        items.add(UItem.asHeader(LocaleController.getString(R.string.AvatarCorners)));
+        final int[] cornerSteps = {28, 20, 14, 8, 4, 0};
+        int cornerChosen = 0;
+        for (int k = 0; k < cornerSteps.length; k++) {
+            if (Math.abs(cornerSteps[k] - KuroConfig.avatarCorners) < Math.abs(cornerSteps[cornerChosen] - KuroConfig.avatarCorners)) {
+                cornerChosen = k;
+            }
+        }
+        items.add(UItem.asSlideView(new String[]{LocaleController.getString(R.string.AvatarCornersCircle), "20", "14", "8", "4", LocaleController.getString(R.string.AvatarCornersSquare)}, cornerChosen, k -> {
+            KuroConfig.setAvatarCorners(cornerSteps[k]);
+            parentLayout.rebuildAllFragmentViews(true, true);
+        }));
         items.add(UItem.asHeader(LocaleController.getString(R.string.SectionRadius)));
         final int[] radiusSteps = {-1, 0, 8, 12, 16, 20, 28};
         int radiusChosen = 0;

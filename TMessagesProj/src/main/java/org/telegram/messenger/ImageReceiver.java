@@ -428,6 +428,12 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         if (parentObject == null) {
             parentObject = object;
         }
+        if (!avatarShape) {
+            avatarShape = true;
+            if (requestedRoundRadius != null) {
+                setRoundRadius(requestedRoundRadius);
+            }
+        }
         setUseRoundForThumbDrawable(true);
         BitmapDrawable strippedBitmap = null;
         boolean hasStripped = false;
@@ -2543,7 +2549,24 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         setRoundRadius(new int[]{tl, tr, br, bl});
     }
 
+    // Kuro appearance: avatar corner shape. An avatar receiver (setForUserOrChat) keeps the radius the screen asked
+    // for (a circle is size / 2) and draws the user's chosen corner radius instead; 28 is a full circle.
+    private boolean avatarShape;
+    private int[] requestedRoundRadius;
+
     public void setRoundRadius(int[] value) {
+        requestedRoundRadius = value.clone();
+        if (avatarShape && tw.kurocore.kurogram.KuroConfig.avatarCorners < 28) {
+            int[] shaped = new int[value.length];
+            for (int a = 0; a < value.length; a++) {
+                shaped[a] = tw.kurocore.kurogram.KuroConfig.avatarRadius(value[a]);
+            }
+            value = shaped;
+        }
+        applyRoundRadius(value);
+    }
+
+    private void applyRoundRadius(int[] value) {
         boolean changed = false;
         int firstValue = value[0];
         isRoundRect = true;

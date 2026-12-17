@@ -650,6 +650,10 @@ public class AvatarDrawable extends Drawable {
             if (roundRadius > 0) {
                 AndroidUtilities.rectTmp.set(0, 0, size, size);
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);
+            } else if (tw.kurocore.kurogram.KuroConfig.avatarCorners < 28) {
+                AndroidUtilities.rectTmp.set(0, 0, size, size);
+                final float r = tw.kurocore.kurogram.KuroConfig.avatarRadius(size / 2.0f);
+                canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, backgroundPaint);
             } else {
                 canvas.drawCircle(size / 2.0f, size / 2.0f, size / 2.0f, backgroundPaint);
             }
