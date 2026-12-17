@@ -103,6 +103,9 @@ public class KuroConfig {
     public static boolean hideFloatingButton = false;
     public static boolean hideSearchBar = false;
     public static boolean forceSnow = false;
+    public static boolean navigationDrawer = false;
+    /** Ids of the shown drawer items in order, comma separated; null until the person changes the list. */
+    public static String drawerItems = null;
     public static boolean hideNavigationBarLabels = false;
     public static float predictiveBackIntensity = 1f;
     public static boolean hideTimeOnSticker = false;
@@ -214,6 +217,8 @@ public class KuroConfig {
             hideFloatingButton = preferences.getBoolean("hideFloatingButton", false);
             hideSearchBar = preferences.getBoolean("hideSearchBar", false);
             forceSnow = preferences.getBoolean("forceSnow", false);
+            navigationDrawer = preferences.getBoolean("navigationDrawer", false);
+            drawerItems = preferences.getString("drawerItems", null);
             hideNavigationBarLabels = preferences.getBoolean("hideNavigationBarLabels", false);
             predictiveBackIntensity = Math.max(0.25f, Math.min(2f, preferences.getFloat("predictiveBackIntensity", 1f)));
             hideTimeOnSticker = preferences.getBoolean("hideTimeOnSticker", false);
@@ -388,6 +393,12 @@ public class KuroConfig {
         }
         if (preferences.contains("forceSnow")) {
             object.addProperty("forceSnow", preferences.getBoolean("forceSnow", false));
+        }
+        if (preferences.contains("navigationDrawer")) {
+            object.addProperty("navigationDrawer", preferences.getBoolean("navigationDrawer", false));
+        }
+        if (preferences.getString("drawerItems", null) != null) {
+            object.addProperty("drawerItems", preferences.getString("drawerItems", null));
         }
         if (preferences.contains("hideNavigationBarLabels")) {
             object.addProperty("hideNavigationBarLabels", preferences.getBoolean("hideNavigationBarLabels", false));
@@ -663,6 +674,12 @@ public class KuroConfig {
         }
         if (object.has("forceSnow")) {
             editor.putBoolean("forceSnow", object.get("forceSnow").getAsBoolean());
+        }
+        if (object.has("navigationDrawer")) {
+            editor.putBoolean("navigationDrawer", object.get("navigationDrawer").getAsBoolean());
+        }
+        if (object.has("drawerItems")) {
+            editor.putString("drawerItems", object.get("drawerItems").getAsString());
         }
         if (object.has("hideNavigationBarLabels")) {
             editor.putBoolean("hideNavigationBarLabels", object.get("hideNavigationBarLabels").getAsBoolean());
@@ -1003,6 +1020,16 @@ public class KuroConfig {
     public static void setPredictiveBackIntensity(float value) {
         predictiveBackIntensity = Math.max(0.25f, Math.min(2f, value));
         preferences.edit().putFloat("predictiveBackIntensity", predictiveBackIntensity).apply();
+    }
+
+    public static void toggleNavigationDrawer() {
+        navigationDrawer = !navigationDrawer;
+        preferences.edit().putBoolean("navigationDrawer", navigationDrawer).apply();
+    }
+
+    public static void setDrawerItems(String csv) {
+        drawerItems = csv;
+        preferences.edit().putString("drawerItems", csv).apply();
     }
 
     public static void toggleForceSnow() {

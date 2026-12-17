@@ -61,7 +61,34 @@ public final class KuroDrawer {
 
     /** The items the active layout wants, or null when it does not ask for a drawer. */
     public static List<String> items() {
+        if (tw.kurocore.kurogram.KuroConfig.navigationDrawer) {
+            return userItems();
+        }
         return LayoutManager.get().spec().listValue("drawer.items", null);
+    }
+
+    /** Every destination the person can pick in Appearance, App Navigation. */
+    public static final String[] ALL_ITEMS = {"profile", "settings", "contacts", "calls", "saved", "archive",
+            "kuroTheme", "kuroSettings", "numberFinder", "specialContacts", "onlineContacts", "contactChanges"};
+
+    /** The shown items the person chose, in their order; the usual shortcuts until they change the list. */
+    public static List<String> userItems() {
+        String csv = tw.kurocore.kurogram.KuroConfig.drawerItems;
+        if (csv == null) {
+            return java.util.Arrays.asList(DEFAULT_ITEMS);
+        }
+        List<String> out = new java.util.ArrayList<>();
+        for (String id : csv.split(",")) {
+            if (!id.isEmpty() && entry(id) != null && !out.contains(id)) {
+                out.add(id);
+            }
+        }
+        return out;
+    }
+
+    public static String titleOf(String id) {
+        Entry e = entry(id);
+        return e == null ? id : e.title();
     }
 
     public static boolean wantsMenuButton() {
@@ -75,11 +102,11 @@ public final class KuroDrawer {
     /** drawer.content = "settings": the drawer is Telegram's own Settings page. */
     /** drawer.enabled: the theme switches the side menu on; it then lists drawer.items (or the usual shortcuts). */
     private static boolean enabled() {
-        return LayoutManager.get().spec().boolValue("drawer.enabled", false);
+        return tw.kurocore.kurogram.KuroConfig.navigationDrawer || LayoutManager.get().spec().boolValue("drawer.enabled", false);
     }
 
     private static boolean showsSettings() {
-        return "settings".equals(LayoutManager.get().spec().stringValue("drawer.content", null));
+        return !tw.kurocore.kurogram.KuroConfig.navigationDrawer && "settings".equals(LayoutManager.get().spec().stringValue("drawer.content", null));
     }
 
     private static void edgeToEdge(Window w) {
