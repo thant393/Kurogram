@@ -1148,6 +1148,58 @@ public class KuroConfig {
         preferences.edit().putBoolean("sectionsSeparatedHeaders", sectionsSeparatedHeaders).apply();
     }
 
+    private static int[] isolatedInts;
+    private static boolean[] isolatedBools;
+
+    /**
+     * Theme Studio designs a theme, so its live preview must not pick up this phone's own look overrides
+     * (hidden stories, centred title, divider style ...). Values are neutralised in memory only, never written
+     * to preferences, and put back by {@link #endPreviewIsolation()}.
+     */
+    public static synchronized void beginPreviewIsolation() {
+        if (isolatedInts != null) {
+            return;
+        }
+        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode};
+        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders};
+        bottomBarStyle = 0;
+        titleText = 0;
+        dividerStyle = 0;
+        sectionRadiusDp = -1;
+        tabCounterMode = 0;
+        hideStories = false;
+        hideFloatingButton = false;
+        hideSearchBar = false;
+        forceSnow = false;
+        hideNavigationBarLabels = false;
+        navigationDrawer = false;
+        centerTitle = false;
+        hideActionBarStatus = false;
+        sectionsSeparatedHeaders = false;
+    }
+
+    public static synchronized void endPreviewIsolation() {
+        if (isolatedInts == null) {
+            return;
+        }
+        bottomBarStyle = isolatedInts[0];
+        titleText = isolatedInts[1];
+        dividerStyle = isolatedInts[2];
+        sectionRadiusDp = isolatedInts[3];
+        tabCounterMode = isolatedInts[4];
+        hideStories = isolatedBools[0];
+        hideFloatingButton = isolatedBools[1];
+        hideSearchBar = isolatedBools[2];
+        forceSnow = isolatedBools[3];
+        hideNavigationBarLabels = isolatedBools[4];
+        navigationDrawer = isolatedBools[5];
+        centerTitle = isolatedBools[6];
+        hideActionBarStatus = isolatedBools[7];
+        sectionsSeparatedHeaders = isolatedBools[8];
+        isolatedInts = null;
+        isolatedBools = null;
+    }
+
     public static void toggleCenterTitle() {
         centerTitle = !centerTitle;
         preferences.edit().putBoolean("centerTitle", centerTitle).apply();

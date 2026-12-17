@@ -196,7 +196,11 @@ public class ThemeBuilderActivity extends BaseFragment {
                 styleSet = new StyleSet(rules);
             }
             session = new EditorSession(rules, catalog, draft, styleSet);
-            return super.onFragmentCreate();
+            final boolean created = super.onFragmentCreate();
+            if (created) {
+                tw.kurocore.kurogram.KuroConfig.beginPreviewIsolation();
+            }
+            return created;
         } catch (Throwable t) {
             FileLog.e(t);
             return false;
@@ -212,6 +216,7 @@ public class ThemeBuilderActivity extends BaseFragment {
         dropReal();
         endLive();
         saveDraft();
+        tw.kurocore.kurogram.KuroConfig.endPreviewIsolation();
         super.onFragmentDestroy();
     }
 
