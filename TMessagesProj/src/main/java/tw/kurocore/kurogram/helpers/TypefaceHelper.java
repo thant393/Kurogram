@@ -63,8 +63,31 @@ public class TypefaceHelper {
         }
     }
 
+    /** The Chats title the person picked in Appearance: app name, username, account name (folder name is set on tab change). */
+    public static String titleName() {
+        int mode = tw.kurocore.kurogram.KuroConfig.titleText;
+        if (mode == 1 || mode == 2) {
+            org.telegram.tgnet.TLRPC.User user = org.telegram.messenger.UserConfig.getInstance(org.telegram.messenger.UserConfig.selectedAccount).getCurrentUser();
+            if (user != null) {
+                String username = org.telegram.messenger.UserObject.getPublicUsername(user);
+                if (mode == 1 && username != null && !username.isEmpty()) {
+                    return username;
+                }
+                String first = org.telegram.messenger.UserObject.getFirstName(user);
+                if (first != null && !first.isEmpty()) {
+                    return first;
+                }
+            }
+        }
+        return getString(R.string.AppName);
+    }
+
     public static SpannableStringBuilder getTitleText() {
-        var builder = new SpannableStringBuilder(getString(R.string.AppName));
+        return getTitleText(titleName());
+    }
+
+    public static SpannableStringBuilder getTitleText(CharSequence text) {
+        var builder = new SpannableStringBuilder(text);
         builder.setSpan(new LeadingMarginSpan.Standard(dp(2), 0), 0, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         builder.setSpan(new TypefaceSpan(TypefaceHelper.createTypeface(600, false), 0, Theme.key_telegram_color_dialogsLogo, null), 0, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return builder;

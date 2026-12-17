@@ -3623,6 +3623,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (!tab.isDefault && (tab.id < 0 || tab.id >= dialogFilters.size())) {
                         return;
                     }
+                    updateFolderTitle(tab);
                     viewPages[1].selectedType = tab.id;
                     viewPages[1].setVisibility(View.VISIBLE);
                     viewPages[1].setTranslationX(viewPages[0].getMeasuredWidth());
@@ -12615,11 +12616,20 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     /** The main chat list's own app title: left, next to the stories avatars, while the
      *  stories avatars are showing; centered across the whole bar when there are none. */
+    /** Appearance, Title Text set to the folder name: the Chats title follows the selected folder. */
+    private void updateFolderTitle(FilterTabsView.Tab tab) {
+        if (tw.kurocore.kurogram.KuroConfig.titleText != 3 || actionBar == null || onlySelect || folderId != 0 || communityId != 0 || statusDrawable == null) {
+            return;
+        }
+        CharSequence name = tab == null || tab.isDefault || tab.title == null ? null : tab.title;
+        actionBar.setTitle(name == null ? tw.kurocore.kurogram.helpers.TypefaceHelper.getTitleText() : tw.kurocore.kurogram.helpers.TypefaceHelper.getTitleText(name), statusDrawable);
+    }
+
     private void updateMainTitleAlignment(boolean animated) {
         if (actionBar == null || onlySelect || folderId != 0 || communityId != 0) {
             return;
         }
-        actionBar.setTitleCentered(!dialogStoriesCellVisible, animated);
+        actionBar.setTitleCentered(tw.kurocore.kurogram.KuroConfig.centerTitle || !dialogStoriesCellVisible, animated);
     }
 
     public void updateStoriesVisibility(boolean animated) {

@@ -34,6 +34,8 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int hideFloatingButtonRow = rowId++;
     private final int hideSearchBarRow = rowId++;
     private final int forceSnowRow = rowId++;
+    private final int centerTitleRow = rowId++;
+    private final int titleTextRow = rowId++;
     private final int appNavigationRow = rowId++;
     private final int hideNavigationBarLabelsRow = rowId++;
     private final int mediaPreviewRow = rowId++;
@@ -80,9 +82,11 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.SavedDialogsTab)));
+        items.add(UItem.asCheck(centerTitleRow, LocaleController.getString(R.string.CenterTitle)).slug("centerTitle").setChecked(KuroConfig.centerTitle));
         items.add(UItem.asCheck(hideStoriesRow, LocaleController.getString(R.string.HideStories)).slug("hideStories").setChecked(KuroConfig.hideStories));
         items.add(UItem.asCheck(hideFloatingButtonRow, LocaleController.getString(R.string.HideFloatingButton)).slug("hideFloatingButton").setChecked(KuroConfig.hideFloatingButton));
         items.add(UItem.asCheck(hideSearchBarRow, LocaleController.getString(R.string.HideSearchBar), LocaleController.getString(R.string.HideSearchBarInfo)).slug("hideSearchBar").setChecked(KuroConfig.hideSearchBar));
+        items.add(TextSettingsCellFactory.of(titleTextRow, LocaleController.getString(R.string.TitleText), new String[]{LocaleController.getString(R.string.TitleTextApp), LocaleController.getString(R.string.TitleTextUsername), LocaleController.getString(R.string.TitleTextAccount), LocaleController.getString(R.string.TitleTextFolder)}[KuroConfig.titleText]).slug("titleText"));
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
         items.add(UItem.asShadow(null));
@@ -193,6 +197,23 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             showRestartBulletin();
         } else if (id == appNavigationRow) {
             presentFragment(new KuroAppNavigationActivity());
+        } else if (id == titleTextRow) {
+            ArrayList<String> arrayList = new ArrayList<>();
+            arrayList.add(LocaleController.getString(R.string.TitleTextApp));
+            arrayList.add(LocaleController.getString(R.string.TitleTextUsername));
+            arrayList.add(LocaleController.getString(R.string.TitleTextAccount));
+            arrayList.add(LocaleController.getString(R.string.TitleTextFolder));
+            showPopup(arrayList, KuroConfig.titleText, item, view, i -> {
+                KuroConfig.setTitleText(i);
+                listView.adapter.notifyItemChanged(position, PARTIAL);
+                parentLayout.rebuildAllFragmentViews(false, false);
+            });
+        } else if (id == centerTitleRow) {
+            KuroConfig.toggleCenterTitle();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.centerTitle);
+            }
+            parentLayout.rebuildAllFragmentViews(false, false);
         } else if (id == hideNavigationBarLabelsRow) {
             KuroConfig.toggleHideNavigationBarLabels();
             if (view instanceof TextCheckCell) {

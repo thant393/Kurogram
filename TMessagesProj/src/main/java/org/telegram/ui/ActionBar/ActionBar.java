@@ -663,7 +663,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             return;
         }
         titleTextView[i] = new SimpleTextView(getContext());
-        titleTextView[i].setGravity(isCenterTitle || centerTitleAndGlass ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        titleTextView[i].setGravity(isCenterTitle || centerTitleAndGlass || tw.kurocore.kurogram.KuroConfig.centerTitle ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
         if (titleColorToSet != 0) {
             titleTextView[i].setTextColor(titleColorToSet);
         } else {
@@ -735,11 +735,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         centerTitleAndGlass = value;
         for (SimpleTextView title : titleTextView) {
             if (title != null) {
-                title.setGravity(isCenterTitle || value ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
+                title.setGravity(isCenterTitle || value || tw.kurocore.kurogram.KuroConfig.centerTitle ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
             }
         }
         if (subtitleTextView != null) {
-            subtitleTextView.setGravity(isCenterTitle || value ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            subtitleTextView.setGravity(isCenterTitle || value || tw.kurocore.kurogram.KuroConfig.centerTitle ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
         }
         requestLayout();
         invalidate();

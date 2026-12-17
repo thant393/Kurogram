@@ -103,6 +103,9 @@ public class KuroConfig {
     public static boolean hideFloatingButton = false;
     public static boolean hideSearchBar = false;
     public static boolean forceSnow = false;
+    public static boolean centerTitle = false;
+    /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
+    public static int titleText = 0;
     public static boolean navigationDrawer = false;
     /** 0 follows the theme, 1 flat full-width bar, 2 floating glass bar. */
     public static int bottomBarStyle = 0;
@@ -219,6 +222,8 @@ public class KuroConfig {
             hideFloatingButton = preferences.getBoolean("hideFloatingButton", false);
             hideSearchBar = preferences.getBoolean("hideSearchBar", false);
             forceSnow = preferences.getBoolean("forceSnow", false);
+            centerTitle = preferences.getBoolean("centerTitle", false);
+            titleText = Math.max(0, Math.min(3, preferences.getInt("titleText", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
             drawerItems = preferences.getString("drawerItems", null);
@@ -393,6 +398,12 @@ public class KuroConfig {
         }
         if (preferences.contains("hideSearchBar")) {
             object.addProperty("hideSearchBar", preferences.getBoolean("hideSearchBar", false));
+        }
+        if (preferences.contains("titleText")) {
+            object.addProperty("titleText", preferences.getInt("titleText", 0));
+        }
+        if (preferences.contains("centerTitle")) {
+            object.addProperty("centerTitle", preferences.getBoolean("centerTitle", false));
         }
         if (preferences.contains("forceSnow")) {
             object.addProperty("forceSnow", preferences.getBoolean("forceSnow", false));
@@ -677,6 +688,12 @@ public class KuroConfig {
         }
         if (object.has("hideSearchBar")) {
             editor.putBoolean("hideSearchBar", object.get("hideSearchBar").getAsBoolean());
+        }
+        if (object.has("titleText")) {
+            editor.putInt("titleText", object.get("titleText").getAsInt());
+        }
+        if (object.has("centerTitle")) {
+            editor.putBoolean("centerTitle", object.get("centerTitle").getAsBoolean());
         }
         if (object.has("forceSnow")) {
             editor.putBoolean("forceSnow", object.get("forceSnow").getAsBoolean());
@@ -1044,6 +1061,16 @@ public class KuroConfig {
     public static void setDrawerItems(String csv) {
         drawerItems = csv;
         preferences.edit().putString("drawerItems", csv).apply();
+    }
+
+    public static void setTitleText(int mode) {
+        titleText = Math.max(0, Math.min(3, mode));
+        preferences.edit().putInt("titleText", titleText).apply();
+    }
+
+    public static void toggleCenterTitle() {
+        centerTitle = !centerTitle;
+        preferences.edit().putBoolean("centerTitle", centerTitle).apply();
     }
 
     public static void toggleForceSnow() {
