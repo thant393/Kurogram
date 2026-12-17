@@ -397,7 +397,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setClipChildren(false);
-        final boolean flatTabs = "flat".equals(tw.kurocore.kurogram.layout.LayoutManager.get().spec().stringValue("bottomTabs.style", "glass"));
+        // the person's own choice in Appearance, App Navigation wins; 0 leaves it to the theme
+        final boolean flatTabs = KuroConfig.bottomBarStyle == 1 || (KuroConfig.bottomBarStyle == 0
+                && "flat".equals(tw.kurocore.kurogram.layout.LayoutManager.get().spec().stringValue("bottomTabs.style", "glass")));
         final int tabPad = dp(DialogsActivity.MAIN_TABS_MARGIN + 4);
         tabsView.setPadding(flatTabs ? dp(4) : tabPad, flatTabs ? dp(2) : tabPad, flatTabs ? dp(4) : tabPad, flatTabs ? dp(2) : tabPad);
         tabsView.setFillWidth(flatTabs);

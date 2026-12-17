@@ -280,6 +280,10 @@
     <string name="AppNavigationInfo">Navigation drawer and menu items</string>
     <string name="NavigationDrawer">Navigation Drawer</string>
     <string name="NavigationDrawerInfo">Replaces the top-right menu with a side drawer and a menu button.</string>
+    <string name="BottomBarStyle">Bottom Bar Style</string>
+    <string name="BottomBarStyleTheme">Follow theme</string>
+    <string name="BottomBarStyleFlat">Flat</string>
+    <string name="BottomBarStyleFloating">Floating</string>
     <string name="MenuItems">Menu Items</string>
     <string name="MenuItemsInfo">Tap an item to show, hide or move it.</string>
     <string name="MenuItemShown">Shown</string>

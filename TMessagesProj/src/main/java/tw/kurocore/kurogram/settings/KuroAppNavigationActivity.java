@@ -20,6 +20,7 @@ import tw.kurocore.kurogram.layout.KuroDrawer;
 public class KuroAppNavigationActivity extends BaseKuroSettingsActivity {
 
     private static final int DRAWER_ROW = 1;
+    private static final int BAR_STYLE_ROW = 2;
     private static final int ITEM_BASE = 100;
 
     @Override
@@ -41,6 +42,8 @@ public class KuroAppNavigationActivity extends BaseKuroSettingsActivity {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        final int[] names = {R.string.BottomBarStyleTheme, R.string.BottomBarStyleFlat, R.string.BottomBarStyleFloating};
+        items.add(UItem.asButton(BAR_STYLE_ROW, LocaleController.getString(R.string.BottomBarStyle), LocaleController.getString(names[KuroConfig.bottomBarStyle])));
         items.add(UItem.asCheck(DRAWER_ROW, LocaleController.getString(R.string.NavigationDrawer), LocaleController.getString(R.string.NavigationDrawerInfo)).setChecked(KuroConfig.navigationDrawer));
         items.add(UItem.asShadow(null));
         if (KuroConfig.navigationDrawer) {
@@ -63,6 +66,18 @@ public class KuroAppNavigationActivity extends BaseKuroSettingsActivity {
     @Override
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
         int id = item.id;
+        if (id == BAR_STYLE_ROW) {
+            final ArrayList<String> styles = new ArrayList<>();
+            styles.add(LocaleController.getString(R.string.BottomBarStyleTheme));
+            styles.add(LocaleController.getString(R.string.BottomBarStyleFlat));
+            styles.add(LocaleController.getString(R.string.BottomBarStyleFloating));
+            showPopup(styles, KuroConfig.bottomBarStyle, item, view, i -> {
+                KuroConfig.setBottomBarStyle(i);
+                parentLayout.rebuildAllFragmentViews(false, false);
+                listView.adapter.update(true);
+            });
+            return;
+        }
         if (id == DRAWER_ROW) {
             KuroConfig.toggleNavigationDrawer();
             parentLayout.rebuildAllFragmentViews(false, false);

@@ -104,6 +104,8 @@ public class KuroConfig {
     public static boolean hideSearchBar = false;
     public static boolean forceSnow = false;
     public static boolean navigationDrawer = false;
+    /** 0 follows the theme, 1 flat full-width bar, 2 floating glass bar. */
+    public static int bottomBarStyle = 0;
     /** Ids of the shown drawer items in order, comma separated; null until the person changes the list. */
     public static String drawerItems = null;
     public static boolean hideNavigationBarLabels = false;
@@ -218,6 +220,7 @@ public class KuroConfig {
             hideSearchBar = preferences.getBoolean("hideSearchBar", false);
             forceSnow = preferences.getBoolean("forceSnow", false);
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
+            bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
             drawerItems = preferences.getString("drawerItems", null);
             hideNavigationBarLabels = preferences.getBoolean("hideNavigationBarLabels", false);
             predictiveBackIntensity = Math.max(0.25f, Math.min(2f, preferences.getFloat("predictiveBackIntensity", 1f)));
@@ -393,6 +396,9 @@ public class KuroConfig {
         }
         if (preferences.contains("forceSnow")) {
             object.addProperty("forceSnow", preferences.getBoolean("forceSnow", false));
+        }
+        if (preferences.contains("bottomBarStyle")) {
+            object.addProperty("bottomBarStyle", preferences.getInt("bottomBarStyle", 0));
         }
         if (preferences.contains("navigationDrawer")) {
             object.addProperty("navigationDrawer", preferences.getBoolean("navigationDrawer", false));
@@ -674,6 +680,9 @@ public class KuroConfig {
         }
         if (object.has("forceSnow")) {
             editor.putBoolean("forceSnow", object.get("forceSnow").getAsBoolean());
+        }
+        if (object.has("bottomBarStyle")) {
+            editor.putInt("bottomBarStyle", object.get("bottomBarStyle").getAsInt());
         }
         if (object.has("navigationDrawer")) {
             editor.putBoolean("navigationDrawer", object.get("navigationDrawer").getAsBoolean());
@@ -1020,6 +1029,11 @@ public class KuroConfig {
     public static void setPredictiveBackIntensity(float value) {
         predictiveBackIntensity = Math.max(0.25f, Math.min(2f, value));
         preferences.edit().putFloat("predictiveBackIntensity", predictiveBackIntensity).apply();
+    }
+
+    public static void setBottomBarStyle(int style) {
+        bottomBarStyle = Math.max(0, Math.min(2, style));
+        preferences.edit().putInt("bottomBarStyle", bottomBarStyle).apply();
     }
 
     public static void toggleNavigationDrawer() {
