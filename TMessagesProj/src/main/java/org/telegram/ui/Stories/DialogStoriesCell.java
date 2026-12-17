@@ -2194,7 +2194,10 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             return;
         }
         Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
-        if (emojiStatusId != null) {
+        if (tw.kurocore.kurogram.KuroConfig.hideActionBarStatus) {
+            statusDrawable.set((android.graphics.drawable.Drawable) null, animated);
+            statusDrawable.setParticles(false, animated);
+        } else if (emojiStatusId != null) {
             final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
             statusDrawable.set(emojiStatusId, animated);
             statusDrawable.setParticles(isCollectible, animated);

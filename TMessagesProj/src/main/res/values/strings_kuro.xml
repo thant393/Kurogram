@@ -294,6 +294,7 @@
     <string name="MenuItemMoveDown">Move down</string>
     <string name="TitleText">Title Text</string>
     <string name="TitleTextInfo">When Folder name is chosen, the main title shows the selected folder.</string>
+    <string name="HideActionBarStatus">Hide Title Status</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>

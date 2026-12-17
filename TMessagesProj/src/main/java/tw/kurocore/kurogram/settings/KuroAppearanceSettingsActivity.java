@@ -37,6 +37,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int centerTitleRow = rowId++;
     private final int titleTextRow = rowId++;
     private final int tabCounterRow = rowId++;
+    private final int hideStatusRow = rowId++;
     private final int appNavigationRow = rowId++;
     private final int hideNavigationBarLabelsRow = rowId++;
     private final int mediaPreviewRow = rowId++;
@@ -89,6 +90,9 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(hideSearchBarRow, LocaleController.getString(R.string.HideSearchBar), LocaleController.getString(R.string.HideSearchBarInfo)).slug("hideSearchBar").setChecked(KuroConfig.hideSearchBar));
         items.add(TextSettingsCellFactory.of(titleTextRow, LocaleController.getString(R.string.TitleText), new String[]{LocaleController.getString(R.string.TitleTextApp), LocaleController.getString(R.string.TitleTextUsername), LocaleController.getString(R.string.TitleTextAccount), LocaleController.getString(R.string.TitleTextFolder)}[KuroConfig.titleText]).slug("titleText"));
         items.add(TextSettingsCellFactory.of(tabCounterRow, LocaleController.getString(R.string.TabCounter), new String[]{LocaleController.getString(R.string.TabCounterAll), LocaleController.getString(R.string.TabCounterUnmuted), LocaleController.getString(R.string.TabCounterOff)}[KuroConfig.tabCounterMode]).slug("tabCounter"));
+        if (getUserConfig().isPremium()) {
+            items.add(UItem.asCheck(hideStatusRow, LocaleController.getString(R.string.HideActionBarStatus)).slug("hideActionBarStatus").setChecked(KuroConfig.hideActionBarStatus));
+        }
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
         items.add(UItem.asShadow(null));
@@ -210,6 +214,11 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 listView.adapter.notifyItemChanged(position, PARTIAL);
                 parentLayout.rebuildAllFragmentViews(false, false);
             });
+        } else if (id == hideStatusRow) {
+            KuroConfig.toggleHideActionBarStatus();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.hideActionBarStatus);
+            }
         } else if (id == tabCounterRow) {
             ArrayList<String> counterModes = new ArrayList<>();
             counterModes.add(LocaleController.getString(R.string.TabCounterAll));
