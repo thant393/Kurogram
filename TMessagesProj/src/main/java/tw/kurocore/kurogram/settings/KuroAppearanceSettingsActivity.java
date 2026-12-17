@@ -37,6 +37,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int centerTitleRow = rowId++;
     private final int titleTextRow = rowId++;
     private final int tabCounterRow = rowId++;
+    private final int dividerStyleRow = rowId++;
     private final int hideStatusRow = rowId++;
     private final int appNavigationRow = rowId++;
     private final int hideNavigationBarLabelsRow = rowId++;
@@ -105,6 +106,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         if (getUserConfig().isPremium()) {
             items.add(UItem.asCheck(hideStatusRow, LocaleController.getString(R.string.HideActionBarStatus)).slug("hideActionBarStatus").setChecked(KuroConfig.hideActionBarStatus));
         }
+        items.add(TextSettingsCellFactory.of(dividerStyleRow, LocaleController.getString(R.string.DividerStyle), LocaleController.getString(KuroConfig.dividerStyle == 1 ? R.string.DividerStyleHidden : R.string.DividerStyleLine)).slug("dividerStyle"));
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
         items.add(UItem.asShadow(null));
@@ -231,6 +233,15 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(KuroConfig.hideActionBarStatus);
             }
+        } else if (id == dividerStyleRow) {
+            ArrayList<String> dividerModes = new ArrayList<>();
+            dividerModes.add(LocaleController.getString(R.string.DividerStyleLine));
+            dividerModes.add(LocaleController.getString(R.string.DividerStyleHidden));
+            showPopup(dividerModes, KuroConfig.dividerStyle, item, view, i -> {
+                KuroConfig.setDividerStyle(i);
+                listView.adapter.notifyItemChanged(position, PARTIAL);
+                parentLayout.rebuildAllFragmentViews(true, true);
+            });
         } else if (id == tabCounterRow) {
             ArrayList<String> counterModes = new ArrayList<>();
             counterModes.add(LocaleController.getString(R.string.TabCounterAll));

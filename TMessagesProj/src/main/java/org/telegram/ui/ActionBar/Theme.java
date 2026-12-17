@@ -9186,6 +9186,9 @@ public class Theme {
     }
 
     public static int getColor(int key, ResourcesProvider provider) {
+        if (key == key_divider && tw.kurocore.kurogram.KuroConfig.dividerStyle == 1) {
+            return 0x00ffffff;
+        }
         if (provider != null) {
             if (provider.isCompactMode()) {
                 final Integer compactColor = getCompactColor(key, provider);
@@ -9213,6 +9216,9 @@ public class Theme {
     // Kuro skin: colours the active skin overrides (accent, surfaces, text, bars, bubbles...)
     // apply on every screen and dialog; a key the skin doesn't set keeps the theme's own colour.
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
+        if (key == key_divider && tw.kurocore.kurogram.KuroConfig.dividerStyle == 1) {
+            return 0x00ffffff;
+        }
         int override = tw.kurocore.kurogram.skin.KuroSkinManager.get().colorOverride(key);
         if (override != 0) {
             if (isDefault != null) {

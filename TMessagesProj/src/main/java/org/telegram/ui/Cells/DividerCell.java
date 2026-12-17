@@ -48,7 +48,9 @@ public class DividerCell extends View {
             paint.setColor(Theme.getColor(Theme.key_divider, resourcesProvider));
         }
 
-        canvas.drawLine(getPaddingLeft(), getPaddingTop(), getWidth() - getPaddingRight(), getPaddingTop(), paint);
+        if (tw.kurocore.kurogram.KuroConfig.dividerStyle == 0) {
+            canvas.drawLine(getPaddingLeft(), getPaddingTop(), getWidth() - getPaddingRight(), getPaddingTop(), paint);
+        }
     }
 
     public void setForceDarkTheme(boolean forceDarkTheme) {
