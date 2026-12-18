@@ -111,6 +111,8 @@ public class KuroConfig {
     public static boolean md3Switch = false;
     public static boolean md3Loading = false;
     public static boolean md3Slider = false;
+    public static boolean md3Fab = false;
+    public static boolean md3Player = false;
     /** 0 follow theme, 1 round, 2 square. */
     public static int fabShape = 0;
     /** Avatar corner radius for a 56 dp avatar: 28 is a circle, 0 a square. */
@@ -251,6 +253,8 @@ public class KuroConfig {
             md3Switch = preferences.getBoolean("md3Switch", false);
             md3Loading = preferences.getBoolean("md3Loading", false);
             md3Slider = preferences.getBoolean("md3Slider", false);
+            md3Fab = preferences.getBoolean("md3Fab", false);
+            md3Player = preferences.getBoolean("md3Player", false);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -447,6 +451,12 @@ public class KuroConfig {
         }
         if (preferences.contains("fabShape")) {
             object.addProperty("fabShape", preferences.getInt("fabShape", 0));
+        }
+        if (preferences.contains("md3Player")) {
+            object.addProperty("md3Player", preferences.getBoolean("md3Player", false));
+        }
+        if (preferences.contains("md3Fab")) {
+            object.addProperty("md3Fab", preferences.getBoolean("md3Fab", false));
         }
         if (preferences.contains("md3Slider")) {
             object.addProperty("md3Slider", preferences.getBoolean("md3Slider", false));
@@ -770,6 +780,12 @@ public class KuroConfig {
         }
         if (object.has("fabShape")) {
             editor.putInt("fabShape", object.get("fabShape").getAsInt());
+        }
+        if (object.has("md3Player")) {
+            editor.putBoolean("md3Player", object.get("md3Player").getAsBoolean());
+        }
+        if (object.has("md3Fab")) {
+            editor.putBoolean("md3Fab", object.get("md3Fab").getAsBoolean());
         }
         if (object.has("md3Slider")) {
             editor.putBoolean("md3Slider", object.get("md3Slider").getAsBoolean());
@@ -1213,7 +1229,7 @@ public class KuroConfig {
             return;
         }
         isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape};
-        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider};
+        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider, md3Fab, md3Player};
         bottomBarStyle = 0;
         titleText = 0;
         dividerStyle = 0;
@@ -1224,6 +1240,8 @@ public class KuroConfig {
         md3Switch = false;
         md3Loading = false;
         md3Slider = false;
+        md3Fab = false;
+        md3Player = false;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1249,6 +1267,8 @@ public class KuroConfig {
         md3Switch = isolatedBools[9];
         md3Loading = isolatedBools[10];
         md3Slider = isolatedBools[11];
+        md3Fab = isolatedBools[12];
+        md3Player = isolatedBools[13];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1287,6 +1307,16 @@ public class KuroConfig {
     public static void setFabShape(int shape) {
         fabShape = Math.max(0, Math.min(2, shape));
         preferences.edit().putInt("fabShape", fabShape).apply();
+    }
+
+    public static void toggleMd3Player() {
+        md3Player = !md3Player;
+        preferences.edit().putBoolean("md3Player", md3Player).apply();
+    }
+
+    public static void toggleMd3Fab() {
+        md3Fab = !md3Fab;
+        preferences.edit().putBoolean("md3Fab", md3Fab).apply();
     }
 
     public static void toggleMd3Slider() {

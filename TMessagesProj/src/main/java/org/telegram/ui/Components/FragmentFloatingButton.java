@@ -159,15 +159,28 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
      * Kuro skins: components.fab.sizeDp / radiusDp for the main button (the Chats compose button). Sub buttons and
      * every other screen's button are untouched; with neither token set nothing changes.
      */
+    private boolean md3WasApplied;
+
     public FragmentFloatingButton useSkinTokens() {
         if (isSubButton) {
             return this;
         }
         tw.kurocore.kurogram.skin.SkinTokens t = tw.kurocore.kurogram.skin.KuroUi.t();
-        if (t.fabSizeDp >= 0 && getLayoutParams() != null) {
-            getLayoutParams().width = dp(t.fabSizeDp);
-            getLayoutParams().height = dp(t.fabSizeDp);
+        // Appearance > Material Design 3 > Floating Button: 56 dp button with Material elevation
+        final boolean md3 = tw.kurocore.kurogram.KuroConfig.md3Fab;
+        final int sizeDp = md3 ? 56 : t.fabSizeDp;
+        if (sizeDp >= 0 && getLayoutParams() != null) {
+            getLayoutParams().width = dp(sizeDp);
+            getLayoutParams().height = dp(sizeDp);
             requestLayout();
+        } else if (md3WasApplied && getLayoutParams() != null) {
+            getLayoutParams().width = dp(48);
+            getLayoutParams().height = dp(48);
+            requestLayout();
+        }
+        if (md3 || md3WasApplied) {
+            setTranslationZ(dpf2(md3 ? 6f : 0.5f));
+            md3WasApplied = md3;
         }
         // Appearance > Floating Button Shape: the person's own choice wins over the theme (1 round, 2 square)
         final int userRadiusDp = tw.kurocore.kurogram.KuroConfig.fabShape == 2 ? 16 : tw.kurocore.kurogram.KuroConfig.fabShape == 1 ? 56 : -1;
