@@ -191,6 +191,9 @@ public class BaseFragmentSimpleGlass {
 
         glassBlurredFadeDrawable.setOverlayOnlyAlpha(210);
         glassBlurredFadeDrawable.setOverlayOnlyRange(gradientRangeFallback);
+        if (style != 0) {
+            glassBlurredFadeDrawable.setGradientProfile(new float[]{1f, .89f, .67f, .43f, .19f, .05f, 0f}, new float[]{0f, .3f, .5f, .68f, .84f, .94f, 1f});
+        }
 
         glassEngine.registerDrawable(view, glassBlurredFadeDrawable);
         return glassBlurredFadeDrawable;

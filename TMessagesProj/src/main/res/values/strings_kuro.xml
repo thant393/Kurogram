@@ -318,6 +318,10 @@
     <string name="GlassOutlineGlare">Glare</string>
     <string name="GlassOutlineSolid">Solid</string>
     <string name="GlassOutlineHidden">Hidden</string>
+    <string name="HeaderBlurStyle">Header Blur</string>
+    <string name="HeaderBlurDefault">Default</string>
+    <string name="HeaderBlurProgressive">Progressive</string>
+    <string name="HeaderBlurFade">Fade</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>
