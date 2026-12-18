@@ -9,6 +9,12 @@ public interface BlurredBackgroundColorProvider {
     @ColorInt int getStrokeColorTop();
     @ColorInt int getStrokeColorBottom();
 
+    /** The even outline used by Appearance > Glass Outline > Solid. */
+    @ColorInt
+    default int getStrokeColorFull() {
+        return org.telegram.ui.ActionBar.Theme.multAlpha(org.telegram.ui.ActionBar.Theme.getColor(org.telegram.ui.ActionBar.Theme.key_windowBackgroundWhiteBlackText), 0.16f);
+    }
+
     /** A second, tight shadow around the glass: reads as its outline. 0 to not draw it. */
     default @ColorInt int getOutlineShadowColor() {
         return 0;

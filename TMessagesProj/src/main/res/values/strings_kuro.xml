@@ -313,6 +313,11 @@
     <string name="Md3Slider">Slider Style</string>
     <string name="Md3Fab">Floating Button Style</string>
     <string name="Md3Player">Player Style</string>
+    <string name="BlurOptions">Glass Effects</string>
+    <string name="GlassOutlineStyle">Glass Outline</string>
+    <string name="GlassOutlineGlare">Glare</string>
+    <string name="GlassOutlineSolid">Solid</string>
+    <string name="GlassOutlineHidden">Hidden</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>

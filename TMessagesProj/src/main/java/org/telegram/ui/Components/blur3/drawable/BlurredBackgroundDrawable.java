@@ -321,13 +321,21 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
         }
 
         backgroundColor = colorProvider.getBackgroundColor();
-        shadowColor = colorProvider.getShadowColor();
-        strokeColorTop = colorProvider.getStrokeColorTop();
-        strokeColorBottom = colorProvider.getStrokeColorBottom();
+        // Appearance > Glass Outline: 0 glare (the theme's own look), 1 solid line, 2 hidden
+        final int outlineStyle = tw.kurocore.kurogram.KuroConfig.glassOutline;
+        final boolean glare = outlineStyle == 0;
+        shadowColor = glare ? colorProvider.getShadowColor() : 0;
+        strokeColorTop = glare ? colorProvider.getStrokeColorTop() : 0;
+        strokeColorBottom = glare ? colorProvider.getStrokeColorBottom() : 0;
         // the outline and the shadow may follow the theme too (e.g. compact mode's glass)
-        outlineShadowColor = colorProvider.getOutlineShadowColor();
-        outlineColor = colorProvider.getOutlineColor();
-        outlineWidth = colorProvider.getOutlineWidth();
+        outlineShadowColor = glare ? colorProvider.getOutlineShadowColor() : 0;
+        if (outlineStyle == 1) {
+            outlineColor = colorProvider.getStrokeColorFull();
+            outlineWidth = org.telegram.messenger.AndroidUtilities.dpf2(1);
+        } else {
+            outlineColor = glare ? colorProvider.getOutlineColor() : 0;
+            outlineWidth = colorProvider.getOutlineWidth();
+        }
         if (colorProvider instanceof BlurredBackgroundProvider) {
             final BlurredBackgroundProvider provider = (BlurredBackgroundProvider) colorProvider;
             setShadowParams(provider.getShadowRadius(), provider.getShadowDx(), provider.getShadowDy());

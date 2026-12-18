@@ -43,6 +43,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int md3FabRow = rowId++;
     private final int md3PlayerRow = rowId++;
     private final int fabShapeRow = rowId++;
+    private final int glassOutlineRow = rowId++;
     private final int customChatThemesRow = rowId++;
     private final int separateHeadersRow = rowId++;
     private final int dividerStyleRow = rowId++;
@@ -78,6 +79,8 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                     LocaleController.getString(R.string.PredictiveBackIntensityHigh),
                     LocaleController.getString(R.string.PredictiveBackIntensityMax)}, chosen, k -> KuroConfig.setPredictiveBackIntensity(steps[k])));
         }
+        items.add(UItem.asHeader(LocaleController.getString(R.string.BlurOptions)));
+        items.add(TextSettingsCellFactory.of(glassOutlineRow, LocaleController.getString(R.string.GlassOutlineStyle), new String[]{LocaleController.getString(R.string.GlassOutlineGlare), LocaleController.getString(R.string.GlassOutlineSolid), LocaleController.getString(R.string.GlassOutlineHidden)}[KuroConfig.glassOutline]).slug("glassOutlineStyle"));
         items.add(UItem.asHeader(LocaleController.getString(R.string.MaterialDesign3)));
         items.add(UItem.asCheck(md3SwitchRow, LocaleController.getString(R.string.Md3Switch)).slug("md3Switch").setChecked(KuroConfig.md3Switch));
         items.add(UItem.asCheck(md3LoadingRow, LocaleController.getString(R.string.Md3Loading)).slug("md3Loading").setChecked(KuroConfig.md3Loading));
@@ -294,6 +297,16 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 ((TextCheckCell) view).setChecked(KuroConfig.md3Player);
             }
             parentLayout.rebuildAllFragmentViews(true, true);
+        } else if (id == glassOutlineRow) {
+            ArrayList<String> outlineModes = new ArrayList<>();
+            outlineModes.add(LocaleController.getString(R.string.GlassOutlineGlare));
+            outlineModes.add(LocaleController.getString(R.string.GlassOutlineSolid));
+            outlineModes.add(LocaleController.getString(R.string.GlassOutlineHidden));
+            showPopup(outlineModes, KuroConfig.glassOutline, item, view, i -> {
+                KuroConfig.setGlassOutline(i);
+                listView.adapter.notifyItemChanged(position, PARTIAL);
+                parentLayout.rebuildAllFragmentViews(true, true);
+            });
         } else if (id == fabShapeRow) {
             ArrayList<String> fabModes = new ArrayList<>();
             fabModes.add(LocaleController.getString(R.string.BottomBarStyleTheme));
