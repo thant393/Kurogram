@@ -32,12 +32,17 @@ import java.util.ArrayList;
 @RequiresApi(api = Build.VERSION_CODES.S)
 public class GlassCaptureSourceCanvas {
 
+    /** Set while a screen draws its header with the progressive blur, which needs the capture unblurred. */
+    public static volatile boolean sharpCaptureWanted;
+
     public enum SourceIndex {
         BLURRED,
         GLASS,
         FROSTED_GLASS,
         /** The frosted blur without the saturation of the glass, through {@link #setFilteredColorFilter}; captured once requested. */
-        FROSTED_FILTERED;
+        FROSTED_FILTERED,
+        /** The capture without any blur, for the header's progressive blur; recorded only once requested. */
+        SHARP;
 
         private boolean isFrosted() {
             return this == FROSTED_GLASS || this == FROSTED_FILTERED;
@@ -62,10 +67,12 @@ public class GlassCaptureSourceCanvas {
 
     private final RenderNode debugRenderNode = new RenderNode("debug");
     private final Source blurredSource = new SourceImpl(SourceIndex.BLURRED);
+    private final Source sharpSource = new SourceImpl(SourceIndex.SHARP);
     private final Source glassSource = new SourceImpl(SourceIndex.GLASS);
     private final Source frostedGlassSource = new SourceImpl(SourceIndex.FROSTED_GLASS);
     private final Source frostedFilteredSource = new SourceImpl(SourceIndex.FROSTED_FILTERED);
 
+    private boolean sharpRequested;
     private boolean frostedFilteredRequested;
     private @Nullable ColorFilter frostedFilteredColorFilter;
 
@@ -124,6 +131,9 @@ public class GlassCaptureSourceCanvas {
         switch (index) {
             case BLURRED:
                 return blurredSource;
+            case SHARP:
+                sharpRequested = true;
+                return sharpSource;
             case GLASS:
                 return glassSource;
             case FROSTED_GLASS:
@@ -179,7 +189,7 @@ public class GlassCaptureSourceCanvas {
     public void invalidate() {
         for (int a = 0; a < positionsCount; a++) {
             final Position position = positions.get(a);
-            position.capture(capture, frostedFilteredRequested, rootView.getWidth(), rootView.getHeight());
+            position.capture(capture, frostedFilteredRequested, sharpRequested, rootView.getWidth(), rootView.getHeight());
         }
 
         debugRenderNode.setPosition(0, 0, rootView.getWidth(), rootView.getHeight());
@@ -350,6 +360,7 @@ public class GlassCaptureSourceCanvas {
 
         public final RenderNode renderNode;
         public final RenderNode renderNodeGlass;
+        public final RenderNode renderNodeSharp;
         public final RenderNode renderNodeGlassFrosted;
         /**
          * The capture through the color filter, and its frosted blur over it: as the frosted glass, the blur is of a node
@@ -371,6 +382,7 @@ public class GlassCaptureSourceCanvas {
         public Position(int index) {
             renderNode = new RenderNode("cap-" + index);
             renderNode.setUseCompositingLayer(true, null);
+            renderNodeSharp = new RenderNode("sharp-" + index);
             renderNodeGlass = new RenderNode("glass-" + index);
             renderNodeGlass.setRenderEffect(RenderNodeEffects.getSaturationX3RenderEffect());
             renderNodeGlassFrosted = new RenderNode("glass-frosted-" + index);
@@ -398,6 +410,8 @@ public class GlassCaptureSourceCanvas {
                     return renderNode;
                 case GLASS:
                     return renderNodeGlass;
+                case SHARP:
+                    return renderNodeSharp;
                 case FROSTED_GLASS:
                     return renderNodeGlassFrosted;
                 case FROSTED_FILTERED:
@@ -463,7 +477,7 @@ public class GlassCaptureSourceCanvas {
             originalPosition.set(position);
         }
 
-        public void capture(IBlur3Capture capture, boolean frostedFiltered, int rootWidth, int rootHeight) {
+        public void capture(IBlur3Capture capture, boolean frostedFiltered, boolean sharpRequested, int rootWidth, int rootHeight) {
             final int padding = blurPadding(glassRadius, glassDownsample)
                     + blurPadding(frostedGlassRadius, frostedGlassDownsample)
                     + normalizationDownsample / 2 + 1;
@@ -495,6 +509,17 @@ public class GlassCaptureSourceCanvas {
             capture.capture(recordingCanvas, normalizedPositionGlassWithOffset);
             recordingCanvas.restore();
             renderNode.endRecording();
+
+            if (sharpRequested) {
+                renderNodeSharp.setPosition(0, 0, glassWidth, glassHeight);
+                recordingCanvas = renderNodeSharp.beginRecording();
+                recordingCanvas.save();
+                recordingCanvas.scale(1f / glassDownsample, 1f / glassDownsample, 0f, 0f);
+                recordingCanvas.translate(-normalizedPositionGlassWithOffset.left, -normalizedPositionGlassWithOffset.top);
+                capture.capture(recordingCanvas, normalizedPositionGlassWithOffset);
+                recordingCanvas.restore();
+                renderNodeSharp.endRecording();
+            }
 
             renderNodeGlass.setPosition(0, 0, glassWidth, glassHeight);
             recordingCanvas = renderNodeGlass.beginRecording();

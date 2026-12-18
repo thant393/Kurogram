@@ -62,6 +62,7 @@ public class BaseFragmentSimpleGlass {
     private @Nullable Runnable onCaptured;
 
     private final @NonNull GlassSource glassSourceForFadeDrawable;
+    private final @NonNull GlassSource glassSourceForHeaderFade;
 
 
     public BaseFragmentSimpleGlass(GlassEngine engine, GlassEngine.ThemedColorDelegate themedColor) {
@@ -103,8 +104,13 @@ public class BaseFragmentSimpleGlass {
             menuFactory.setLiquidGlassEffectAllowed(true);
 
             glassSourceForFadeDrawable = glassCaptureSourceCanvas.getSource(GlassCaptureSourceCanvas.SourceIndex.BLURRED);
+            // the progressive header blur needs an unblurred capture, which only exists on Android 13 and newer
+            glassSourceForHeaderFade = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && tw.kurocore.kurogram.KuroConfig.headerBlurStyle == 1
+                    ? glassCaptureSourceCanvas.getSource(GlassCaptureSourceCanvas.SourceIndex.SHARP)
+                    : glassSourceForFadeDrawable;
         } else {
             glassSourceForFadeDrawable = GlassSourceEmpty.INSTANCE;
+            glassSourceForHeaderFade = GlassSourceEmpty.INSTANCE;
             glassCaptureSourceCanvas = null;
             glassSource = null;
             frostedGlassSource = null;
@@ -157,8 +163,18 @@ public class BaseFragmentSimpleGlass {
 
     @NonNull
     public Drawable createActionBarFadeDrawable(View view) {
+        // Appearance > Header Blur: 0 default, 1 progressive, 2 fade only (no blur)
+        final int style = tw.kurocore.kurogram.KuroConfig.headerBlurStyle;
+        final boolean progressive = style == 1 && glassSourceForHeaderFade != glassSourceForFadeDrawable;
         final GlassFadeBlurredDrawable glassBlurredFadeDrawable = new GlassFadeBlurredDrawable(
-            glassSourceForFadeDrawable);
+            style == 2 ? GlassSourceEmpty.INSTANCE : progressive ? glassSourceForHeaderFade : glassSourceForFadeDrawable);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && progressive) {
+            final float[] sigmas = new float[tw.kurocore.kurogram.material.GlassProgressiveBlur.HEADER_SIGMAS_DP.length];
+            for (int i = 0; i < sigmas.length; i++) {
+                sigmas[i] = AndroidUtilities.dpf2(tw.kurocore.kurogram.material.GlassProgressiveBlur.HEADER_SIGMAS_DP[i]);
+            }
+            glassBlurredFadeDrawable.setProgressiveBlur(sigmas);
+        }
 
         final GlassFadeRangeParams gradientRangeMask = new GlassFadeRangeParams(
                 dp(32), GlassFadeRangeParams.Gravity.START, 0, 0);
