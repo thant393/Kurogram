@@ -107,6 +107,8 @@ public class KuroConfig {
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
     public static int tabCounterMode = 0;
+    /** Material Design 3 styles (Appearance > Material Design 3). */
+    public static boolean md3Switch = false;
     /** 0 follow theme, 1 round, 2 square. */
     public static int fabShape = 0;
     /** Avatar corner radius for a 56 dp avatar: 28 is a circle, 0 a square. */
@@ -244,6 +246,7 @@ public class KuroConfig {
             customChatThemes = preferences.getBoolean("customChatThemes", true);
             avatarCorners = Math.max(0, Math.min(28, preferences.getInt("avatarCorners", 28)));
             fabShape = Math.max(0, Math.min(2, preferences.getInt("fabShape", 0)));
+            md3Switch = preferences.getBoolean("md3Switch", false);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -440,6 +443,9 @@ public class KuroConfig {
         }
         if (preferences.contains("fabShape")) {
             object.addProperty("fabShape", preferences.getInt("fabShape", 0));
+        }
+        if (preferences.contains("md3Switch")) {
+            object.addProperty("md3Switch", preferences.getBoolean("md3Switch", false));
         }
         if (preferences.contains("tabCounterMode")) {
             object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
@@ -754,6 +760,9 @@ public class KuroConfig {
         }
         if (object.has("fabShape")) {
             editor.putInt("fabShape", object.get("fabShape").getAsInt());
+        }
+        if (object.has("md3Switch")) {
+            editor.putBoolean("md3Switch", object.get("md3Switch").getAsBoolean());
         }
         if (object.has("tabCounterMode")) {
             editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
@@ -1188,7 +1197,7 @@ public class KuroConfig {
             return;
         }
         isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape};
-        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders};
+        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch};
         bottomBarStyle = 0;
         titleText = 0;
         dividerStyle = 0;
@@ -1196,6 +1205,7 @@ public class KuroConfig {
         tabCounterMode = 0;
         avatarCorners = 28;
         fabShape = 0;
+        md3Switch = false;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1218,6 +1228,7 @@ public class KuroConfig {
         tabCounterMode = isolatedInts[4];
         avatarCorners = isolatedInts[5];
         fabShape = isolatedInts[6];
+        md3Switch = isolatedBools[9];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1256,6 +1267,11 @@ public class KuroConfig {
     public static void setFabShape(int shape) {
         fabShape = Math.max(0, Math.min(2, shape));
         preferences.edit().putInt("fabShape", fabShape).apply();
+    }
+
+    public static void toggleMd3Switch() {
+        md3Switch = !md3Switch;
+        preferences.edit().putBoolean("md3Switch", md3Switch).apply();
     }
 
     public static void toggleCenterTitle() {

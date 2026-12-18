@@ -37,6 +37,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int centerTitleRow = rowId++;
     private final int titleTextRow = rowId++;
     private final int tabCounterRow = rowId++;
+    private final int md3SwitchRow = rowId++;
     private final int fabShapeRow = rowId++;
     private final int customChatThemesRow = rowId++;
     private final int separateHeadersRow = rowId++;
@@ -73,6 +74,8 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                     LocaleController.getString(R.string.PredictiveBackIntensityHigh),
                     LocaleController.getString(R.string.PredictiveBackIntensityMax)}, chosen, k -> KuroConfig.setPredictiveBackIntensity(steps[k])));
         }
+        items.add(UItem.asHeader(LocaleController.getString(R.string.MaterialDesign3)));
+        items.add(UItem.asCheck(md3SwitchRow, LocaleController.getString(R.string.Md3Switch)).slug("md3Switch").setChecked(KuroConfig.md3Switch));
         items.add(UItem.asHeader(LocaleController.getString(R.string.AvatarCorners)));
         final int[] cornerSteps = {28, 20, 14, 8, 4, 0};
         int cornerChosen = 0;
@@ -255,6 +258,11 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             KuroConfig.toggleCustomChatThemes();
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(KuroConfig.customChatThemes);
+            }
+        } else if (id == md3SwitchRow) {
+            KuroConfig.toggleMd3Switch();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.md3Switch);
             }
         } else if (id == fabShapeRow) {
             ArrayList<String> fabModes = new ArrayList<>();

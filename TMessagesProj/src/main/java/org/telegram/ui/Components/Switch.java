@@ -414,6 +414,10 @@ public class Switch extends View implements Theme.Colorable {
         if (getVisibility() != VISIBLE) {
             return;
         }
+        if (tw.kurocore.kurogram.material.Material3Switch.isMaterial3SwitchStyle() && overrideColorProgress == 0) {
+            drawMaterial3(canvas);
+            return;
+        }
 
         int width = AndroidUtilities.dp(31);
         int thumb = AndroidUtilities.dp(20);
@@ -589,6 +593,59 @@ public class Switch extends View implements Theme.Colorable {
         if (overrideColorProgress != 0) {
             canvas.drawBitmap(overlayBitmap[1], 0, 0, null);
         }
+    }
+
+    // Appearance > Material Design 3 > Switch: M3 track with outline, morphing thumb and a check icon.
+    // Adapted from exteraGram's switch drawing; the pressed animation and spring are not part of this version.
+    private final float[] m3IconLines = new float[8];
+
+    private void drawMaterial3(Canvas canvas) {
+        final int w = getMeasuredWidth();
+        final int h = getMeasuredHeight();
+        final int trackW = (int) Math.ceil(AndroidUtilities.dpf2(52 * 26f / 32f));
+        final boolean scale = w > 0 && w < trackW;
+        canvas.save();
+        if (scale) {
+            final float f = w / (float) trackW;
+            canvas.scale(f, f, w / 2f, h / 2f);
+        }
+        final int trackOff = processColor(skinned && skinTrackOff != 0 ? skinTrackOff : tw.kurocore.kurogram.material.Material3Switch.getUnselectedTrackColor(trackColorKey, resourcesProvider));
+        final int trackOn = processColor(skinned && skinTrackOn != 0 ? skinTrackOn : Theme.getColor(trackCheckedColorKey, resourcesProvider));
+        final int thumbOff = processColor(skinned && skinThumbOff != 0 ? skinThumbOff : tw.kurocore.kurogram.material.Material3Switch.getUnselectedThumbColor(trackColorKey, thumbColorKey, resourcesProvider));
+        final int thumbOn = processColor(skinned && skinThumbOn != 0 ? skinThumbOn : tw.kurocore.kurogram.material.Material3Switch.getSelectedThumbColor(thumbCheckedColorKey, resourcesProvider));
+
+        tw.kurocore.kurogram.material.Material3Switch.setTrackBounds(rectF, w, h);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(androidx.core.graphics.ColorUtils.blendARGB(trackOff, trackOn, progress));
+        final float radius = rectF.height() / 2f;
+        canvas.drawRoundRect(rectF, radius, radius, paint);
+        if (progress < 1f) {
+            final float outline = tw.kurocore.kurogram.material.Material3Switch.getTrackOutlineWidth();
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(outline);
+            paint.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(thumbOff, (int) (Color.alpha(thumbOff) * (1f - progress))));
+            rectF.inset(outline / 2f, outline / 2f);
+            canvas.drawRoundRect(rectF, radius - outline / 2f, radius - outline / 2f, paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+
+        final float cx = tw.kurocore.kurogram.material.Material3Switch.getThumbCenterX(w, progress);
+        final float cy = h / 2f;
+        tw.kurocore.kurogram.material.Material3Switch.setThumbBounds(rectF, cx, cy, progress, isChecked, progress, 0f);
+        paint.setColor(androidx.core.graphics.ColorUtils.blendARGB(thumbOff, thumbOn, progress));
+        final float thumbRadius = rectF.height() / 2f;
+        canvas.drawRoundRect(rectF, thumbRadius, thumbRadius, paint);
+
+        if (progress > 0.05f) {
+            paint2.setStyle(Paint.Style.STROKE);
+            paint2.setStrokeCap(Paint.Cap.ROUND);
+            paint2.setStrokeWidth(tw.kurocore.kurogram.material.Material3Switch.getIconStrokeWidth());
+            paint2.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(trackOn, (int) (Color.alpha(trackOn) * progress)));
+            tw.kurocore.kurogram.material.Material3Switch.setCheckIconLines(m3IconLines, cx, cy, 1f);
+            canvas.drawLine(m3IconLines[0], m3IconLines[1], m3IconLines[2], m3IconLines[3], paint2);
+            canvas.drawLine(m3IconLines[4], m3IconLines[5], m3IconLines[6], m3IconLines[7], paint2);
+        }
+        canvas.restore();
     }
 
     @Override
