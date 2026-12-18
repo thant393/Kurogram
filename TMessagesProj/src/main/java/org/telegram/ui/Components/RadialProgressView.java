@@ -44,6 +44,19 @@ public class RadialProgressView extends View implements Theme.Colorable {
     private static final float rotationTime = 2000;
     private static final float risingTime = 500;
     private int size;
+    private tw.kurocore.kurogram.material.Material3LoadingDrawable m3Loading;
+
+    private boolean drawMaterial3(Canvas canvas, float cx, float cy) {
+        if (!tw.kurocore.kurogram.KuroConfig.md3Loading) {
+            return false;
+        }
+        if (m3Loading == null) {
+            m3Loading = new tw.kurocore.kurogram.material.Material3LoadingDrawable();
+        }
+        m3Loading.draw(canvas, cx, cy, size * 1.1f, progressPaint.getColor());
+        invalidate();
+        return true;
+    }
 
     private float currentProgress;
     private float progressAnimationStart;
@@ -269,12 +282,18 @@ public class RadialProgressView extends View implements Theme.Colorable {
     protected void onDraw(Canvas canvas) {
         int x = (getMeasuredWidth() - size) / 2;
         int y = (getMeasuredHeight() - size) / 2;
+        if (drawMaterial3(canvas, getMeasuredWidth() / 2f, getMeasuredHeight() / 2f)) {
+            return;
+        }
         cicleRect.set(x, y, x + size, y + size);
         canvas.drawArc(cicleRect, radOffset, drawingCircleLenght = currentCircleLength, false, progressPaint);
         updateAnimation();
     }
 
     public void draw(Canvas canvas, float cx, float cy) {
+        if (drawMaterial3(canvas, cx, cy)) {
+            return;
+        }
         cicleRect.set(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy +  size / 2f);
         canvas.drawArc(cicleRect, radOffset, drawingCircleLenght = currentCircleLength, false, progressPaint);
         updateAnimation();
