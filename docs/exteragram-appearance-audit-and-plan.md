@@ -98,16 +98,16 @@ Each batch ends with a compile check, JVM tests, a written list of what was trac
 
 Levels: IMPLEMENTED, BUILD VERIFIED (CI compile green), JVM VERIFIED (3439 passed, 0 failed). DEVICE VERIFIED only where the user reported it. All items below are IMPLEMENTED, BUILD VERIFIED and JVM VERIFIED unless stated.
 
-Done: Center Title, Title Text, Notification Counter (all, unmuted, off), Hide Title Status (Premium), Section Radius, Divider Style (line, hidden), Separate Headers, Custom Themes in Chats, Studio preview isolation, Avatar Corners, Floating Button Shape, About attribution, Page Transitions (default, Android, spring), Material 3: switch, loading bar, slider, floating button, player, navigation bar, chat header (avatar and name only), profile buttons (capsule shape only), Glass Outline, Header Blur Style, Glass Message Menu.
+Done: Center Title, Title Text, Notification Counter (all, unmuted, off), Hide Title Status (Premium), Section Radius, Divider Style (line, hidden), Separate Headers, Custom Themes in Chats, Studio preview isolation, Avatar Corners, Floating Button Shape, About attribution, Page Transitions (default, Android, spring), Material 3: switch, loading bar and spinner (source copied from Material Components, no Material library), slider, floating button, player, navigation bar, chat header (avatar and name only), profile buttons (capsule shape only), Glass Outline, Header Blur Style, Glass Message Menu.
 
 Device verified by the user earlier: Hide Floating Button, App Navigation, Hide Labels, Hide Search Bar, Predictive Back, folder tabs. Everything added after that is not device verified. Blur and glass items cannot be tested on the user's phone and exist as features with API guards.
 
 Not done, on purpose:
 - Divider Style "Segments".
-- Material 3 LoadingIndicator spinner (needs the Material library, APK size).
 - Material 3 chat header extras (middle pill, fade tuning, profile transition fallbacks) and profile button container (56 dp, labels, press morph): Kurogram's header and profile buttons use glass and row styles that this code would break.
 - Use System Fonts: Kurogram already uses system fonts only.
-- Pill Stack (about 53 files in exteraGram), Icon Packs on top of KuroIcons, App Icon, drawer account visuals: not started.
+- App Icon: dropped by the user's decision, because the chat settings already have it.
+- Pill Stack (about 53 files in exteraGram), Icon Packs on top of KuroIcons, drawer account visuals: not started.
 
 ## 8. Open items
 
