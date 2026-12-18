@@ -60,6 +60,7 @@ public class KuroSettingsActivity extends BaseKuroSettingsActivity {
     private final int channelRow = rowId++;
     private final int supportGroupRow = rowId++;
     private final int sourceCodeRow = rowId++;
+    private final int basedOnRow = rowId++;
     private final int donateRow = rowId++;
 
     private final int sponsorRow = 100;
@@ -166,6 +167,7 @@ public class KuroSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asButton(channelRow, R.drawable.msg_channel, LocaleController.getString(R.string.OfficialChannel), "@KuroUpdates").slug("channel"));
         items.add(UItem.asButton(supportGroupRow, R.drawable.msg_groups, "Support Group", "@SupportGroup").slug("supportGroup"));
         items.add(UItem.asButton(sourceCodeRow, R.drawable.msg_link, LocaleController.getString(R.string.ViewSourceCode), "GitHub").slug("sourceCode"));
+        items.add(UItem.asButton(basedOnRow, R.drawable.msg_link, LocaleController.getString(R.string.BasedOnExteraGram), "GitHub").slug("basedOnExteraGram"));
         items.add(UItem.asButtonSubtext(donateRow, R.drawable.msg_input_like, LocaleController.getString(R.string.Donate), LocaleController.getString(R.string.DonateAbout)).slug("donate"));
         items.add(UItem.asShadow(null));
 
@@ -209,6 +211,8 @@ public class KuroSettingsActivity extends BaseKuroSettingsActivity {
             presentFragment(new KuroDonateActivity());
         } else if (id == sourceCodeRow) {
             Browser.openUrl(getParentActivity(), "https://github.com/thant393/Kurogram");
+        } else if (id == basedOnRow) {
+            Browser.openUrl(getParentActivity(), "https://github.com/exteraSquad/exteraGram");
         } else if (id >= sponsorRow) {
             var news = newsList.get(id - sponsorRow);
             Browser.openUrl(getParentActivity(), news.url);
