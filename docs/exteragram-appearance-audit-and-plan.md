@@ -94,8 +94,22 @@ Each batch ends with a compile check, JVM tests, a written list of what was trac
 - Batch 5: Pill Stack, Icon Packs on top of `KuroIcons`, App Icon (own artwork only), Transition Animation, drawer visuals.
 - Attribution: About screen notice and file headers are added in the first batch that copies code.
 
-## 7. Open items
+## 7. Implementation status (branch appearance-tier1)
 
-1. Studio, Stories: the user reports the eye "does not work, it just stays gone". Needs a short description of the exact steps before changing code.
-2. About screen attribution is not yet added.
-3. No Appearance feature beyond section 4 has been run on a device by me. Any claim in this document that a feature works on a device refers to the user's own reports.
+Levels: IMPLEMENTED, BUILD VERIFIED (CI compile green), JVM VERIFIED (3439 passed, 0 failed). DEVICE VERIFIED only where the user reported it. All items below are IMPLEMENTED, BUILD VERIFIED and JVM VERIFIED unless stated.
+
+Done: Center Title, Title Text, Notification Counter (all, unmuted, off), Hide Title Status (Premium), Section Radius, Divider Style (line, hidden), Separate Headers, Custom Themes in Chats, Studio preview isolation, Avatar Corners, Floating Button Shape, About attribution, Page Transitions (default, Android, spring), Material 3: switch, loading bar, slider, floating button, player, navigation bar, chat header (avatar and name only), profile buttons (capsule shape only), Glass Outline, Header Blur Style, Glass Message Menu.
+
+Device verified by the user earlier: Hide Floating Button, App Navigation, Hide Labels, Hide Search Bar, Predictive Back, folder tabs. Everything added after that is not device verified. Blur and glass items cannot be tested on the user's phone and exist as features with API guards.
+
+Not done, on purpose:
+- Divider Style "Segments".
+- Material 3 LoadingIndicator spinner (needs the Material library, APK size).
+- Material 3 chat header extras (middle pill, fade tuning, profile transition fallbacks) and profile button container (56 dp, labels, press morph): Kurogram's header and profile buttons use glass and row styles that this code would break.
+- Use System Fonts: Kurogram already uses system fonts only.
+- Pill Stack (about 53 files in exteraGram), Icon Packs on top of KuroIcons, App Icon, drawer account visuals: not started.
+
+## 8. Open items
+
+1. Studio, Stories: fix written, not confirmed on a device.
+2. Device checks needed for every item added after the last user test build.
