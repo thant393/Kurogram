@@ -121,6 +121,8 @@ public class KuroConfig {
     public static boolean md3Player = false;
     /** Material 3 navigation bar: full-width bar with a pill behind the selected icon. */
     public static boolean md3BottomBar = false;
+    /** Material 3 chat header: larger avatar with the name beside it. */
+    public static boolean md3ChatHeader = false;
     /** 0 follow theme, 1 round, 2 square. */
     public static int fabShape = 0;
     /** Page transition style: 0 default, 1 AOSP, 2 spring. */
@@ -270,6 +272,7 @@ public class KuroConfig {
             glassOutline = Math.max(0, Math.min(2, preferences.getInt("glassOutline", 0)));
             md3Player = preferences.getBoolean("md3Player", false);
             md3BottomBar = preferences.getBoolean("md3BottomBar", false);
+            md3ChatHeader = preferences.getBoolean("md3ChatHeader", false);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -469,6 +472,9 @@ public class KuroConfig {
         }
         if (preferences.contains("transitionAnimation")) {
             object.addProperty("transitionAnimation", preferences.getInt("transitionAnimation", 0));
+        }
+        if (preferences.contains("md3ChatHeader")) {
+            object.addProperty("md3ChatHeader", preferences.getBoolean("md3ChatHeader", false));
         }
         if (preferences.contains("md3BottomBar")) {
             object.addProperty("md3BottomBar", preferences.getBoolean("md3BottomBar", false));
@@ -813,6 +819,9 @@ public class KuroConfig {
         }
         if (object.has("transitionAnimation")) {
             editor.putInt("transitionAnimation", object.get("transitionAnimation").getAsInt());
+        }
+        if (object.has("md3ChatHeader")) {
+            editor.putBoolean("md3ChatHeader", object.get("md3ChatHeader").getAsBoolean());
         }
         if (object.has("md3BottomBar")) {
             editor.putBoolean("md3BottomBar", object.get("md3BottomBar").getAsBoolean());
@@ -1274,7 +1283,7 @@ public class KuroConfig {
             return;
         }
         isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape, glassOutline, headerBlurStyle, transitionAnimation};
-        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider, md3Fab, md3Player, md3BottomBar};
+        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider, md3Fab, md3Player, md3BottomBar, md3ChatHeader};
         bottomBarStyle = 0;
         titleText = 0;
         dividerStyle = 0;
@@ -1291,6 +1300,7 @@ public class KuroConfig {
         md3Fab = false;
         md3Player = false;
         md3BottomBar = false;
+        md3ChatHeader = false;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1322,6 +1332,7 @@ public class KuroConfig {
         md3Fab = isolatedBools[12];
         md3Player = isolatedBools[13];
         md3BottomBar = isolatedBools[14];
+        md3ChatHeader = isolatedBools[15];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1377,6 +1388,11 @@ public class KuroConfig {
 
     public static boolean aospTransitions() {
         return transitionAnimation == 1;
+    }
+
+    public static void toggleMd3ChatHeader() {
+        md3ChatHeader = !md3ChatHeader;
+        preferences.edit().putBoolean("md3ChatHeader", md3ChatHeader).apply();
     }
 
     public static void toggleMd3BottomBar() {

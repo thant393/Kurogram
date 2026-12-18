@@ -43,6 +43,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int md3FabRow = rowId++;
     private final int md3PlayerRow = rowId++;
     private final int md3BottomBarRow = rowId++;
+    private final int md3ChatHeaderRow = rowId++;
     private final int fabShapeRow = rowId++;
     private final int transitionAnimationRow = rowId++;
     private final int glassOutlineRow = rowId++;
@@ -94,6 +95,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(md3FabRow, LocaleController.getString(R.string.Md3Fab)).slug("md3Fab").setChecked(KuroConfig.md3Fab));
         items.add(UItem.asCheck(md3PlayerRow, LocaleController.getString(R.string.Md3Player)).slug("md3Player").setChecked(KuroConfig.md3Player));
         items.add(UItem.asCheck(md3BottomBarRow, LocaleController.getString(R.string.Md3BottomBar)).slug("md3BottomBar").setChecked(KuroConfig.md3BottomBar));
+        items.add(UItem.asCheck(md3ChatHeaderRow, LocaleController.getString(R.string.Md3ChatHeader)).slug("md3ChatHeader").setChecked(KuroConfig.md3ChatHeader));
         items.add(UItem.asHeader(LocaleController.getString(R.string.AvatarCorners)));
         final int[] cornerSteps = {28, 20, 14, 8, 4, 0};
         int cornerChosen = 0;
@@ -299,6 +301,12 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 ((TextCheckCell) view).setChecked(KuroConfig.md3Fab);
             }
             getNotificationCenter().postNotificationName(NotificationCenter.storiesEnabledUpdate);
+        } else if (id == md3ChatHeaderRow) {
+            KuroConfig.toggleMd3ChatHeader();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.md3ChatHeader);
+            }
+            parentLayout.rebuildAllFragmentViews(true, true);
         } else if (id == md3BottomBarRow) {
             KuroConfig.toggleMd3BottomBar();
             if (view instanceof TextCheckCell) {
