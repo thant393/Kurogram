@@ -123,6 +123,8 @@ public class KuroConfig {
     public static boolean md3BottomBar = false;
     /** Material 3 chat header: larger avatar with the name beside it. */
     public static boolean md3ChatHeader = false;
+    /** Material 3 profile buttons: capsule shaped. */
+    public static boolean md3ProfileButtons = false;
     /** 0 follow theme, 1 round, 2 square. */
     public static int fabShape = 0;
     /** Page transition style: 0 default, 1 AOSP, 2 spring. */
@@ -273,6 +275,7 @@ public class KuroConfig {
             md3Player = preferences.getBoolean("md3Player", false);
             md3BottomBar = preferences.getBoolean("md3BottomBar", false);
             md3ChatHeader = preferences.getBoolean("md3ChatHeader", false);
+            md3ProfileButtons = preferences.getBoolean("md3ProfileButtons", false);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -472,6 +475,9 @@ public class KuroConfig {
         }
         if (preferences.contains("transitionAnimation")) {
             object.addProperty("transitionAnimation", preferences.getInt("transitionAnimation", 0));
+        }
+        if (preferences.contains("md3ProfileButtons")) {
+            object.addProperty("md3ProfileButtons", preferences.getBoolean("md3ProfileButtons", false));
         }
         if (preferences.contains("md3ChatHeader")) {
             object.addProperty("md3ChatHeader", preferences.getBoolean("md3ChatHeader", false));
@@ -819,6 +825,9 @@ public class KuroConfig {
         }
         if (object.has("transitionAnimation")) {
             editor.putInt("transitionAnimation", object.get("transitionAnimation").getAsInt());
+        }
+        if (object.has("md3ProfileButtons")) {
+            editor.putBoolean("md3ProfileButtons", object.get("md3ProfileButtons").getAsBoolean());
         }
         if (object.has("md3ChatHeader")) {
             editor.putBoolean("md3ChatHeader", object.get("md3ChatHeader").getAsBoolean());
@@ -1283,7 +1292,7 @@ public class KuroConfig {
             return;
         }
         isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape, glassOutline, headerBlurStyle, transitionAnimation};
-        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider, md3Fab, md3Player, md3BottomBar, md3ChatHeader};
+        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider, md3Fab, md3Player, md3BottomBar, md3ChatHeader, md3ProfileButtons};
         bottomBarStyle = 0;
         titleText = 0;
         dividerStyle = 0;
@@ -1301,6 +1310,7 @@ public class KuroConfig {
         md3Player = false;
         md3BottomBar = false;
         md3ChatHeader = false;
+        md3ProfileButtons = false;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1333,6 +1343,7 @@ public class KuroConfig {
         md3Player = isolatedBools[13];
         md3BottomBar = isolatedBools[14];
         md3ChatHeader = isolatedBools[15];
+        md3ProfileButtons = isolatedBools[16];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1388,6 +1399,11 @@ public class KuroConfig {
 
     public static boolean aospTransitions() {
         return transitionAnimation == 1;
+    }
+
+    public static void toggleMd3ProfileButtons() {
+        md3ProfileButtons = !md3ProfileButtons;
+        preferences.edit().putBoolean("md3ProfileButtons", md3ProfileButtons).apply();
     }
 
     public static void toggleMd3ChatHeader() {

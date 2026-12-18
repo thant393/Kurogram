@@ -138,7 +138,7 @@ public class ProfileActionsView extends View {
         paint.setColor(Color.BLACK);
         paint.setAlpha(40);
 
-        xpadding = dpf2(14);
+        xpadding = dpf2(tw.kurocore.kurogram.KuroConfig.md3ProfileButtons ? 12 : 14);
         ypadding = dpf2(12);
         top = dpf2(8);
         textPadding = dpf2(4);
@@ -518,6 +518,9 @@ public class ProfileActionsView extends View {
     }
 
     public float getRoundRadius() {
+        if (tw.kurocore.kurogram.KuroConfig.md3ProfileButtons) {
+            return dp(37);
+        }
         // screens.profile.cardRadiusDp: the action buttons (Set Photo / Edit Info / Settings, Message / Mute ...) share the card radius; -1 = Telegram's 16
         int skin = tw.kurocore.kurogram.skin.KuroUi.t().profileSectionRadiusDp;
         return dp(skin >= 0 ? skin : 16);
