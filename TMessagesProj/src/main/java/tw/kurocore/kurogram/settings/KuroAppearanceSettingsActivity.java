@@ -43,6 +43,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int md3FabRow = rowId++;
     private final int md3PlayerRow = rowId++;
     private final int fabShapeRow = rowId++;
+    private final int transitionAnimationRow = rowId++;
     private final int glassOutlineRow = rowId++;
     private final int headerBlurRow = rowId++;
     private final int glassMenuRow = rowId++;
@@ -142,6 +143,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(separateHeadersRow, LocaleController.getString(R.string.SeparateHeaders)).slug("separateHeaders").setChecked(KuroConfig.sectionsSeparatedHeaders));
         items.add(UItem.asCheck(customChatThemesRow, LocaleController.getString(R.string.CustomChatThemes), LocaleController.getString(R.string.CustomChatThemesInfo)).slug("customChatThemes").setChecked(KuroConfig.customChatThemes));
         items.add(TextSettingsCellFactory.of(fabShapeRow, LocaleController.getString(R.string.FabShape), new String[]{LocaleController.getString(R.string.BottomBarStyleTheme), LocaleController.getString(R.string.AvatarCornersCircle), LocaleController.getString(R.string.AvatarCornersSquare)}[KuroConfig.fabShape]).slug("fabShape"));
+        items.add(TextSettingsCellFactory.of(transitionAnimationRow, LocaleController.getString(R.string.TransitionAnimation), new String[]{LocaleController.getString(R.string.BottomBarStyleTheme), LocaleController.getString(R.string.TransitionAnimationAosp), LocaleController.getString(R.string.TransitionAnimationSpring)}[KuroConfig.transitionAnimation]).slug("transitionAnimation"));
         items.add(TextSettingsCellFactory.of(dividerStyleRow, LocaleController.getString(R.string.DividerStyle), LocaleController.getString(KuroConfig.dividerStyle == 1 ? R.string.DividerStyleHidden : R.string.DividerStyleLine)).slug("dividerStyle"));
         items.add(UItem.asCheck(mediaPreviewRow, LocaleController.getString(R.string.MediaPreview)).slug("mediaPreview").setChecked(KuroConfig.mediaPreview));
         items.add(UItem.asCheck(miniSenderAvatarRow, LocaleController.getString(R.string.MiniSenderAvatar)).slug("miniSenderAvatar").setChecked(KuroConfig.miniSenderAvatar));
@@ -335,6 +337,15 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 KuroConfig.setFabShape(i);
                 listView.adapter.notifyItemChanged(position, PARTIAL);
                 getNotificationCenter().postNotificationName(NotificationCenter.storiesEnabledUpdate);
+            });
+        } else if (id == transitionAnimationRow) {
+            ArrayList<String> transitionModes = new ArrayList<>();
+            transitionModes.add(LocaleController.getString(R.string.BottomBarStyleTheme));
+            transitionModes.add(LocaleController.getString(R.string.TransitionAnimationAosp));
+            transitionModes.add(LocaleController.getString(R.string.TransitionAnimationSpring));
+            showPopup(transitionModes, KuroConfig.transitionAnimation, item, view, i -> {
+                KuroConfig.setTransitionAnimation(i);
+                listView.adapter.notifyItemChanged(position, PARTIAL);
             });
         } else if (id == separateHeadersRow) {
             KuroConfig.toggleSectionsSeparatedHeaders();

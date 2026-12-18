@@ -121,6 +121,8 @@ public class KuroConfig {
     public static boolean md3Player = false;
     /** 0 follow theme, 1 round, 2 square. */
     public static int fabShape = 0;
+    /** Page transition style: 0 default, 1 AOSP, 2 spring. */
+    public static int transitionAnimation = 0;
     /** Avatar corner radius for a 56 dp avatar: 28 is a circle, 0 a square. */
     public static int avatarCorners = 28;
     /** Show the theme or wallpaper another person set for a chat. */
@@ -256,6 +258,7 @@ public class KuroConfig {
             customChatThemes = preferences.getBoolean("customChatThemes", true);
             avatarCorners = Math.max(0, Math.min(28, preferences.getInt("avatarCorners", 28)));
             fabShape = Math.max(0, Math.min(2, preferences.getInt("fabShape", 0)));
+            transitionAnimation = Math.max(0, Math.min(2, preferences.getInt("transitionAnimation", 0)));
             md3Switch = preferences.getBoolean("md3Switch", false);
             md3Loading = preferences.getBoolean("md3Loading", false);
             md3Slider = preferences.getBoolean("md3Slider", false);
@@ -460,6 +463,9 @@ public class KuroConfig {
         }
         if (preferences.contains("fabShape")) {
             object.addProperty("fabShape", preferences.getInt("fabShape", 0));
+        }
+        if (preferences.contains("transitionAnimation")) {
+            object.addProperty("transitionAnimation", preferences.getInt("transitionAnimation", 0));
         }
         if (preferences.contains("md3Player")) {
             object.addProperty("md3Player", preferences.getBoolean("md3Player", false));
@@ -798,6 +804,9 @@ public class KuroConfig {
         }
         if (object.has("fabShape")) {
             editor.putInt("fabShape", object.get("fabShape").getAsInt());
+        }
+        if (object.has("transitionAnimation")) {
+            editor.putInt("transitionAnimation", object.get("transitionAnimation").getAsInt());
         }
         if (object.has("md3Player")) {
             editor.putBoolean("md3Player", object.get("md3Player").getAsBoolean());
@@ -1255,7 +1264,7 @@ public class KuroConfig {
         if (isolatedInts != null) {
             return;
         }
-        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape, glassOutline, headerBlurStyle};
+        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape, glassOutline, headerBlurStyle, transitionAnimation};
         isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider, md3Fab, md3Player};
         bottomBarStyle = 0;
         titleText = 0;
@@ -1264,6 +1273,7 @@ public class KuroConfig {
         tabCounterMode = 0;
         avatarCorners = 28;
         fabShape = 0;
+        transitionAnimation = 0;
         glassOutline = 0;
         headerBlurStyle = 0;
         md3Switch = false;
@@ -1295,6 +1305,7 @@ public class KuroConfig {
         fabShape = isolatedInts[6];
         glassOutline = isolatedInts[7];
         headerBlurStyle = isolatedInts[8];
+        transitionAnimation = isolatedInts[9];
         md3Switch = isolatedBools[9];
         md3Loading = isolatedBools[10];
         md3Slider = isolatedBools[11];
@@ -1338,6 +1349,23 @@ public class KuroConfig {
     public static void setFabShape(int shape) {
         fabShape = Math.max(0, Math.min(2, shape));
         preferences.edit().putInt("fabShape", fabShape).apply();
+    }
+
+    public static void setTransitionAnimation(int value) {
+        transitionAnimation = Math.max(0, Math.min(2, value));
+        preferences.edit().putInt("transitionAnimation", transitionAnimation).apply();
+    }
+
+    public static boolean springAnimations() {
+        return transitionAnimation == 2;
+    }
+
+    public static boolean springSwipeback() {
+        return transitionAnimation == 2;
+    }
+
+    public static boolean aospTransitions() {
+        return transitionAnimation == 1;
     }
 
     public static void toggleMd3Player() {

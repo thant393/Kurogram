@@ -305,6 +305,9 @@
     <string name="AvatarCorners">Avatar Corners</string>
     <string name="AvatarCornersCircle">Circle</string>
     <string name="AvatarCornersSquare">Square</string>
+    <string name="TransitionAnimation">Page Transitions</string>
+    <string name="TransitionAnimationAosp">Android</string>
+    <string name="TransitionAnimationSpring">Spring</string>
     <string name="FabShape">Floating Button Shape</string>
     <string name="BasedOnExteraGram">Kurogram is based on exteraGram</string>
     <string name="MaterialDesign3">Material Design 3</string>

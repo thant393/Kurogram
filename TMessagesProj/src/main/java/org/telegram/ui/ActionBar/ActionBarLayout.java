@@ -61,6 +61,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.math.MathUtils;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
@@ -93,7 +96,9 @@ import java.util.Collections;
 import java.util.List;
 
 import tw.kurocore.kurogram.FragmentPreviewWindow;
+import tw.kurocore.kurogram.KuroConfig;
 import tw.kurocore.kurogram.helpers.AnalyticsHelper;
+import tw.kurocore.kurogram.helpers.WindowTransitionAnimationHelper;
 
 public class ActionBarLayout extends FrameLayout implements INavigationLayout, FloatingDebugProvider {
 
@@ -1187,6 +1192,11 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             clipPath.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);
             canvas.clipPath(clipPath);
         }
+        if (springRouteBackgroundDrawable != null) {
+            drawTransitionBackground(canvas, springRouteBackgroundDrawable);
+        } else if (aospTransitionBackgroundDrawable != null) {
+            drawTransitionBackground(canvas, aospTransitionBackgroundDrawable);
+        }
         super.dispatchDraw(canvas);
         if (isLayersLayout) {
             canvas.restore();
@@ -1213,9 +1223,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         int clipRight = width + getPaddingLeft();
         int backOffset = 0;
 
-        if (child == containerViewBack) {
-            clipRight = translationX + dp(1);
-        } else if (child == containerView) {
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+        final boolean springDraw = springRouteBackgroundDrawable != null;
+        final View foregroundView = springDraw ? getForegroundView() : containerView;
+        final View backgroundView = springDraw ? getBackgroundView() : containerViewBack;
+
+        if (child == backgroundView) {
+            clipRight = springDraw ? width + getPaddingLeft() : translationX + dp(1);
+        } else if (child == foregroundView) {
             clipLeft = translationX;
         }
 
@@ -1224,11 +1239,26 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             bottomSheetTabsClip.clip(canvas, withShadow, isKeyboardVisible, getWidth(), (int) getY() + getHeight(), 1.0f);
             withShadow = false;
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isSheet && (translationX != 0 || overrideWidthOffset != -1)) {
-            if (child == containerView) {
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+        if (aospTransitionBackgroundDrawable != null && (child == containerView || child == containerViewBack)) {
+            drawAospEdgeExtension(canvas, child);
+        }
+        if (springDraw && child == foregroundView) {
+            final float scrimOpacity = MathUtils.clamp((width - translationX) / (float) width, 0, 0.8f);
+            scrimPaint.setColor(Color.argb((int) (0x66 * scrimOpacity), 0, 0, 0));
+            canvas.drawRect(0, 0, getWidth(), getHeight(), scrimPaint);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isSheet && (translationX != 0 || overrideWidthOffset != -1 || springDraw)) {
+            if (child == foregroundView) {
                 final WindowInsets insets = getRootWindowInsets();
                 if (insets != null) {
                     AndroidUtilities.rectTmp.set(translationX, 0, translationX + getWidth(), getHeight());
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                    if (springDraw && (child.getScaleX() != 1f || child.getScaleY() != 1f)) {
+                        final float sx = child.getScaleX(), sy = child.getScaleY();
+                        final float cx = translationX + child.getWidth() / 2f, cy = getHeight() / 2f + child.getTranslationY();
+                        AndroidUtilities.rectTmp.set(cx - child.getWidth() / 2f * sx, cy - getHeight() / 2f * sy, cx + getWidth() / 2f * sx, cy + getHeight() / 2f * sy);
+                    }
                     if (newBackTransitions()) {
                         final float scale;
                         if (predictiveBackInProgress) {
@@ -1270,12 +1300,28 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     clipPath.addRoundRect(AndroidUtilities.rectTmp, radii, Path.Direction.CW);
                     canvas.clipPath(clipPath);
                 }
-            } else if (child == containerViewBack) {
+            } else if (child == backgroundView) {
                 final WindowInsets insets = getRootWindowInsets();
                 if (insets != null) {
                     final RoundedCorner topLeft = insets.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT);
                     final RoundedCorner bottomLeft = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT);
-                    clipRight += Math.max(topLeft == null ? 0 : topLeft.getRadius(), bottomLeft == null ? 0 : bottomLeft.getRadius());
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                    if (springDraw) {
+                        final RoundedCorner topRight = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT);
+                        final RoundedCorner bottomRight = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT);
+                        final float bgTx = child.getTranslationX();
+                        AndroidUtilities.rectTmp.set(bgTx, 0, bgTx + child.getWidth(), getHeight());
+                        radii[0] = radii[1] = topLeft == null ? 0 : topLeft.getRadius();
+                        radii[2] = radii[3] = topRight == null ? 0 : topRight.getRadius();
+                        radii[4] = radii[5] = bottomRight == null ? 0 : bottomRight.getRadius();
+                        radii[6] = radii[7] = bottomLeft == null ? 0 : bottomLeft.getRadius();
+                        clipPath.rewind();
+                        clipPath.addRoundRect(AndroidUtilities.rectTmp, radii, Path.Direction.CW);
+                        canvas.clipPath(clipPath);
+                        clipRight = width + getPaddingLeft();
+                    } else {
+                        clipRight += Math.max(topLeft == null ? 0 : topLeft.getRadius(), bottomLeft == null ? 0 : bottomLeft.getRadius());
+                    }
                     if (newBackTransitions()) {
                         clipRight = width + getPaddingLeft();
                     }
@@ -1293,7 +1339,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         final boolean result = super.drawChild(canvas, child, drawingTime);
         canvas.restoreToCount(restoreCount);
 
-        if (translationX != 0 || overrideWidthOffset != -1) {
+        if (!springDraw && (translationX != 0 || overrideWidthOffset != -1)) {
             int widthOffset = overrideWidthOffset != -1 ? overrideWidthOffset : width - translationX;
             if (child == containerView) {
                 final int alpha = MathUtils.clamp(255 * widthOffset / dp(20), 0, 255);
@@ -1468,6 +1514,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         animationInProgress = false;
         containerView.setTranslationX(0);
         containerViewBack.setTranslationX(0);
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+        containerView.setTranslationY(0);
+        containerView.setScaleX(1f);
+        containerView.setScaleY(1f);
+        containerViewBack.setTranslationY(0);
+        containerViewBack.setScaleX(1f);
+        containerViewBack.setScaleY(1f);
+        springRouteBackgroundDrawable = null;
         containerView.setLayerType(LAYER_TYPE_NONE, null);
         setInnerTranslationX(0);
     }
@@ -1523,6 +1577,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         BaseFragment currentFragment = fragmentsStack.get(fragmentsStack.size() - 1);
         currentFragment.prepareFragmentToSlide(true, true);
         lastFragment.prepareFragmentToSlide(false, true);
+
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+        if (KuroConfig.springSwipeback() && !predictiveBackInProgress) {
+            springRouteYRatio = 0f;
+            springRouteBackgroundDrawable = getTransitionBackground();
+        }
     }
 
     @Override
@@ -1575,6 +1635,16 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                             setInnerTranslationX(dx / (float) getWidth() * (5 * dp(56)));
                         } else {
                             containerView.setTranslationX(dx);
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                            if (springRouteBackgroundDrawable != null) {
+                                containerViewBack.setTranslationX(-(containerView.getMeasuredWidth() - dx) * 0.35f);
+                                final float scale = AndroidUtilities.lerp(1f, SPRING_ROUTE_MIN_SCALE, Utilities.clamp01(dx / (float) Math.max(1, containerView.getMeasuredWidth())));
+                                containerView.setScaleX(scale);
+                                containerView.setScaleY(scale);
+                                final float verticalMargin = Math.max(0f, containerView.getMeasuredHeight() * (1f - scale) / 2f - dp(8));
+                                springRouteYRatio = Utilities.clamp((ev.getY() - startedTrackingY) / (Math.max(1, containerView.getMeasuredHeight()) / 2f), 1f, -1f);
+                                containerView.setTranslationY(springRouteYRatio * verticalMargin);
+                            }
                             setInnerTranslationX(dx);
                         }
                     }
@@ -1604,6 +1674,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         float velX = velocityTracker.getXVelocity();
                         float velY = velocityTracker.getYVelocity();
                         final boolean backAnimation = (newBackTransitions() ? x < dp(56) / 2 || velX < -1000 : x < containerView.getMeasuredWidth() / 3.0f) && (velX < 3500 || Math.abs(velX) < Math.abs(velY));
+                        springReleaseVelocity = velX;
                         animateBackEndAnimation(backAnimation);
                     } else {
                         maybeStartTracking = false;
@@ -1719,6 +1790,34 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (currentFragment == null) return;
 
         float x = containerView.getX();
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+        final float releaseVelocity = springReleaseVelocity;
+        springReleaseVelocity = 0f;
+        if (springRouteBackgroundDrawable != null && !predictiveBackInProgress && !currentFragment.shouldOverrideSlideTransition(false, backAnimation)) {
+            springIsLayout = false;
+            springIsBack = backAnimation;
+
+            final float startValue = (x / Math.max(1, containerView.getMeasuredWidth())) * SPRING_MULTIPLIER;
+            if (springValueHolder == null) {
+                springValueHolder = new FloatValueHolder(startValue);
+            } else {
+                springValueHolder.setValue(startValue);
+            }
+            if (currentSpringAnimation == null) {
+                currentSpringAnimation = createSpringAnimation();
+            }
+
+            springForce.setFinalPosition(backAnimation ? 0f : SPRING_MULTIPLIER);
+            springForce.setStiffness(SPRING_STIFFNESS);
+            springForce.setDampingRatio(1f);
+
+            currentSpringAnimation.setStartVelocity((releaseVelocity / Math.max(1, containerView.getMeasuredWidth())) * SPRING_MULTIPLIER);
+            currentSpringAnimation.start();
+
+            animationInProgress = true;
+            layoutToIgnore = containerViewBack;
+            return;
+        }
         AnimatorSet animatorSet = new AnimatorSet();
         float distToMove;
         boolean overrideTransition = currentFragment.shouldOverrideSlideTransition(false, backAnimation);
@@ -1846,6 +1945,28 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         containerViewBack.setAlpha(1.0f);
         containerViewBack.setScaleX(1.0f);
         containerViewBack.setScaleY(1.0f);
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+        if (currentSpringAnimation != null) {
+            final SpringAnimation springAnimation = currentSpringAnimation;
+            currentSpringAnimation = null;
+            if (byCheck) {
+                springAnimation.cancel();
+            }
+        }
+        if (customTransitionActive) {
+            customTransitionActive = false;
+            resetViewProperties(containerView);
+            resetViewProperties(containerViewBack);
+            springRouteBackgroundDrawable = null;
+            aospTransitionBackgroundDrawable = null;
+            if (aospEdgeExtension != null) {
+                aospEdgeExtension.release();
+            }
+            if (aospEdgeExtensionBack != null) {
+                aospEdgeExtensionBack.release();
+            }
+            invalidate();
+        }
     }
 
     public BaseFragment getLastFragment() {
@@ -1928,10 +2049,194 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         containerViewBack.setVisibility(View.INVISIBLE);
     }
 
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+    private static final float SPRING_STIFFNESS = 900f;
+    private static final float SPRING_MULTIPLIER = 1000f;
+    private static final float SPRING_ROUTE_MIN_SCALE = 0.85f;
+    private SpringAnimation currentSpringAnimation;
+    private SpringForce springForce;
+    private FloatValueHolder springValueHolder;
+    private boolean springIsBack;
+    private boolean springIsLayout;
+    private float springRouteYRatio;
+    private float springReleaseVelocity;
+    private boolean openingAnimation = true;
+    private boolean customTransitionActive;
+    private Drawable springRouteBackgroundDrawable;
+    private Drawable aospTransitionBackgroundDrawable;
+    private WindowTransitionAnimationHelper.WindowEdgeExtension aospEdgeExtension;
+    private WindowTransitionAnimationHelper.WindowEdgeExtension aospEdgeExtensionBack;
+    private float aospTransitionDuration;
+    private final Rect transitionBackgroundBounds = new Rect();
+
+    private SpringAnimation createSpringAnimation() {
+        final SpringAnimation animation = new SpringAnimation(springValueHolder);
+        springForce = new SpringForce();
+        animation.setSpring(springForce);
+        animation.addUpdateListener((a, value, velocity) -> applySpringProgress(value));
+        animation.addEndListener((a, canceled, value, velocity) -> {
+            if (canceled) {
+                return;
+            }
+            if (springIsLayout) {
+                onAnimationEndCheck(false);
+                setInnerTranslationX(0);
+            } else {
+                predictiveBackInProgress = false;
+                containerView.setAlpha(1.0f);
+                currentSpringAnimation = null;
+                onSlideAnimationEnd(springIsBack);
+                customTransitionActive = false;
+                resetViewProperties(containerView);
+                resetViewProperties(containerViewBack);
+            }
+        });
+        return animation;
+    }
+
+    private void applySpringProgress(float value) {
+        final float progress = Utilities.clamp01(value / SPRING_MULTIPLIER);
+        animationProgress = progress;
+        final float widthNoPaddings = getWidth() - getPaddingLeft() - getPaddingRight();
+        if (springIsLayout) {
+            if (newFragment != null) {
+                newFragment.onTransitionAnimationProgress(true, progress);
+            }
+            if (oldFragment != null) {
+                oldFragment.onTransitionAnimationProgress(false, progress);
+            }
+            if (openingAnimation) {
+                containerView.setTranslationX((1.0f - progress) * widthNoPaddings);
+                containerViewBack.setTranslationX(-progress * 0.35f * widthNoPaddings);
+                setInnerTranslationX((1.0f - progress) * widthNoPaddings);
+                final float scale = AndroidUtilities.lerp(SPRING_ROUTE_MIN_SCALE, 1f, progress);
+                containerView.setScaleX(scale);
+                containerView.setScaleY(scale);
+            } else {
+                containerViewBack.setTranslationX(progress * widthNoPaddings);
+                containerView.setTranslationX(-(1f - progress) * 0.35f * widthNoPaddings);
+                setInnerTranslationX(progress * widthNoPaddings);
+                final float scale = AndroidUtilities.lerp(1f, SPRING_ROUTE_MIN_SCALE, progress);
+                containerViewBack.setScaleX(scale);
+                containerViewBack.setScaleY(scale);
+            }
+        } else {
+            // swipe back release
+            final float containerWidth = containerView.getMeasuredWidth();
+            containerView.setTranslationX(progress * containerWidth);
+            containerViewBack.setTranslationX(-(containerWidth - progress * containerWidth) * 0.35f);
+            setInnerTranslationX(progress * containerWidth);
+
+            final float scale = AndroidUtilities.lerp(1f, SPRING_ROUTE_MIN_SCALE, progress);
+            containerView.setScaleX(scale);
+            containerView.setScaleY(scale);
+            final float verticalMargin = Math.max(0f, containerView.getMeasuredHeight() * (1f - scale) / 2f - dp(8));
+            containerView.setTranslationY(springRouteYRatio * verticalMargin);
+        }
+    }
+
+    // while a spring transition runs the roles of the two containers depend on the direction
+    private LayoutContainer getBackgroundView() {
+        return transitionAnimationInProgress && !openingAnimation ? containerView : containerViewBack;
+    }
+
+    private LayoutContainer getForegroundView() {
+        return !transitionAnimationInProgress || openingAnimation ? containerView : containerViewBack;
+    }
+
+    /** Backdrop that is visible behind the scaled / translated pages: the background of the page below. */
+    private Drawable getTransitionBackground() {
+        final BaseFragment fragment = fragmentsStack.size() > 1 ? fragmentsStack.get(fragmentsStack.size() - 2) : getLastFragment();
+        final View fragmentView = fragment != null ? fragment.fragmentView : null;
+        Drawable background = fragmentView != null ? fragmentView.getBackground() : null;
+        if (background instanceof ColorDrawable && Color.alpha(((ColorDrawable) background).getColor()) == 0) {
+            background = null;
+        }
+        return background != null ? background : new ColorDrawable(Theme.getColor(Theme.key_windowBackgroundGray, fragment != null ? fragment.getResourceProvider() : null));
+    }
+
+    private void drawTransitionBackground(Canvas canvas, Drawable background) {
+        background.copyBounds(transitionBackgroundBounds);
+        background.setBounds(0, 0, getWidth(), getHeight());
+        background.draw(canvas);
+        background.setBounds(transitionBackgroundBounds);
+    }
+
+    private void resetViewProperties(View v) {
+        if (v == null) {
+            return;
+        }
+        v.setAlpha(1f);
+        v.setScaleX(1f);
+        v.setScaleY(1f);
+        v.setTranslationX(0);
+        v.setTranslationY(0);
+    }
+
+    private void drawAospEdgeExtension(Canvas canvas, View child) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return;
+        }
+        final float translationX = child.getTranslationX();
+        if (translationX == 0) {
+            return;
+        }
+        final boolean leftEdge = translationX > 0;
+        final boolean front = child == containerView;
+        WindowTransitionAnimationHelper.WindowEdgeExtension extension = front ? aospEdgeExtension : aospEdgeExtensionBack;
+        if (extension == null) {
+            extension = new WindowTransitionAnimationHelper.WindowEdgeExtension();
+            if (front) {
+                aospEdgeExtension = extension;
+            } else {
+                aospEdgeExtensionBack = extension;
+            }
+        }
+        if (!extension.isCaptured() && !extension.capture(child, leftEdge)) {
+            return;
+        }
+        final float extensionWidth = WindowTransitionAnimationHelper.getSlideDistance();
+        extension.draw(canvas, leftEdge ? translationX - extensionWidth : translationX + child.getWidth(), extensionWidth, child.getAlpha());
+    }
+
     private void startLayoutAnimation(final boolean open, final boolean first, final boolean preview) {
+        final boolean useAospTransition = !preview && KuroConfig.aospTransitions();
+        final boolean useSpringAnimation = !preview && KuroConfig.springAnimations();
         if (first) {
             animationProgress = 0.0f;
             lastFrameTime = System.nanoTime() / 1000000;
+            if (useAospTransition) {
+                customTransitionActive = true;
+                aospTransitionBackgroundDrawable = getTransitionBackground();
+                aospTransitionDuration = WindowTransitionAnimationHelper.getDuration();
+            }
+        }
+        if (useSpringAnimation) {
+            customTransitionActive = true;
+            openingAnimation = open;
+            springIsLayout = true;
+            springIsBack = false;
+            springRouteBackgroundDrawable = getTransitionBackground();
+
+            if (open) {
+                containerView.setScaleX(SPRING_ROUTE_MIN_SCALE);
+                containerView.setScaleY(SPRING_ROUTE_MIN_SCALE);
+            }
+
+            if (springValueHolder == null) {
+                springValueHolder = new FloatValueHolder(0);
+            } else {
+                springValueHolder.setValue(0);
+            }
+            if (currentSpringAnimation == null) {
+                currentSpringAnimation = createSpringAnimation();
+            }
+            springForce.setFinalPosition(SPRING_MULTIPLIER);
+            springForce.setStiffness(SPRING_STIFFNESS);
+            springForce.setDampingRatio(1f);
+            currentSpringAnimation.setStartVelocity(0);
+            currentSpringAnimation.start();
+            return;
         }
         AndroidUtilities.runOnUIThread(animationRunnable = new Runnable() {
             @Override
@@ -1947,13 +2252,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 long dt = newTime - lastFrameTime;
                 if (dt > 40 && first) {
                     dt = 0;
-                } else if (dt > 18) {
+                } else if (dt > 18 && !useAospTransition) {
                     dt = 18;
                 }
                 lastFrameTime = newTime;
                 // Kuro skins: ux.transition (-1 default, 0 default, 1 fade, 2 slide, 3 none); previews are left alone
                 final int skinTransition = preview ? -1 : tw.kurocore.kurogram.skin.KuroUi.t().uxTransition;
-                float duration = preview && open ? 190.0f : skinTransition == 3 ? 1.0f : 150.0f;
+                float duration = useAospTransition ? aospTransitionDuration : preview && open ? 190.0f : skinTransition == 3 ? 1.0f : 150.0f;
                 animationProgress += dt / duration;
                 if (animationProgress > 1.0f) {
                     animationProgress = 1.0f;
@@ -1989,7 +2294,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     newFragment.setNavigationBarColor(color);
                 }
                 float interpolated;
-                if (preview) {
+                if (useAospTransition) {
+                    interpolated = animationProgress;
+                } else if (preview) {
                     if (open) {
                         interpolated = overshootInterpolator.getInterpolation(animationProgress);
                     } else {
@@ -1998,7 +2305,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 } else {
                     interpolated = decelerateInterpolator.getInterpolation(animationProgress);
                 }
-                if (open) {
+                if (useAospTransition) {
+                    WindowTransitionAnimationHelper.apply(containerView, containerViewBack, open, interpolated);
+                    invalidate();
+                } else if (open) {
                     float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
                     containerView.setAlpha(skinTransition == 2 ? Math.min(1f, clampedInterpolated * 2f) : clampedInterpolated);
                     if (preview) {
@@ -2316,6 +2626,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     } else {
                         presentFragmentInternalRemoveOld(removeLast, currentFragment);
                         containerView.setTranslationX(0);
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                        resetViewProperties(containerView);
+                        resetViewProperties(containerViewBack);
                     }
                     if (currentFragment != null) {
                         currentFragment.onTransitionAnimationEnd(false, false);
@@ -2339,15 +2652,24 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     animation = fragment.onCustomTransitionAnimation(true, () -> onAnimationEndCheck(false));
                 }
                 if (animation == null) {
-                    containerView.setAlpha(0.0f);
-                    if (preview) {
-                        containerView.setTranslationX(0.0f);
-                        containerView.setScaleX(0.9f);
-                        containerView.setScaleY(0.9f);
-                    } else {
-                        containerView.setTranslationX(48.0f);
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                    if (!preview && KuroConfig.aospTransitions()) {
                         containerView.setScaleX(1.0f);
                         containerView.setScaleY(1.0f);
+                        WindowTransitionAnimationHelper.apply(containerView, containerViewBack, true, 0f);
+                    } else if (!preview && KuroConfig.springAnimations()) {
+                        containerView.setTranslationX(getWidth() - getPaddingLeft() - getPaddingRight());
+                    } else {
+                        containerView.setAlpha(0.0f);
+                        if (preview) {
+                            containerView.setTranslationX(0.0f);
+                            containerView.setScaleX(0.9f);
+                            containerView.setScaleY(0.9f);
+                        } else {
+                            containerView.setTranslationX(48.0f);
+                            containerView.setScaleX(1.0f);
+                            containerView.setScaleY(1.0f);
+                        }
                     }
                     if (containerView.isKeyboardVisible || containerViewBack.isKeyboardVisible) {
                         if (currentFragment != null && !preview) {
@@ -2783,6 +3105,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         transitionAnimationPreviewMode = false;
                     } else {
                         containerViewBack.setTranslationX(0);
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                        containerViewBack.setTranslationY(0);
+                        containerViewBack.setScaleX(1.0f);
+                        containerViewBack.setScaleY(1.0f);
                     }
                     closeLastFragmentInternalRemoveOld(currentFragment);
                     currentFragment.setRemovingFromStack(false);
@@ -2795,6 +3121,10 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     animation = currentFragment.onCustomTransitionAnimation(false, () -> onAnimationEndCheck(false));
                 }
                 if (animation == null) {
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+                    if (!inPreviewMode && !transitionAnimationPreviewMode && KuroConfig.aospTransitions()) {
+                        WindowTransitionAnimationHelper.apply(containerView, containerViewBack, false, 0f);
+                    }
                     if (!inPreviewMode && (containerView.isKeyboardVisible || containerViewBack.isKeyboardVisible)) {
                         waitingForKeyboardCloseRunnable = new Runnable() {
                             @Override
@@ -3382,6 +3712,11 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             if (currentAnimation != null) {
                 currentAnimation.cancel();
                 currentAnimation = null;
+            }
+// Adapted from exteraGram (https://github.com/exteraSquad/exteraGram)
+            if (currentSpringAnimation != null) {
+                currentSpringAnimation.cancel();
+                currentSpringAnimation = null;
             }
             if (onCloseAnimationEndRunnable != null) {
                 onCloseAnimationEnd();
