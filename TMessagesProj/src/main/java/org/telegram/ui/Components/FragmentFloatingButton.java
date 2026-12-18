@@ -169,8 +169,11 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             getLayoutParams().height = dp(t.fabSizeDp);
             requestLayout();
         }
-        if (t.fabRadiusDp >= 0) {
-            skinRadiusDp = t.fabRadiusDp;
+        // Appearance > Floating Button Shape: the person's own choice wins over the theme (1 round, 2 square)
+        final int userRadiusDp = tw.kurocore.kurogram.KuroConfig.fabShape == 2 ? 16 : tw.kurocore.kurogram.KuroConfig.fabShape == 1 ? 56 : -1;
+        final int radiusDp = userRadiusDp >= 0 ? userRadiusDp : t.fabRadiusDp;
+        if (radiusDp >= 0) {
+            skinRadiusDp = radiusDp;
             final float r = dp(skinRadiusDp);
             setOutlineProvider(new android.view.ViewOutlineProvider() {
                 @Override

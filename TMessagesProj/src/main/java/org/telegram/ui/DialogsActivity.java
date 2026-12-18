@@ -10989,6 +10989,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else if (id == NotificationCenter.storiesEnabledUpdate) {
             updateStoriesPosting();
             updateFloatingButtonVisibility(true); // Appearance > Hide Floating Button posts this too
+            if (floatingButton3 != null) {
+                floatingButton3.useSkinTokens(); // and Floating Button Shape
+            }
         } else if (id == NotificationCenter.unconfirmedAuthUpdate) {
             updateDialogsHint();
         } else if (id == NotificationCenter.premiumPromoUpdated) {

@@ -305,6 +305,7 @@
     <string name="AvatarCorners">Avatar Corners</string>
     <string name="AvatarCornersCircle">Circle</string>
     <string name="AvatarCornersSquare">Square</string>
+    <string name="FabShape">Floating Button Shape</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>

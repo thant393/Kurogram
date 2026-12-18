@@ -107,6 +107,8 @@ public class KuroConfig {
     /** Chats title: 0 app name, 1 username, 2 account name, 3 folder name. */
     public static int titleText = 0;
     public static int tabCounterMode = 0;
+    /** 0 follow theme, 1 round, 2 square. */
+    public static int fabShape = 0;
     /** Avatar corner radius for a 56 dp avatar: 28 is a circle, 0 a square. */
     public static int avatarCorners = 28;
     /** Show the theme or wallpaper another person set for a chat. */
@@ -241,6 +243,7 @@ public class KuroConfig {
             sectionsSeparatedHeaders = preferences.getBoolean("sectionsSeparatedHeaders", false);
             customChatThemes = preferences.getBoolean("customChatThemes", true);
             avatarCorners = Math.max(0, Math.min(28, preferences.getInt("avatarCorners", 28)));
+            fabShape = Math.max(0, Math.min(2, preferences.getInt("fabShape", 0)));
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -434,6 +437,9 @@ public class KuroConfig {
         }
         if (preferences.contains("avatarCorners")) {
             object.addProperty("avatarCorners", preferences.getInt("avatarCorners", 28));
+        }
+        if (preferences.contains("fabShape")) {
+            object.addProperty("fabShape", preferences.getInt("fabShape", 0));
         }
         if (preferences.contains("tabCounterMode")) {
             object.addProperty("tabCounterMode", preferences.getInt("tabCounterMode", 0));
@@ -745,6 +751,9 @@ public class KuroConfig {
         }
         if (object.has("avatarCorners")) {
             editor.putInt("avatarCorners", object.get("avatarCorners").getAsInt());
+        }
+        if (object.has("fabShape")) {
+            editor.putInt("fabShape", object.get("fabShape").getAsInt());
         }
         if (object.has("tabCounterMode")) {
             editor.putInt("tabCounterMode", object.get("tabCounterMode").getAsInt());
@@ -1178,7 +1187,7 @@ public class KuroConfig {
         if (isolatedInts != null) {
             return;
         }
-        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners};
+        isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape};
         isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders};
         bottomBarStyle = 0;
         titleText = 0;
@@ -1186,6 +1195,7 @@ public class KuroConfig {
         sectionRadiusDp = -1;
         tabCounterMode = 0;
         avatarCorners = 28;
+        fabShape = 0;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1207,6 +1217,7 @@ public class KuroConfig {
         sectionRadiusDp = isolatedInts[3];
         tabCounterMode = isolatedInts[4];
         avatarCorners = isolatedInts[5];
+        fabShape = isolatedInts[6];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1240,6 +1251,11 @@ public class KuroConfig {
             return circleRadius;
         }
         return Math.min(circleRadius, avatarCorners * circleRadius / 28f);
+    }
+
+    public static void setFabShape(int shape) {
+        fabShape = Math.max(0, Math.min(2, shape));
+        preferences.edit().putInt("fabShape", fabShape).apply();
     }
 
     public static void toggleCenterTitle() {
