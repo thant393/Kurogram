@@ -315,6 +315,7 @@
     <string name="Md3Loading">Loading Style</string>
     <string name="Md3Slider">Slider Style</string>
     <string name="Md3Fab">Floating Button Style</string>
+    <string name="Md3BottomBar">Navigation Bar</string>
     <string name="Md3Player">Player Style</string>
     <string name="BlurOptions">Glass Effects</string>
     <string name="GlassOutlineStyle">Glass Outline</string>

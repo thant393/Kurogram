@@ -134,6 +134,20 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     private float gestureSelectedOverride;
     private boolean skipDrawSelector;
     private boolean compactPill;
+    private boolean material3;
+
+    /** Material 3 navigation item: a 56x32 pill behind the icon, label underneath. */
+    public void setMaterial3Style(boolean labelVisible) {
+        material3 = true;
+        skipDrawSelector = false;
+        compactPill = false;
+        final int indicatorTop = labelVisible ? 6 : 12;
+        imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, indicatorTop + 4, 0, 0));
+        textView.setIncludeFontPadding(false);
+        textView.setLetterSpacing(0.04166667f);
+        textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 16, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 6 + 32 + 4, 0, 0));
+        invalidate();
+    }
 
     public void setGestureSelectedOverride(float gestureSelectedOverride, boolean allow) {
         this.gestureSelectedOverride = gestureSelectedOverride;
@@ -156,7 +170,12 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             final float alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor);
 
             paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
-            if (compactPill) {
+            if (material3) {
+                paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.125f * alpha));
+                final float pw = Math.min(dp(56), Math.max(0, viewWidth - dp(8))) * selectedFactor;
+                final float top = dp(textView.getVisibility() == VISIBLE ? 6 : 12);
+                tmpRectF.set((viewWidth - pw) / 2f, top, (viewWidth + pw) / 2f, top + dp(32));
+            } else if (compactPill) {
                 final float pw = Math.min(viewWidth, dp(64));
                 final float ph = Math.min(getHeight(), dp(36));
                 tmpRectF.set((viewWidth - pw) / 2f, (getHeight() - ph) / 2f, (viewWidth + pw) / 2f, (getHeight() + ph) / 2f);
@@ -164,7 +183,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
                 tmpRectF.set(0, 0, viewWidth, getHeight());
             }
             final float r = Math.min(tmpRectF.width(), tmpRectF.height()) / 2f;
-            final float s = lerp(0.6f, 1, selectedFactor) * MathUtils.clamp(attachScale, 0, 1);
+            final float s = material3 ? 1f : lerp(0.6f, 1, selectedFactor) * MathUtils.clamp(attachScale, 0, 1);
             canvas.save();
             canvas.scale(s, s, tmpRectF.centerX(), tmpRectF.centerY());
             canvas.drawRoundRect(tmpRectF, r, r, paintCounterBackground);
@@ -459,7 +478,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     /** Layout config: icon-only tab (label hidden, icon centred). */
     public void setLabelVisible(boolean visible) {
         textView.setVisibility(visible ? VISIBLE : GONE);
-        if (!visible) {
+        if (!visible && !material3) {
             compactPill = true;
             imageView.setLayoutParams(LayoutHelper.createFrame(28, 28, Gravity.CENTER, 0, 0, 0, 0));
         }

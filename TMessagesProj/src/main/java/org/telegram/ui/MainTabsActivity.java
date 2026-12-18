@@ -398,7 +398,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setClipChildren(false);
         // the person's own choice in Appearance, App Navigation wins; 0 leaves it to the theme
-        final boolean flatTabs = KuroConfig.bottomBarStyle == 1 || (KuroConfig.bottomBarStyle == 0
+        final boolean flatTabs = KuroConfig.md3BottomBar || KuroConfig.bottomBarStyle == 1 || (KuroConfig.bottomBarStyle == 0
                 && "flat".equals(tw.kurocore.kurogram.layout.LayoutManager.get().spec().stringValue("bottomTabs.style", "glass")));
         final int tabPad = dp(DialogsActivity.MAIN_TABS_MARGIN + 4);
         tabsView.setPadding(flatTabs ? dp(4) : tabPad, flatTabs ? dp(2) : tabPad, flatTabs ? dp(4) : tabPad, flatTabs ? dp(2) : tabPad);
@@ -493,6 +493,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             styled.addAll(customExtraTabs);
             for (GlassTabView tab : styled) {
                 if (flatTabs || !pill) tab.setSkipDrawSelector(!pill);
+                if (KuroConfig.md3BottomBar) tab.setMaterial3Style(showLabels && !KuroConfig.hideNavigationBarLabels);
                 if (labelSp > 0) tab.setTextSizeDp(labelSp);
                 if (!showLabels || KuroConfig.hideNavigationBarLabels) tab.setLabelVisible(false);
             }
@@ -512,7 +513,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
-        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, flatTabs ? FLAT_BAR_HEIGHT : DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, flatTabs ? flatBarHeight() : DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
         updateFlatTabsBackground();
@@ -1088,7 +1089,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         ViewGroup.MarginLayoutParams lp;
         {
-            final int height = navigationBarHeight + updateLayoutHeight + dp(KuroConfig.hideBottomNavigationBar ? 0 : (flatTabsMode ? FLAT_BAR_HEIGHT : DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
+            final int height = navigationBarHeight + updateLayoutHeight + dp(KuroConfig.hideBottomNavigationBar ? 0 : (flatTabsMode ? flatBarHeight() : DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
             lp = (ViewGroup.MarginLayoutParams) fadeView.getLayoutParams();
             if (lp.height != height) {
                 lp.height = height;
@@ -1580,6 +1581,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private static final int FLAT_BAR_HEIGHT = 52;
+
+    private static int flatBarHeight() {
+        return KuroConfig.md3BottomBar ? (KuroConfig.hideNavigationBarLabels ? 56 : 64) : FLAT_BAR_HEIGHT;
+    }
     private boolean flatTabsMode;
     private boolean flatTabBorder = true;
 
