@@ -39,6 +39,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int tabCounterRow = rowId++;
     private final int md3SwitchRow = rowId++;
     private final int md3LoadingRow = rowId++;
+    private final int md3SliderRow = rowId++;
     private final int fabShapeRow = rowId++;
     private final int customChatThemesRow = rowId++;
     private final int separateHeadersRow = rowId++;
@@ -78,6 +79,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asHeader(LocaleController.getString(R.string.MaterialDesign3)));
         items.add(UItem.asCheck(md3SwitchRow, LocaleController.getString(R.string.Md3Switch)).slug("md3Switch").setChecked(KuroConfig.md3Switch));
         items.add(UItem.asCheck(md3LoadingRow, LocaleController.getString(R.string.Md3Loading)).slug("md3Loading").setChecked(KuroConfig.md3Loading));
+        items.add(UItem.asCheck(md3SliderRow, LocaleController.getString(R.string.Md3Slider)).slug("md3Slider").setChecked(KuroConfig.md3Slider));
         items.add(UItem.asHeader(LocaleController.getString(R.string.AvatarCorners)));
         final int[] cornerSteps = {28, 20, 14, 8, 4, 0};
         int cornerChosen = 0;
@@ -270,6 +272,11 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
             KuroConfig.toggleMd3Loading();
             if (view instanceof TextCheckCell) {
                 ((TextCheckCell) view).setChecked(KuroConfig.md3Loading);
+            }
+        } else if (id == md3SliderRow) {
+            KuroConfig.toggleMd3Slider();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.md3Slider);
             }
         } else if (id == fabShapeRow) {
             ArrayList<String> fabModes = new ArrayList<>();

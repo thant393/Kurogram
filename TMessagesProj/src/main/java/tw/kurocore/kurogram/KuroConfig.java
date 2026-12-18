@@ -110,6 +110,7 @@ public class KuroConfig {
     /** Material Design 3 styles (Appearance > Material Design 3). */
     public static boolean md3Switch = false;
     public static boolean md3Loading = false;
+    public static boolean md3Slider = false;
     /** 0 follow theme, 1 round, 2 square. */
     public static int fabShape = 0;
     /** Avatar corner radius for a 56 dp avatar: 28 is a circle, 0 a square. */
@@ -249,6 +250,7 @@ public class KuroConfig {
             fabShape = Math.max(0, Math.min(2, preferences.getInt("fabShape", 0)));
             md3Switch = preferences.getBoolean("md3Switch", false);
             md3Loading = preferences.getBoolean("md3Loading", false);
+            md3Slider = preferences.getBoolean("md3Slider", false);
             tabCounterMode = Math.max(0, Math.min(2, preferences.getInt("tabCounterMode", 0)));
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
@@ -445,6 +447,9 @@ public class KuroConfig {
         }
         if (preferences.contains("fabShape")) {
             object.addProperty("fabShape", preferences.getInt("fabShape", 0));
+        }
+        if (preferences.contains("md3Slider")) {
+            object.addProperty("md3Slider", preferences.getBoolean("md3Slider", false));
         }
         if (preferences.contains("md3Loading")) {
             object.addProperty("md3Loading", preferences.getBoolean("md3Loading", false));
@@ -765,6 +770,9 @@ public class KuroConfig {
         }
         if (object.has("fabShape")) {
             editor.putInt("fabShape", object.get("fabShape").getAsInt());
+        }
+        if (object.has("md3Slider")) {
+            editor.putBoolean("md3Slider", object.get("md3Slider").getAsBoolean());
         }
         if (object.has("md3Loading")) {
             editor.putBoolean("md3Loading", object.get("md3Loading").getAsBoolean());
@@ -1205,7 +1213,7 @@ public class KuroConfig {
             return;
         }
         isolatedInts = new int[]{bottomBarStyle, titleText, dividerStyle, sectionRadiusDp, tabCounterMode, avatarCorners, fabShape};
-        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading};
+        isolatedBools = new boolean[]{hideStories, hideFloatingButton, hideSearchBar, forceSnow, hideNavigationBarLabels, navigationDrawer, centerTitle, hideActionBarStatus, sectionsSeparatedHeaders, md3Switch, md3Loading, md3Slider};
         bottomBarStyle = 0;
         titleText = 0;
         dividerStyle = 0;
@@ -1215,6 +1223,7 @@ public class KuroConfig {
         fabShape = 0;
         md3Switch = false;
         md3Loading = false;
+        md3Slider = false;
         hideStories = false;
         hideFloatingButton = false;
         hideSearchBar = false;
@@ -1239,6 +1248,7 @@ public class KuroConfig {
         fabShape = isolatedInts[6];
         md3Switch = isolatedBools[9];
         md3Loading = isolatedBools[10];
+        md3Slider = isolatedBools[11];
         hideStories = isolatedBools[0];
         hideFloatingButton = isolatedBools[1];
         hideSearchBar = isolatedBools[2];
@@ -1277,6 +1287,11 @@ public class KuroConfig {
     public static void setFabShape(int shape) {
         fabShape = Math.max(0, Math.min(2, shape));
         preferences.edit().putInt("fabShape", fabShape).apply();
+    }
+
+    public static void toggleMd3Slider() {
+        md3Slider = !md3Slider;
+        preferences.edit().putBoolean("md3Slider", md3Slider).apply();
     }
 
     public static void toggleMd3Loading() {

@@ -310,6 +310,7 @@
     <string name="MaterialDesign3">Material Design 3</string>
     <string name="Md3Switch">Switch Style</string>
     <string name="Md3Loading">Loading Style</string>
+    <string name="Md3Slider">Slider Style</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>

@@ -465,6 +465,10 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         }
         int y = (getMeasuredHeight() - thumbSize) / 2;
         innerPaint1.setColor(getThemedColor(Theme.key_player_progressBackground));
+        if (tw.kurocore.kurogram.KuroConfig.md3Slider && !twoSided && minProgress < 0 && separatorsCount <= 1 && bufferedProgress <= 0 && (delegate == null || !delegate.needVisuallyDivideSteps())) {
+            drawMaterial3(canvas, thumbX);
+            return;
+        }
 
         float centerY = getMeasuredHeight() / 2f;
         float left = selectorWidth / 2f, right = getMeasuredWidth() - selectorWidth / 2;
@@ -915,5 +919,44 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
 
     private int getThemedColor(int key) {
         return Theme.getColor(key, resourcesProvider);
+    }
+
+    // Appearance > Material Design 3 > Slider: thick rounded track with a gap and a tall, thin handle.
+    private void drawMaterial3(Canvas canvas, int thumbX) {
+        final float cy = getMeasuredHeight() / 2f;
+        final float trackH = Math.min(AndroidUtilities.dp(8), getMeasuredHeight());
+        final float left = selectorWidth / 2f;
+        final float right = getMeasuredWidth() - selectorWidth / 2f;
+        final float cx = left + thumbX;
+        final float handleW = AndroidUtilities.dp(pressed ? 2 : 3);
+        final float gap = AndroidUtilities.dp(6);
+        final float top = cy - trackH / 2f;
+        final float bottom = cy + trackH / 2f;
+        final float outerR = trackH / 2f;
+        final float innerR = AndroidUtilities.dp(2);
+
+        innerPaint1.setColor(getThemedColor(Theme.key_player_progressBackground));
+        final float inactiveStart = cx + handleW / 2f + gap;
+        if (inactiveStart < right) {
+            rect.set(inactiveStart, top, right, bottom);
+            drawTrackPart(canvas, rect, innerR, outerR, innerPaint1);
+        }
+        final float activeEnd = cx - handleW / 2f - gap;
+        if (activeEnd > left) {
+            rect.set(left, top, activeEnd, bottom);
+            drawTrackPart(canvas, rect, outerR, innerR, outerPaint1);
+        }
+        final float handleH = Math.min(AndroidUtilities.dp(24), getMeasuredHeight());
+        rect.set(cx - handleW / 2f, cy - handleH / 2f, cx + handleW / 2f, cy + handleH / 2f);
+        canvas.drawRoundRect(rect, handleW / 2f, handleW / 2f, outerPaint1);
+    }
+
+    private void drawTrackPart(Canvas canvas, RectF r, float leftR, float rightR, Paint paint) {
+        final float h2 = r.height() / 2f;
+        leftR = Math.min(leftR, Math.min(h2, r.width() / 2f));
+        rightR = Math.min(rightR, Math.min(h2, r.width() / 2f));
+        final android.graphics.Path path = new android.graphics.Path();
+        path.addRoundRect(r, new float[]{leftR, leftR, rightR, rightR, rightR, rightR, leftR, leftR}, android.graphics.Path.Direction.CW);
+        canvas.drawPath(path, paint);
     }
 }
