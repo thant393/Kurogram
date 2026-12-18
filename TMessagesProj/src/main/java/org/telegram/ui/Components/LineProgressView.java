@@ -11,6 +11,7 @@ package org.telegram.ui.Components;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.util.Log;
 import android.view.View;
@@ -107,6 +108,14 @@ public class LineProgressView extends View {
     }
 
     public void onDraw(Canvas canvas) {
+        if (tw.kurocore.kurogram.KuroConfig.md3Loading) {
+            drawWavy(canvas);
+            updateAnimation();
+            if (animatedProgressValue != currentProgress || animatedAlphaValue > 0) {
+                invalidate();
+            }
+            return;
+        }
         if (backColor != 0 && animatedProgressValue != 1) {
             progressPaint.setColor(backColor);
             progressPaint.setAlpha((int) (255 * animatedAlphaValue));
@@ -133,5 +142,57 @@ public class LineProgressView extends View {
         }
 
         updateAnimation();
+    }
+
+    private Path wavePath;
+
+    // Appearance > Material Design 3 > Loading: the finished part of the bar is a moving wave, the rest a flat
+    // track with a small gap. Drawn directly on the canvas (no extra library).
+    private void drawWavy(Canvas canvas) {
+        final float h = getHeight();
+        final float w = getWidth();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        final float stroke = Math.max(AndroidUtilities.dp(2), h / 2f);
+        final float amplitude = Math.max(0, (h - stroke) / 2f);
+        final float gap = AndroidUtilities.dp(2);
+        final float cy = h / 2f;
+        final float end = w * animatedProgressValue;
+        final int alpha = (int) (255 * animatedAlphaValue);
+        progressPaint.setStyle(Paint.Style.STROKE);
+        progressPaint.setStrokeCap(Paint.Cap.ROUND);
+        progressPaint.setStrokeWidth(stroke);
+
+        if (backColor != 0 && animatedProgressValue < 1f) {
+            progressPaint.setColor(backColor);
+            progressPaint.setAlpha(alpha);
+            final float from = Math.min(w, end + gap + stroke / 2f);
+            if (from < w - stroke / 2f) {
+                canvas.drawLine(from + stroke / 2f, cy, w - stroke / 2f, cy, progressPaint);
+            }
+        }
+
+        if (end > 0) {
+            if (wavePath == null) {
+                wavePath = new Path();
+            }
+            wavePath.reset();
+            final float wavelength = AndroidUtilities.dp(40);
+            final float phase = (System.currentTimeMillis() % 2500L) / 2500f * (float) (2 * Math.PI);
+            final float left = stroke / 2f;
+            final float right = Math.max(left, end - stroke / 2f);
+            final float ramp = Math.min(1f, Math.max(0.05f, animatedProgressValue) / 0.1f);
+            final float amp = amplitude * ramp;
+            wavePath.moveTo(left, cy + (float) Math.sin(-phase) * amp);
+            for (float x = left + 2; x <= right; x += 2) {
+                wavePath.lineTo(x, cy + (float) Math.sin(x / wavelength * 2 * Math.PI - phase) * amp);
+            }
+            progressPaint.setColor(progressColor);
+            progressPaint.setAlpha(alpha);
+            canvas.drawPath(wavePath, progressPaint);
+        }
+        progressPaint.setStyle(Paint.Style.FILL);
+        progressPaint.setStrokeWidth(AndroidUtilities.dp(2));
     }
 }
