@@ -32549,10 +32549,13 @@ public class ChatActivity extends BaseFragment implements
 
             updateScrimSourceBitmap();
 
-            popupLayout.setBackground(scrimBlur3Factory.create(popupLayout, true)
-                .setColorProvider(BlurredBackgroundProviderImpl.messageMenuBackground(resourceProvider))
-                .setRadius(tw.kurocore.kurogram.skin.KuroUi.chatRadius(tw.kurocore.kurogram.skin.KuroUi.t().chatMenuRadiusDp, 12))
-                .setPadding(dp(8)));
+            // Appearance > Glass Message Menu: off keeps the classic solid popup
+            if (tw.kurocore.kurogram.KuroConfig.glassMessageMenu) {
+                popupLayout.setBackground(scrimBlur3Factory.create(popupLayout, true)
+                    .setColorProvider(BlurredBackgroundProviderImpl.messageMenuBackground(resourceProvider))
+                    .setRadius(tw.kurocore.kurogram.skin.KuroUi.chatRadius(tw.kurocore.kurogram.skin.KuroUi.t().chatMenuRadiusDp, 12))
+                    .setPadding(dp(8)));
+            }
 
             boolean addGap = false;
 
@@ -47093,11 +47096,15 @@ public class ChatActivity extends BaseFragment implements
 
             scrimPopupContainerLayout.setClipToOutline(true);
             scrimPopupContainerLayout.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(dp(8), dp(12)));
-            scrimPopupContainerLayout.setBackground(scrimBlur3Factory.create(scrimPopupContainerLayout, true)
-                .setColorProvider(BlurredBackgroundProviderImpl.scrimMenuBackground(resourceProvider))
-                .setRadius(tw.kurocore.kurogram.skin.KuroUi.chatRadius(tw.kurocore.kurogram.skin.KuroUi.t().chatMenuRadiusDp, 12))
-                .setPadding(dp(8))
-                .setHasPadding(true));
+            if (tw.kurocore.kurogram.KuroConfig.glassMessageMenu) {
+                scrimPopupContainerLayout.setBackground(scrimBlur3Factory.create(scrimPopupContainerLayout, true)
+                    .setColorProvider(BlurredBackgroundProviderImpl.scrimMenuBackground(resourceProvider))
+                    .setRadius(tw.kurocore.kurogram.skin.KuroUi.chatRadius(tw.kurocore.kurogram.skin.KuroUi.t().chatMenuRadiusDp, 12))
+                    .setPadding(dp(8))
+                    .setHasPadding(true));
+            } else {
+                scrimPopupContainerLayout.setBackground(Theme.createRoundRectDrawable(dp(12), Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, resourceProvider)));
+            }
 
             float bottom = reactionsLayoutInBubble.y + button.y + AndroidUtilities.dp(28);
             float left = reactionsLayoutInBubble.x + button.x;

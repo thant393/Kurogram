@@ -45,6 +45,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int fabShapeRow = rowId++;
     private final int glassOutlineRow = rowId++;
     private final int headerBlurRow = rowId++;
+    private final int glassMenuRow = rowId++;
     private final int customChatThemesRow = rowId++;
     private final int separateHeadersRow = rowId++;
     private final int dividerStyleRow = rowId++;
@@ -83,6 +84,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asHeader(LocaleController.getString(R.string.BlurOptions)));
         items.add(TextSettingsCellFactory.of(glassOutlineRow, LocaleController.getString(R.string.GlassOutlineStyle), new String[]{LocaleController.getString(R.string.GlassOutlineGlare), LocaleController.getString(R.string.GlassOutlineSolid), LocaleController.getString(R.string.GlassOutlineHidden)}[KuroConfig.glassOutline]).slug("glassOutlineStyle"));
         items.add(TextSettingsCellFactory.of(headerBlurRow, LocaleController.getString(R.string.HeaderBlurStyle), new String[]{LocaleController.getString(R.string.HeaderBlurDefault), LocaleController.getString(R.string.HeaderBlurProgressive), LocaleController.getString(R.string.HeaderBlurFade)}[KuroConfig.headerBlurStyle]).slug("headerBlurStyle"));
+        items.add(UItem.asCheck(glassMenuRow, LocaleController.getString(R.string.GlassMessageMenu)).slug("glassMessageMenu").setChecked(KuroConfig.glassMessageMenu));
         items.add(UItem.asHeader(LocaleController.getString(R.string.MaterialDesign3)));
         items.add(UItem.asCheck(md3SwitchRow, LocaleController.getString(R.string.Md3Switch)).slug("md3Switch").setChecked(KuroConfig.md3Switch));
         items.add(UItem.asCheck(md3LoadingRow, LocaleController.getString(R.string.Md3Loading)).slug("md3Loading").setChecked(KuroConfig.md3Loading));
@@ -299,6 +301,11 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 ((TextCheckCell) view).setChecked(KuroConfig.md3Player);
             }
             parentLayout.rebuildAllFragmentViews(true, true);
+        } else if (id == glassMenuRow) {
+            KuroConfig.toggleGlassMessageMenu();
+            if (view instanceof TextCheckCell) {
+                ((TextCheckCell) view).setChecked(KuroConfig.glassMessageMenu);
+            }
         } else if (id == headerBlurRow) {
             ArrayList<String> headerModes = new ArrayList<>();
             headerModes.add(LocaleController.getString(R.string.HeaderBlurDefault));

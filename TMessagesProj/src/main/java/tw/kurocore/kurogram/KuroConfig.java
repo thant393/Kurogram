@@ -112,6 +112,8 @@ public class KuroConfig {
     public static boolean md3Loading = false;
     public static boolean md3Slider = false;
     public static boolean md3Fab = false;
+    /** Glass look for the message long-press menu; off gives the classic solid popup. */
+    public static boolean glassMessageMenu = true;
     /** 0 glare, 1 solid, 2 hidden. */
     public static int glassOutline = 0;
     /** 0 default, 1 progressive, 2 fade only. */
@@ -258,6 +260,7 @@ public class KuroConfig {
             md3Loading = preferences.getBoolean("md3Loading", false);
             md3Slider = preferences.getBoolean("md3Slider", false);
             md3Fab = preferences.getBoolean("md3Fab", false);
+            glassMessageMenu = preferences.getBoolean("glassMessageMenu", true);
             headerBlurStyle = Math.max(0, Math.min(2, preferences.getInt("headerBlurStyle", 0)));
             glassOutline = Math.max(0, Math.min(2, preferences.getInt("glassOutline", 0)));
             md3Player = preferences.getBoolean("md3Player", false);
@@ -466,6 +469,9 @@ public class KuroConfig {
         }
         if (preferences.contains("glassOutline")) {
             object.addProperty("glassOutline", preferences.getInt("glassOutline", 0));
+        }
+        if (preferences.contains("glassMessageMenu")) {
+            object.addProperty("glassMessageMenu", preferences.getBoolean("glassMessageMenu", true));
         }
         if (preferences.contains("md3Fab")) {
             object.addProperty("md3Fab", preferences.getBoolean("md3Fab", false));
@@ -801,6 +807,9 @@ public class KuroConfig {
         }
         if (object.has("glassOutline")) {
             editor.putInt("glassOutline", object.get("glassOutline").getAsInt());
+        }
+        if (object.has("glassMessageMenu")) {
+            editor.putBoolean("glassMessageMenu", object.get("glassMessageMenu").getAsBoolean());
         }
         if (object.has("md3Fab")) {
             editor.putBoolean("md3Fab", object.get("md3Fab").getAsBoolean());
@@ -1344,6 +1353,11 @@ public class KuroConfig {
     public static void setGlassOutline(int style) {
         glassOutline = Math.max(0, Math.min(2, style));
         preferences.edit().putInt("glassOutline", glassOutline).apply();
+    }
+
+    public static void toggleGlassMessageMenu() {
+        glassMessageMenu = !glassMessageMenu;
+        preferences.edit().putBoolean("glassMessageMenu", glassMessageMenu).apply();
     }
 
     public static void toggleMd3Fab() {

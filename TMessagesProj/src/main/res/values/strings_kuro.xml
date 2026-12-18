@@ -322,6 +322,7 @@
     <string name="HeaderBlurDefault">Default</string>
     <string name="HeaderBlurProgressive">Progressive</string>
     <string name="HeaderBlurFade">Fade</string>
+    <string name="GlassMessageMenu">Glass Message Menu</string>
     <string name="TabCounter">Notification Counter</string>
     <string name="TabCounterAll">All chats</string>
     <string name="TabCounterUnmuted">Unmuted chats</string>
