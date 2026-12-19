@@ -21,6 +21,7 @@ public class KuroAppNavigationActivity extends BaseKuroSettingsActivity {
 
     private static final int DRAWER_ROW = 1;
     private static final int BAR_STYLE_ROW = 2;
+    private static final int IMMERSIVE_ROW = 3;
     private static final int ITEM_BASE = 100;
 
     @Override
@@ -47,6 +48,8 @@ public class KuroAppNavigationActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(DRAWER_ROW, LocaleController.getString(R.string.NavigationDrawer), LocaleController.getString(R.string.NavigationDrawerInfo)).setChecked(KuroConfig.navigationDrawer));
         items.add(UItem.asShadow(null));
         if (KuroConfig.navigationDrawer) {
+            items.add(UItem.asCheck(IMMERSIVE_ROW, LocaleController.getString(R.string.DrawerImmersive)).setChecked(KuroConfig.immersiveDrawer));
+            items.add(UItem.asShadow(null));
             items.add(UItem.asHeader(LocaleController.getString(R.string.MenuItems)));
             List<String> shown = KuroDrawer.userItems();
             List<String> all = ordered();
@@ -66,6 +69,11 @@ public class KuroAppNavigationActivity extends BaseKuroSettingsActivity {
     @Override
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
         int id = item.id;
+        if (id == IMMERSIVE_ROW) {
+            KuroConfig.toggleImmersiveDrawer();
+            listView.adapter.update(true);
+            return;
+        }
         if (id == BAR_STYLE_ROW) {
             final ArrayList<String> styles = new ArrayList<>();
             styles.add(LocaleController.getString(R.string.BottomBarStyleTheme));

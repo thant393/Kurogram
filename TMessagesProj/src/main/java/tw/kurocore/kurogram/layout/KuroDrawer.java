@@ -291,6 +291,36 @@ public final class KuroDrawer {
         }
         panel.addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
+        // Other accounts: a row of avatars, a tap switches to that account.
+        if (UserConfig.getActivatedAccountsCount() > 1 && context instanceof org.telegram.ui.LaunchActivity) {
+            final android.widget.HorizontalScrollView accountScroll = new android.widget.HorizontalScrollView(context);
+            accountScroll.setHorizontalScrollBarEnabled(false);
+            final LinearLayout accounts = new LinearLayout(context);
+            accounts.setOrientation(LinearLayout.HORIZONTAL);
+            accounts.setPadding(AndroidUtilities.dp(16), 0, AndroidUtilities.dp(16), AndroidUtilities.dp(12));
+            for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; i++) {
+                if (!UserConfig.isValidAccount(i)) continue;
+                final int accountNum = i;
+                final TLRPC.User accountUser = UserConfig.getInstance(i).getCurrentUser();
+                final BackupImageView accountAvatar = new BackupImageView(context);
+                accountAvatar.setRoundRadius(AndroidUtilities.dp(18));
+                if (accountUser != null) {
+                    accountAvatar.setForUserOrChat(accountUser, new AvatarDrawable(accountUser));
+                }
+                accountAvatar.setAlpha(accountNum == account ? 1f : 0.7f);
+                accountAvatar.setContentDescription(accountUser == null ? "" : UserObject.getUserName(accountUser));
+                accountAvatar.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    if (accountNum != account) {
+                        ((org.telegram.ui.LaunchActivity) context).switchToAccount(accountNum, true);
+                    }
+                });
+                accounts.addView(accountAvatar, LayoutHelper.createLinear(36, 36, 0, 0, 10, 0));
+            }
+            accountScroll.addView(accounts);
+            panel.addView(accountScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        }
+
         ScrollView scroll = new ScrollView(context);
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -322,8 +352,17 @@ public final class KuroDrawer {
             edgeToEdge(w);
         }
         panel.setTranslationX(-width);
+        final View immersiveContent = tw.kurocore.kurogram.KuroConfig.immersiveDrawer && from.getParentLayout() != null ? from.getParentLayout().getView() : null;
+        if (immersiveContent != null) {
+            // The page behind slides out together with the panel.
+            dialog.setOnDismissListener(d -> immersiveContent.setTranslationX(0));
+        }
         dialog.show();
-        panel.animate().translationX(0).setDuration(200).start();
+        final android.view.ViewPropertyAnimator opening = panel.animate().translationX(0).setDuration(200);
+        if (immersiveContent != null) {
+            opening.setUpdateListener(a -> immersiveContent.setTranslationX(width + panel.getTranslationX()));
+        }
+        opening.start();
     }
 
     private static final class Entry {

@@ -148,6 +148,8 @@ public class KuroConfig {
     public static String pillStack = "";
     /** Icon pack for the whole app: 0 default, 1 Solar, 2 Remix. */
     public static int iconPack = 0;
+    /** The page behind the navigation drawer slides out together with it. */
+    public static boolean immersiveDrawer = false;
     public static boolean hideNavigationBarLabels = false;
     public static float predictiveBackIntensity = 1f;
     public static boolean hideTimeOnSticker = false;
@@ -286,6 +288,7 @@ public class KuroConfig {
             drawerItems = preferences.getString("drawerItems", null);
             pillStack = preferences.getString("pillStack", "");
             iconPack = preferences.getInt("iconPack", 0);
+            immersiveDrawer = preferences.getBoolean("immersiveDrawer", false);
             hideNavigationBarLabels = preferences.getBoolean("hideNavigationBarLabels", false);
             predictiveBackIntensity = Math.max(0.25f, Math.min(2f, preferences.getFloat("predictiveBackIntensity", 1f)));
             hideTimeOnSticker = preferences.getBoolean("hideTimeOnSticker", false);
@@ -532,6 +535,9 @@ public class KuroConfig {
         }
         if (preferences.contains("navigationDrawer")) {
             object.addProperty("navigationDrawer", preferences.getBoolean("navigationDrawer", false));
+        }
+        if (preferences.contains("immersiveDrawer")) {
+            object.addProperty("immersiveDrawer", preferences.getBoolean("immersiveDrawer", false));
         }
         if (preferences.contains("iconPack")) {
             object.addProperty("iconPack", preferences.getInt("iconPack", 0));
@@ -888,6 +894,9 @@ public class KuroConfig {
         }
         if (object.has("navigationDrawer")) {
             editor.putBoolean("navigationDrawer", object.get("navigationDrawer").getAsBoolean());
+        }
+        if (object.has("immersiveDrawer")) {
+            editor.putBoolean("immersiveDrawer", object.get("immersiveDrawer").getAsBoolean());
         }
         if (object.has("iconPack")) {
             editor.putInt("iconPack", object.get("iconPack").getAsInt());
@@ -1247,6 +1256,11 @@ public class KuroConfig {
     public static void toggleNavigationDrawer() {
         navigationDrawer = !navigationDrawer;
         preferences.edit().putBoolean("navigationDrawer", navigationDrawer).apply();
+    }
+
+    public static void toggleImmersiveDrawer() {
+        immersiveDrawer = !immersiveDrawer;
+        preferences.edit().putBoolean("immersiveDrawer", immersiveDrawer).apply();
     }
 
     public static void setIconPack(int pack) {

@@ -276,6 +276,7 @@
     <string name="PredictiveBackIntensityDefault">Default</string>
     <string name="PredictiveBackIntensityHigh">High</string>
     <string name="PredictiveBackIntensityMax">Max</string>
+    <string name="DrawerImmersive">Slide the page with the drawer</string>
     <string name="IconPack">Icon Pack</string>
     <string name="IconPackDefault">Default</string>
     <string name="IconPackSolar">Solar</string>
