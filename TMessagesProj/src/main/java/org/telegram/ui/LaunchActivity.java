@@ -274,6 +274,19 @@ import tw.kurocore.kurogram.helpers.MonetHelper;
 import tw.kurocore.kurogram.helpers.remote.UpdateHelper;
 
 public class LaunchActivity extends BasePermissionsActivity implements INavigationLayout.INavigationLayoutDelegate, NotificationCenter.NotificationCenterDelegate, DialogsActivity.DialogsActivityDelegate {
+
+    private tw.kurocore.kurogram.icons.IconPackResources iconPackResources = null;
+    private final java.util.concurrent.CopyOnWriteArrayList<WeakReference<tw.kurocore.kurogram.icons.IconPackResources>> iconPackResourcesHistory = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    @Override
+    public android.content.res.Resources getResources() {
+        final android.content.res.Resources base = super.getResources();
+        if (iconPackResources == null || iconPackResources.getSourceAssets() != base.getAssets()) {
+            iconPackResources = new tw.kurocore.kurogram.icons.IconPackResources(base);
+            iconPackResourcesHistory.add(new WeakReference<>(iconPackResources));
+        }
+        return iconPackResources;
+    }
     public final static String EXTRA_FORCE_NOT_INTERNAL_APPS = "force_not_internal_apps";
     public final static String EXTRA_VOIP_ANSWER_TOKEN = "voip_answer_token";
     // only our own call notifications know it, so other apps can't answer calls via the exported activity
@@ -7368,6 +7381,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
+        final android.util.DisplayMetrics iconPackMetrics = super.getResources().getDisplayMetrics();
+        for (WeakReference<tw.kurocore.kurogram.icons.IconPackResources> ref : iconPackResourcesHistory) {
+            final tw.kurocore.kurogram.icons.IconPackResources resources = ref.get();
+            if (resources == null) {
+                iconPackResourcesHistory.remove(ref);
+            } else {
+                resources.updateConfiguration(newConfig, iconPackMetrics);
+            }
+        }
         AndroidUtilities.checkDisplaySize(this, newConfig);
         orientationController.update();
         AndroidUtilities.setPreferredMaxRefreshRate(getWindow());

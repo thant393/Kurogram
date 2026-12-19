@@ -276,6 +276,10 @@
     <string name="PredictiveBackIntensityDefault">Default</string>
     <string name="PredictiveBackIntensityHigh">High</string>
     <string name="PredictiveBackIntensityMax">Max</string>
+    <string name="IconPack">Icon Pack</string>
+    <string name="IconPackDefault">Default</string>
+    <string name="IconPackSolar">Solar</string>
+    <string name="IconPackRemix">Remix</string>
     <string name="PillStack">Pill Stack</string>
     <string name="PillStackShort">Small values in the search bar</string>
     <string name="PillStackPills">Pills</string>

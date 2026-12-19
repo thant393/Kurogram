@@ -146,6 +146,8 @@ public class KuroConfig {
     public static String drawerItems = null;
     /** Pill Stack: comma separated pill ids shown in the chat list search bar. */
     public static String pillStack = "";
+    /** Icon pack for the whole app: 0 default, 1 Solar, 2 Remix. */
+    public static int iconPack = 0;
     public static boolean hideNavigationBarLabels = false;
     public static float predictiveBackIntensity = 1f;
     public static boolean hideTimeOnSticker = false;
@@ -283,6 +285,7 @@ public class KuroConfig {
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
             drawerItems = preferences.getString("drawerItems", null);
             pillStack = preferences.getString("pillStack", "");
+            iconPack = preferences.getInt("iconPack", 0);
             hideNavigationBarLabels = preferences.getBoolean("hideNavigationBarLabels", false);
             predictiveBackIntensity = Math.max(0.25f, Math.min(2f, preferences.getFloat("predictiveBackIntensity", 1f)));
             hideTimeOnSticker = preferences.getBoolean("hideTimeOnSticker", false);
@@ -529,6 +532,9 @@ public class KuroConfig {
         }
         if (preferences.contains("navigationDrawer")) {
             object.addProperty("navigationDrawer", preferences.getBoolean("navigationDrawer", false));
+        }
+        if (preferences.contains("iconPack")) {
+            object.addProperty("iconPack", preferences.getInt("iconPack", 0));
         }
         if (!preferences.getString("pillStack", "").isEmpty()) {
             object.addProperty("pillStack", preferences.getString("pillStack", ""));
@@ -882,6 +888,9 @@ public class KuroConfig {
         }
         if (object.has("navigationDrawer")) {
             editor.putBoolean("navigationDrawer", object.get("navigationDrawer").getAsBoolean());
+        }
+        if (object.has("iconPack")) {
+            editor.putInt("iconPack", object.get("iconPack").getAsInt());
         }
         if (object.has("pillStack")) {
             editor.putString("pillStack", object.get("pillStack").getAsString());
@@ -1238,6 +1247,11 @@ public class KuroConfig {
     public static void toggleNavigationDrawer() {
         navigationDrawer = !navigationDrawer;
         preferences.edit().putBoolean("navigationDrawer", navigationDrawer).apply();
+    }
+
+    public static void setIconPack(int pack) {
+        iconPack = Math.max(0, Math.min(2, pack));
+        preferences.edit().putInt("iconPack", iconPack).apply();
     }
 
     public static void setPillStack(String csv) {

@@ -56,6 +56,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
     private final int hideStatusRow = rowId++;
     private final int appNavigationRow = rowId++;
     private final int pillStackRow = rowId++;
+    private final int iconPackRow = rowId++;
     private final int hideNavigationBarLabelsRow = rowId++;
     private final int mediaPreviewRow = rowId++;
     private final int miniSenderAvatarRow = rowId++;
@@ -129,6 +130,7 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
         items.add(UItem.asCheck(disableNumberRoundingRow, LocaleController.getString(R.string.DisableNumberRounding), "4.8K -> 4777").slug("disableNumberRounding").setChecked(KuroConfig.disableNumberRounding));
         items.add(UItem.asButton(appNavigationRow, LocaleController.getString(R.string.AppNavigation), LocaleController.getString(R.string.AppNavigationInfo)).slug("appNavigation"));
         items.add(UItem.asButton(pillStackRow, LocaleController.getString(R.string.PillStack), LocaleController.getString(R.string.PillStackShort)).slug("pillStack"));
+        items.add(UItem.asButton(iconPackRow, LocaleController.getString(R.string.IconPack), new String[]{LocaleController.getString(R.string.IconPackDefault), LocaleController.getString(R.string.IconPackSolar), LocaleController.getString(R.string.IconPackRemix)}[KuroConfig.iconPack]).slug("iconPack"));
         items.add(UItem.asCheck(hideBottomNavigationBarRow, LocaleController.getString(R.string.HideBottomNavigationBar)).setChecked(KuroConfig.hideBottomNavigationBar).slug("hideBottomNavigationBar"));
         items.add(UItem.asCheck(hideNavigationBarLabelsRow, LocaleController.getString(R.string.HideNavigationBarLabels)).slug("hideNavigationBarLabels").setChecked(KuroConfig.hideNavigationBarLabels));
         items.add(TextSettingsCellFactory.of(tabletModeRow, LocaleController.getString(R.string.TabletMode), switch (KuroConfig.tabletMode) {
@@ -261,6 +263,16 @@ public class KuroAppearanceSettingsActivity extends BaseKuroSettingsActivity {
                 ((TextCheckCell) view).setChecked(KuroConfig.predictiveBackAnimation);
             }
             showRestartBulletin();
+        } else if (id == iconPackRow) {
+            ArrayList<String> packs = new ArrayList<>();
+            packs.add(LocaleController.getString(R.string.IconPackDefault));
+            packs.add(LocaleController.getString(R.string.IconPackSolar));
+            packs.add(LocaleController.getString(R.string.IconPackRemix));
+            showPopup(packs, KuroConfig.iconPack, item, view, i -> {
+                KuroConfig.setIconPack(i);
+                listView.adapter.notifyItemChanged(position, PARTIAL);
+                parentLayout.rebuildAllFragmentViews(true, true);
+            });
         } else if (id == pillStackRow) {
             presentFragment(new KuroPillStackActivity());
         } else if (id == appNavigationRow) {

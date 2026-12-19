@@ -146,6 +146,8 @@ tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'copyBuilderA
 android {
     sourceSets.main.assets.srcDir(builderAssetsDir)
     sourceSets.main.jniLibs.srcDirs = ['./jni/']
+    // Solar and Remix icon packs (see IconPackResources)
+    sourceSets.main.res.srcDirs += ['src/main/res-solar', 'src/main/res-remix']
 
     // Optional feature implementations (git submodule, see kuro-features/README.md). Without the folder the
     // core builds with safe stubs.
