@@ -3285,6 +3285,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             speedItem.setOnClickListener(v -> showDialog(new PremiumFeatureBottomSheet(DialogsActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_DOWNLOAD_SPEED, true)));
 
             fragmentSearchField.addAdditionalIcon(speedItem);
+            if (!tw.kurocore.kurogram.pillstack.PillStack.enabled().isEmpty()) {
+                fragmentSearchField.addAdditionalIcon(new tw.kurocore.kurogram.pillstack.PillStackView(context));
+            }
             fragmentSearchField.updateColors();
         }
 

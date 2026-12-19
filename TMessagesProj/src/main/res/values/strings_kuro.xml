@@ -276,6 +276,16 @@
     <string name="PredictiveBackIntensityDefault">Default</string>
     <string name="PredictiveBackIntensityHigh">High</string>
     <string name="PredictiveBackIntensityMax">Max</string>
+    <string name="PillStack">Pill Stack</string>
+    <string name="PillStackShort">Small values in the search bar</string>
+    <string name="PillStackPills">Pills</string>
+    <string name="PillStackInfo">Tap the pill in the chat list search bar to see the next one. Press and hold the cache or proxy pill to open it. Prices come from api.coinbase.com.</string>
+    <string name="PillCache">Cache</string>
+    <string name="PillProxy">Proxy</string>
+    <string name="PillProxyOff">Off</string>
+    <string name="PillTon">TON</string>
+    <string name="PillBtc">BTC</string>
+    <string name="PillUsd">USD</string>
     <string name="AppNavigation">App Navigation</string>
     <string name="AppNavigationInfo">Navigation drawer and menu items</string>
     <string name="NavigationDrawer">Navigation Drawer</string>

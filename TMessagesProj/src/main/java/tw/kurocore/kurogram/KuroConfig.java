@@ -144,6 +144,8 @@ public class KuroConfig {
     public static int bottomBarStyle = 0;
     /** Ids of the shown drawer items in order, comma separated; null until the person changes the list. */
     public static String drawerItems = null;
+    /** Pill Stack: comma separated pill ids shown in the chat list search bar. */
+    public static String pillStack = "";
     public static boolean hideNavigationBarLabels = false;
     public static float predictiveBackIntensity = 1f;
     public static boolean hideTimeOnSticker = false;
@@ -280,6 +282,7 @@ public class KuroConfig {
             navigationDrawer = preferences.getBoolean("navigationDrawer", false);
             bottomBarStyle = Math.max(0, Math.min(2, preferences.getInt("bottomBarStyle", 0)));
             drawerItems = preferences.getString("drawerItems", null);
+            pillStack = preferences.getString("pillStack", "");
             hideNavigationBarLabels = preferences.getBoolean("hideNavigationBarLabels", false);
             predictiveBackIntensity = Math.max(0.25f, Math.min(2f, preferences.getFloat("predictiveBackIntensity", 1f)));
             hideTimeOnSticker = preferences.getBoolean("hideTimeOnSticker", false);
@@ -526,6 +529,9 @@ public class KuroConfig {
         }
         if (preferences.contains("navigationDrawer")) {
             object.addProperty("navigationDrawer", preferences.getBoolean("navigationDrawer", false));
+        }
+        if (!preferences.getString("pillStack", "").isEmpty()) {
+            object.addProperty("pillStack", preferences.getString("pillStack", ""));
         }
         if (preferences.getString("drawerItems", null) != null) {
             object.addProperty("drawerItems", preferences.getString("drawerItems", null));
@@ -876,6 +882,9 @@ public class KuroConfig {
         }
         if (object.has("navigationDrawer")) {
             editor.putBoolean("navigationDrawer", object.get("navigationDrawer").getAsBoolean());
+        }
+        if (object.has("pillStack")) {
+            editor.putString("pillStack", object.get("pillStack").getAsString());
         }
         if (object.has("drawerItems")) {
             editor.putString("drawerItems", object.get("drawerItems").getAsString());
@@ -1229,6 +1238,11 @@ public class KuroConfig {
     public static void toggleNavigationDrawer() {
         navigationDrawer = !navigationDrawer;
         preferences.edit().putBoolean("navigationDrawer", navigationDrawer).apply();
+    }
+
+    public static void setPillStack(String csv) {
+        pillStack = csv;
+        preferences.edit().putString("pillStack", csv).apply();
     }
 
     public static void setDrawerItems(String csv) {
