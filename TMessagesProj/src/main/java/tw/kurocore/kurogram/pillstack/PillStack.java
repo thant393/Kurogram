@@ -102,7 +102,7 @@ public final class PillStack {
         if (proxy.ping > 0) {
             return proxy.ping + " ms";
         }
-        return proxy.address;
+        return proxy.settings.getAddress();
     }
 
     private static String rateText(String id) {
